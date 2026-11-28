@@ -136,6 +136,7 @@ GA.panel = (function () {
     </div>`;
     bind(p);
     GA.pipeUI.bindActions(el(), p);
+    GA.elan.animer(el());
     $$('[data-tab]', el()).forEach(b => b.addEventListener('click', async () => {
       $$('[data-tab]', el()).forEach(x => x.classList.toggle('on', x === b));
       $('#tab-ex').hidden = b.dataset.tab !== 'ex'; $('#tab-jr').hidden = b.dataset.tab !== 'jr';

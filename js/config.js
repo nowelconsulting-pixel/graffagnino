@@ -15,15 +15,15 @@ GA.config = {
 
 // Pipeline commercial V2 : 7 étapes ouvertes, puis Installé (gagné) ou Abandonné (perdu, motif obligatoire).
 GA.STATUTS = [
-  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#94a3b8', ordre: 1, ouvert: true },
-  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#8b7fd1', ordre: 2, ouvert: true },
-  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#4b8bbe', ordre: 3, ouvert: true },
-  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#2f7dd1', ordre: 4, ouvert: true },
-  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#e08a2e', ordre: 5, ouvert: true },
-  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#c99512', ordre: 6, ouvert: true },
-  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#2f9e5b', ordre: 7, ouvert: true },
-  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#1f7a43', ordre: 8, ouvert: false },
-  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#9aa0a6', ordre: 9, ouvert: false },
+  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#8f9aa6', ordre: 1, ouvert: true },
+  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#a594f9', ordre: 2, ouvert: true },
+  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#5fb8f0', ordre: 3, ouvert: true },
+  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#4c8dff', ordre: 4, ouvert: true },
+  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#ff9f43', ordre: 5, ouvert: true },
+  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#ffd43b', ordre: 6, ouvert: true },
+  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#c6f432', ordre: 7, ouvert: true },
+  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#7ee081', ordre: 8, ouvert: false },
+  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#6c757d', ordre: 9, ouvert: false },
 ];
 GA.STATUTS_OUVERTS = GA.STATUTS.filter(s => s.ouvert).map(s => s.key);
 
@@ -62,10 +62,10 @@ GA.POUVOIRS = [
   { key: 'a_confirmer',  label: 'À confirmer' },
 ];
 GA.INTERETS = [
-  { key: 'non_exprime',    label: 'Non exprimé',    color: '#8a8f98' },
-  { key: 'reserve',        label: 'Réservé',        color: '#c77700' },
-  { key: 'interesse',      label: 'Intéressé',      color: '#1f6fd1' },
-  { key: 'tres_interesse', label: 'Très intéressé', color: '#2b8a3e' },
+  { key: 'non_exprime',    label: 'Non exprimé',    color: '#8f9aa6' },
+  { key: 'reserve',        label: 'Réservé',        color: '#ffb547' },
+  { key: 'interesse',      label: 'Intéressé',      color: '#5fb8f0' },
+  { key: 'tres_interesse', label: 'Très intéressé', color: '#c6f432' },
 ];
 GA.MODELES_ECO = [
   { key: 'fixe',        label: 'Redevance fixe' },

@@ -102,7 +102,7 @@ GA.elan = (function () {
   };
   function fait(p, opts) {
     opts = opts || {};
-    let type = 'appel';
+    let type = opts.type || 'appel';
     const quick = [[1, 'Demain'], [3, '+3 j'], [7, '+1 sem.'], [14, '+2 sem.']];
     const s = GA.pipe.seuils();
     const suivante = GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1 && x.ouvert);
@@ -143,8 +143,13 @@ GA.elan = (function () {
       if (ok.etape) celebrer(ok.etape, p);
       else {
         const st = stats(GA.auth.current().id, await charger(true));
-        GA.ui.toast(ok.manq ? 'Action enregistrée. Pour changer d’étape : ' + ok.manq.join(' ; ') : (st.semaine >= st.objectif ? `Action enregistrée · ${st.semaine} cette semaine, objectif atteint` : `Action enregistrée · ${st.semaine}/${st.objectif} cette semaine`), ok.manq ? '' : 'win');
+        const ty = { rdv: 'Rendez-vous enregistré', visite: 'Visite enregistrée', proposition: 'Proposition envoyée', appel: 'Appel enregistré', email: 'Email enregistré' }[type] || 'Action enregistrée';
+        if (ok.manq) GA.ui.toast(ty + '. Pour changer d’étape : ' + ok.manq.join(' ; '));
+        else if (type === 'rdv' || type === 'proposition') levelup(ty + ' !', `${p.nom} avance · ${st.semaine} action${st.semaine > 1 ? 's' : ''} utile${st.semaine > 1 ? 's' : ''} cette semaine`);
+        else GA.ui.toast(st.semaine >= st.objectif ? `${ty} · ${st.semaine} cette semaine, objectif atteint` : `${ty} · ${st.semaine}/${st.objectif} cette semaine`, 'win');
+        pulse(p.id);
       }
+      jalonsNouveaux();
       if (opts.apres) opts.apres();
     });
   }
@@ -158,10 +163,80 @@ GA.elan = (function () {
     accord: 'Accord obtenu ! Plus qu’une signature.',
   };
   function celebrer(cible, p) {
-    invalider();
-    if (cible === 'signe' || cible === 'installe') return fete(cible, p);
-    GA.ui.toast(MESSAGES[cible] || 'Étape : ' + GA.pipe.etape(cible).label, MESSAGES[cible] ? 'win' : '');
+    invalider(); pulse(p.id);
+    if (cible === 'signe' || cible === 'installe') { fete(cible, p); jalonsNouveaux(); return; }
+    if (MESSAGES[cible]) levelup(GA.pipe.etape(cible).label, (MESSAGES[cible] || '') + ' · ' + p.nom);
+    else GA.ui.toast('Étape : ' + GA.pipe.etape(cible).label);
+    jalonsNouveaux();
   }
+  // Bandeau « niveau franchi » : plus marquant qu'une notification, réservé aux vraies avancées.
+  function levelup(titre, sous) {
+    document.querySelectorAll('.levelup').forEach(x => x.remove());
+    const el = document.createElement('div');
+    el.className = 'levelup';
+    el.innerHTML = `<span class="ic">↑</span><div><b>${esc(titre)}</b><span>${esc(sous || '')}</span></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3300);
+  }
+  function pulse(id) { try { sessionStorage.setItem('ga.pulse', id); } catch (e) {} }
+
+  /* ---------- Jalons du réseau : acquis réels, jamais perdus ---------- */
+  function jalons(d) {
+    const uid = GA.auth.current().id, a = actions(uid, d);
+    const P = GA.store.prospects, ex = d.ex;
+    const atteint = min => P.some(p => GA.pipe.ordre(p.statut) >= min && p.statut !== 'abandonne') || d.ev.some(e => e.type === 'statut' && e.apres && GA.pipe.ordre(e.apres.statut) >= min && e.apres.statut !== 'abandonne');
+    const dist = (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.statut === 'en_service').length;
+    return [
+      { k: 'a1', l: 'Première action', ok: a.length >= 1 },
+      { k: 'c1', l: 'Premier décideur trouvé', ok: (GA.store.contacts || []).length >= 1 },
+      { k: 'r1', l: 'Premier rendez-vous', ok: ex.some(e => e.type === 'rdv' || e.type === 'visite') },
+      { k: 'a10', l: '10 actions utiles', ok: a.length >= 10 },
+      { k: 'p1', l: 'Première proposition', ok: ex.some(e => e.type === 'proposition') },
+      { k: 'n1', l: 'Première négociation', ok: atteint(5) },
+      { k: 'ac1', l: 'Premier accord', ok: atteint(6) },
+      { k: 's1', l: 'Première signature', ok: atteint(7) },
+      { k: 'a50', l: '50 actions utiles', ok: a.length >= 50 },
+      { k: 'd2', l: '2e distributeur en service', ok: dist >= 2 },
+      { k: 'a100', l: '100 actions utiles', ok: a.length >= 100 },
+      { k: 'd5', l: 'Réseau de 5 distributeurs', ok: dist >= 5 },
+    ];
+  }
+  const LS_JALONS = 'ga.jalons.vus';
+  function jalonsVus() { try { return JSON.parse(localStorage.getItem(LS_JALONS) || 'null'); } catch (e) { return null; } }
+  // Signale une seule fois chaque jalon nouvellement atteint (la première visite enregistre l'existant sans fête).
+  async function jalonsNouveaux() {
+    const d = await charger(true), js = jalons(d), vus = jalonsVus();
+    const ok = js.filter(j => j.ok).map(j => j.k);
+    try { localStorage.setItem(LS_JALONS, JSON.stringify(ok)); } catch (e) {}
+    if (!vus) return [];
+    const nouveaux = js.filter(j => j.ok && !vus.includes(j.k));
+    if (nouveaux.length) setTimeout(() => levelup('Jalon atteint : ' + nouveaux[nouveaux.length - 1].l, 'Il reste acquis, quoi qu’il arrive.'), 1800);
+    return nouveaux.map(j => j.k);
+  }
+
+  /* ---------- Retour après une pause : jamais de culpabilité ---------- */
+  const LS_VISITE = 'ga.visite.v1';
+  function retour() {
+    let last = null;
+    try { last = +localStorage.getItem(LS_VISITE) || null; localStorage.setItem(LS_VISITE, String(Date.now())); } catch (e) {}
+    if (!last) return null;
+    const jours = Math.floor((Date.now() - last) / 86400000);
+    return jours >= 3 ? jours : null;
+  }
+
+  /* ---------- Appel → compte rendu : au retour dans l'application, on propose de noter l'échange ---------- */
+  let appelEnCours = null;
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="tel:"][data-call]');
+    if (a) appelEnCours = { id: a.dataset.call, t: Date.now() };
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !appelEnCours) return;
+    const c = appelEnCours; appelEnCours = null;
+    if (Date.now() - c.t < 4000) return;
+    const p = GA.store.prospects.find(x => x.id === c.id);
+    if (p && GA.perm.canEditProspect(GA.auth.current(), p)) fait(p, { type: 'appel', titre: 'Comment s’est passé l’appel ?' });
+  });
   function fete(cible, p) {
     const reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const signes = GA.store.prospects.filter(x => x.statut === 'signe' || x.statut === 'installe').length;
@@ -191,5 +266,49 @@ GA.elan = (function () {
     } catch (e) { return null; }
   }
 
-  return { charger, invalider, actions, stats, victoires, meilleuresActions, fait, celebrer, suivre, reprise, prenom };
+  /* ---------- Raccourcis clavier (ordinateur) : / chercher · N nouvelle fiche · F c'est fait sur la fiche ouverte · V visite ---------- */
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !GA.auth.current()) return;
+    const t = e.target, tag = (t.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable || document.querySelector('.modal-wrap')) return;
+    const k = e.key.toLowerCase();
+    if (k === '/') { e.preventDefault(); GA.app.go('crm'); setTimeout(() => { const q = document.getElementById('crm-q'); if (q) q.focus(); }, 60); }
+    else if (k === 'n') { e.preventDefault(); GA.app.go('crm'); GA.crmView.newProspect(); }
+    else if (k === 'v') { e.preventDefault(); GA.visiteView.open(GA.panel.current() || undefined); }
+    else if (k === 'f') { const p = GA.store.prospects.find(x => x.id === GA.panel.current()); if (p && GA.pipe.estOuvert(p)) { e.preventDefault(); fait(p); } }
+  });
+
+  /* ---------- Effets : progression animée depuis la dernière valeur vue, compteurs ---------- */
+  const LS_PROG = 'ga.prog.vus';
+  const vusProg = () => { try { return JSON.parse(sessionStorage.getItem(LS_PROG) || '{}'); } catch (e) { return {}; } };
+  function progHtml(p, big) {
+    const g = GA.pipe.progression(p), from = vusProg()[p.id];
+    const start = from != null && from < g.pct ? from : g.pct;
+    return `<div class="dprog ${big ? 'dprog-big' : ''}" data-prog="${esc(p.id)}" data-to="${g.pct}" data-from="${start}" title="${g.n}/${g.total} jalons${g.next ? ' · prochain : ' + esc(g.next) : ''}">
+      <div class="tr"><span style="width:${start}%"></span></div><small>${g.n}/${g.total}</small></div>
+      ${big ? `<div class="dprog-steps">${g.steps.map(s => `<span class="${s.ok ? 'ok' : s.l === g.next ? 'next' : ''}">${s.ok ? '✓ ' : ''}${esc(s.l)}</span>`).join('')}</div>` : ''}`;
+  }
+  function animer(root) {
+    const vus = vusProg();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      (root || document).querySelectorAll('[data-prog]').forEach(el => {
+        const to = +el.dataset.to, from = +el.dataset.from;
+        el.querySelector('.tr span').style.width = to + '%';
+        if (to > from && !el.querySelector('.gain')) el.insertAdjacentHTML('beforeend', '<span class="gain">+' + Math.max(1, Math.round((to - from) / 12.5)) + '</span>');
+        vus[el.dataset.prog] = to;
+      });
+      try { sessionStorage.setItem(LS_PROG, JSON.stringify(vus)); } catch (e) {}
+      (root || document).querySelectorAll('[data-count]').forEach(el => {
+        const to = +el.dataset.count; if (!to) { el.textContent = '0'; return; }
+        const t0 = performance.now(), d = 700;
+        const step = now => { const k = Math.min(1, (now - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+      let id = null; try { id = sessionStorage.getItem('ga.pulse'); sessionStorage.removeItem('ga.pulse'); } catch (e) {}
+      if (id) (root || document).querySelectorAll(`.kcard[data-id="${CSS.escape(id)}"]`).forEach(c => c.classList.add('pulse'));
+    }));
+  }
+
+  return { charger, invalider, actions, stats, victoires, meilleuresActions, fait, celebrer, levelup, suivre, reprise, prenom,
+    jalons, jalonsNouveaux, jalonsVus, retour, progHtml, animer };
 })();

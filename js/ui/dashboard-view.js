@@ -5,13 +5,13 @@ window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let data = { ex: [], ev: [] }, idx = 0;
+  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence;
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
   const plur = (n, s, p) => n + ' ' + (n > 1 ? (p || s + 's') : s);
   const typoIc = p => (GA.TYPOLOGIES.find(t => t.key === p.typologie) || {}).icon || '';
-  const tel = c => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}">📞 ${esc(c.telephone)}</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}">✉ Écrire</a>` : '';
+  const tel = (c, pid) => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}" data-call="${esc(pid || '')}">📞 Appeler</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}">✉ Écrire</a>` : '';
 
   /* A. Mon objectif */
   function objectifHtml(P) {
@@ -28,7 +28,7 @@ GA.dashboardView = (function () {
       <p class="foot">Un objectif de signatures donne le cap au cockpit. ${GA.perm.isAdmin(GA.auth.current()) ? '<button class="link" data-admin="objectifs">Définir un objectif →</button>' : 'Demandez-le à l’administrateur.'}</p></section>`;
     return `<section class="ck-goal"><div class="eyebrow">Mon objectif${o.date_cible ? ' · repère ' + fmtDate(o.date_cible) + (j >= 0 ? ' (' + plur(j, 'jour') + ')' : '') : ''}</div>
       <h2>${esc(o.nom)}</h2>
-      <div class="ck-goal-row"><div class="ring" style="--p:${Math.max(pct, signes ? pct : 3)}"><div><b>${signes}/${cible}</b><small>signé${cible > 1 ? 's' : ''}</small></div></div>
+      <div class="ck-goal-row"><div class="ring" style="--p:${Math.max(pct, signes ? pct : 3)}"><div><b><span data-count="${signes}">${signes}</span>/${cible}</b><small>signé${cible > 1 ? 's' : ''}</small></div></div>
         <div class="ck-path">${etapes.map(([l, v]) => `<div class="stp ${v ? 'ok' : ''}"><i>${v ? '✓' : '·'}</i>${l}<b>${v}</b></div>`).join('')}</div></div>
       <div class="foot">${signes >= cible ? 'Objectif atteint 🎉 Bravo. La prospection continue : pensez au prochain objectif.'
         : cle ? `Prochaine étape importante : <button class="link" data-open="${esc(cle.id)}">${esc(cle.prochaine_action)} · ${esc(cle.nom)}</button>${cle.date_relance ? ' · ' + fmtDate(cle.date_relance) : ''}`
@@ -45,7 +45,8 @@ GA.dashboardView = (function () {
     return `<section class="ck-now"><div class="eyebrow">Mon action du moment</div>
       <h2>${esc(a.titre)}</h2>
       <p class="why">${typoIc(p)} <b>${esc(p.nom)}</b> · ${esc(GA.pipe.etape(p.statut).label)}${pot.niveau === 'fort' ? ' · <span class="pot fort">★ Fort potentiel</span>' : ''}<br>${esc(a.pourquoi)}</p>
-      ${pr ? `<div class="who">${avatar({ nom: pr.nom || pr.entreprise })}<div><b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction || (pr.nom && pr.entreprise) ? `<div class="small muted">${esc(pr.fonction || pr.entreprise)}</div>` : ''}</div>${tel(pr)}</div>` : ''}
+      ${pr ? `<div class="who">${avatar({ nom: pr.nom || pr.entreprise })}<div><b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction || (pr.nom && pr.entreprise) ? `<div class="small muted">${esc(pr.fonction || pr.entreprise)}</div>` : ''}</div>${tel(pr, p.id)}</div>` : ''}
+      ${GA.elan.progHtml(p)}<div style="height:14px"></div>
       <div class="acts">${a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
         : `<button class="btn primary lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`}
         ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div></section>`;
@@ -60,7 +61,7 @@ GA.dashboardView = (function () {
       ${list.length ? `<div class="opp-list">${list.map(p => {
         const s = GA.pipe.etape(p.statut), k = GA.pipe.categorie(p), pot = GA.pipe.potentielInfo(p);
         return `<button class="opp-it" data-open="${esc(p.id)}"><span class="stg" style="--c:${s.color}">${typoIc(p) || s.ordre}</span>
-          <span><span class="t">${esc(p.nom)}</span><span class="s">${esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span></span>
+          <span><span class="t">${esc(p.nom)}</span><span class="s">${esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span>${GA.elan.progHtml(p)}</span>
           <span class="r">${k === 'belle' ? `<span class="focus" style="--c:${GA.pipe.CATEGORIES.belle.color}">Belle opportunité</span>` : `<span class="pot ${pot.niveau}">${pot.niveau === 'fort' ? '★ ' : ''}${esc(pot.label)}</span>`}
           ${p.date_relance ? `<div>${fmtDate(p.date_relance)}</div>` : ''}</span></button>`; }).join('')}</div>`
         : '<div class="wins-empty">Vos opportunités apparaîtront ici dès le premier emplacement repéré.</div>'}
@@ -82,12 +83,48 @@ GA.dashboardView = (function () {
     const max = Math.max(1, ...s.jours.map(j => j.n));
     const signes = P.filter(gagne).length;
     const pct = Math.min(100, Math.round(100 * s.semaine / s.objectif));
+    const js = GA.elan.jalons(data), vus = GA.elan.jalonsVus() || [];
+    const ok = js.filter(j => j.ok), next = js.find(j => !j.ok);
     return `<section class="ck-sec"><header><h2>Ma progression</h2><span class="muted small">actions utiles : échanges, étapes franchies, contacts</span></header>
-      <div class="prog"><div class="m"><b>${s.semaine}</b><span>actions cette semaine</span></div><div class="m"><b>${s.contacts30}</b><span>contacts établis · 30 j</span></div>
-        <div class="m"><b>${s.rdv30}</b><span>rendez-vous et visites · 30 j</span></div><div class="m"><b>${signes}</b><span>signature${signes > 1 ? 's' : ''}</span></div></div>
       <div class="week" aria-label="Actions par jour cette semaine">${s.jours.map(j => `<div class="d ${j.today ? 'today' : ''}" title="${j.n} action(s)"><div class="bar ${j.n ? 'on' : ''}" style="height:${j.n ? 12 + 50 * j.n / max : 6}px"></div>${j.lab}</div>`).join('')}</div>
       <div class="goalbar"><span>${s.semaine >= s.objectif ? '<b>Objectif de la semaine atteint</b> 👏' : `<b>${s.semaine}/${s.objectif}</b> cette semaine`}</span><div class="tr"><span style="width:${pct}%"></span></div></div>
-      <div class="streak">${s.joursActifsSemaine ? `Actif ${plur(s.joursActifsSemaine, 'jour')} cette semaine` : 'Une action aujourd’hui lance la semaine'} · ${plur(s.actifs30, 'jour actif', 'jours actifs')} sur 30 jours</div></section>`;
+      <div class="streak">${s.joursActifsSemaine ? `Actif ${plur(s.joursActifsSemaine, 'jour')} cette semaine` : 'Une action aujourd’hui lance la semaine'} · ${plur(s.actifs30, 'jour actif', 'jours actifs')} sur 30 jours</div>
+      <h3 class="eyebrow" style="margin:18px 0 10px">Jalons du réseau · ${ok.length}/${js.length}</h3>
+      <div class="jalons-r">${ok.slice(-4).map(j => `<span class="jl ok ${vus.includes(j.k) ? '' : 'new'}">${esc(j.l)}</span>`).join('')}${next ? `<span class="jl next" title="Prochain jalon">${esc(next.l)}</span>` : ''}</div></section>`;
+  }
+
+  function metriquesHtml(P) {
+    const s = GA.elan.stats(GA.auth.current().id, data), signes = P.filter(gagne).length;
+    const max = Math.max(1, ...s.jours.map(j => j.n));
+    return `<div class="ck-metrics">
+      <div class="ck-metric hl"><b data-count="${s.semaine}">${s.semaine}</b><span>actions utiles cette semaine</span>
+        <div class="spark">${s.jours.map(j => `<i class="${j.n ? 'on' : ''}" style="height:${j.n ? 6 + 24 * j.n / max : 3}px"></i>`).join('')}</div></div>
+      <div class="ck-metric"><b data-count="${s.contacts30}">${s.contacts30}</b><span>décideurs trouvés · 30 j</span></div>
+      <div class="ck-metric"><b data-count="${s.rdv30}">${s.rdv30}</b><span>rendez-vous et visites · 30 j</span></div>
+      <div class="ck-metric"><b data-count="${signes}">${signes}</b><span>signature${signes > 1 ? 's' : ''} au total</span></div></div>`;
+  }
+
+  // Découverte : le lieu le plus prometteur pas encore exploré de la dernière étude de sourcing.
+  function decouverteHtml() {
+    if (decouverte === null) return '';
+    if (!decouverte) return `<section class="ck-sec"><header><h2>À explorer</h2></header>
+      <button class="pepite" data-route="opp" style="width:100%"><span class="eyebrow">Nouveau territoire</span><span class="t">Lancez une étude de sourcing</span>
+      <span class="s">En quelques minutes : supermarchés, stations, gares et parkings autour du laboratoire, classés et prêts à explorer.</span><span class="go">Trouver des emplacements →</span></button></section>`;
+    const x = decouverte, typo = GA.TYPOLOGIES.find(t => t.key === x.typologie) || {};
+    return `<section class="ck-sec"><header><h2>À explorer</h2><span class="muted small">${decouverte.reste} lieux encore à découvrir dans la dernière étude</span></header>
+      <button class="pepite" data-lieu="${esc(x.id)}" data-etude="${esc(x.etude_id)}" style="width:100%"><span class="eyebrow">Pépite à découvrir</span>
+        <span class="n">${x.note != null ? Math.round(x.note) : '—'}<small>/100</small></span>
+        <span class="t">${typo.icon || ''} ${esc(x.nom)}</span><span class="s">${esc([typo.label, x.commune].filter(Boolean).join(' · '))}${x.dims && x.dims.logistique ? ' · ' + esc(x.dims.logistique.texte.replace(/ \(.*\)$/, '')) : ''}</span>
+        <span class="go">Trouver son décideur →</span></button></section>`;
+  }
+  async function chargerDecouverte() {
+    try {
+      const e = (await GA.sourcing.listeEtudes()).find(x => x.statut === 'terminee');
+      if (!e) { decouverte = false; return; }
+      const ls = (await GA.sourcing.chargerEtude(e.id)).filter(x => !x.decision && (!x.dims.logistique || x.dims.logistique.niveau !== 'hors') && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'));
+      ls.sort((a, b) => (b.note || 0) - (a.note || 0));
+      decouverte = ls[0] ? Object.assign(ls[0], { reste: ls.length }) : false;
+    } catch (err) { decouverte = false; }
   }
 
   /* Vue d'équipe (repliée) */
@@ -135,14 +172,20 @@ GA.dashboardView = (function () {
     const ouverts = P.filter(GA.pipe.estOuvert).length;
     $('#bord-sub').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + plur(ouverts, 'opportunité') + ' en cours';
     const r = GA.elan.reprise();
+    if (absence === undefined) absence = GA.elan.retour();
     const team = $('#bord-body details.ck-team'), teamOpen = team && team.open;
+    const nAFaire = GA.elan.meilleuresActions().length;
     $('#bord-body').innerHTML = `<div class="ck">
-      ${r ? `<div class="ck-resume">↩ Reprendre là où vous en étiez : <b>${esc(r.p.nom)}</b><button class="btn" data-open="${esc(r.p.id)}">Reprendre</button></div>` : ''}
+      ${absence ? `<div class="ck-resume ck-welcome"><span class="ic">↺</span><div><b>Content de vous revoir.</b> ${nAFaire ? `${plur(nAFaire, 'action est prête', 'actions sont prêtes')} : on reprend par la plus utile, juste en dessous.` : 'Une étude de sourcing est un bon point de départ.'}</div></div>`
+        : r ? `<div class="ck-resume"><span class="ic">↩</span><div>Reprendre là où vous en étiez : <b>${esc(r.p.nom)}</b></div><button class="btn" data-open="${esc(r.p.id)}">Reprendre</button></div>` : ''}
       <div class="ck-hero">${objectifHtml(P)}${maintenantHtml()}</div>
-      <div class="ck-grid">${opportunitesHtml(P)}<div class="ck" style="gap:18px">${progressionHtml(P)}${victoiresHtml()}</div></div>
-      ${equipeHtml(P)}</div>`;
+      ${metriquesHtml(P)}
+      <div class="ck-grid">${opportunitesHtml(P)}<div class="ck-col">${decouverteHtml()}${progressionHtml(P)}${victoiresHtml()}</div></div>
+      ${equipeHtml(P)}
+      <p class="hint kbd-hint">Raccourcis : <kbd>/</kbd> chercher · <kbd>N</kbd> nouvelle fiche · <kbd>V</kbd> visite · <kbd>F</kbd> « c’est fait » sur la fiche ouverte</p></div>`;
     if (teamOpen) $('#bord-body details.ck-team').open = true;
     bind();
+    GA.elan.animer($('#bord-body'));
   }
 
   function bind() {
@@ -152,6 +195,9 @@ GA.dashboardView = (function () {
     $$('[data-open]', b).forEach(x => x.addEventListener('click', () => GA.app.openProspect(x.dataset.open)));
     $$('[data-admin]', b).forEach(x => x.addEventListener('click', () => GA.adminView.ouvrir(x.dataset.admin)));
     $$('[data-new]', b).forEach(x => x.addEventListener('click', () => { GA.app.go('crm'); GA.crmView.newProspect(); }));
+    $$('[data-lieu]', b).forEach(x => x.addEventListener('click', async () => {
+      GA.opportunitesView.etudes(); GA.app.go('opp'); await GA.sourcingView.ouvrir(x.dataset.etude); GA.sourcingView.detail(x.dataset.lieu);
+    }));
     const autre = $('[data-autre]', b); if (autre) autre.addEventListener('click', () => { idx++; render(); });
     $$('[data-fait]', b).forEach(x => x.addEventListener('click', () => {
       const p = GA.store.prospects.find(y => y.id === x.dataset.fait);
@@ -164,8 +210,10 @@ GA.dashboardView = (function () {
   }
 
   async function load() {
-    data = await GA.elan.charger();
+    const [d] = await Promise.all([GA.elan.charger(), chargerDecouverte()]);
+    data = d;
     if (location.hash === '#bord' || !location.hash) render();
+    GA.elan.jalonsNouveaux();
   }
 
   async function exportExcel(e) {

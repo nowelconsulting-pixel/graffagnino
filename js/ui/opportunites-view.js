@@ -147,5 +147,5 @@ GA.opportunitesView = (function () {
     if (onglet === 'etudes') GA.sourcingView.render($('#opp-etudes')); else render();
   }
 
-  return { render: afficher, renderZones: render };
+  return { render: afficher, renderZones: render, etudes() { onglet = 'etudes'; try { localStorage.setItem('ga.opp.onglet', onglet); } catch (e) {} } };
 })();

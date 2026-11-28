@@ -21,9 +21,11 @@ GA.sourcingView = (function () {
   const potHtml = x => { const p = x.dims.potentiel || { note: x.prescore }; return `<b>${p.note != null ? Math.round(p.note) : '—'}</b><span class="muted small">/100 ${p.complet ? 'complet' : 'pré-score'}</span>`; };
 
   /* ---------- Liste des études ---------- */
+  let seq = 0;   // évite qu'un chargement lent écrase un écran ouvert entre-temps
   async function renderListe() {
-    st.etude = null;
+    st.etude = null; const s = ++seq;
     st.etudes = await GA.sourcing.listeEtudes().catch(() => []);
+    if (s !== seq) return;
     const me = GA.auth.current();
     root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude détecte les lieux candidats d’un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs.</span>
         <span class="grow"></span><button class="btn primary" id="et-new">Nouvelle étude</button></div>
@@ -86,17 +88,24 @@ GA.sourcingView = (function () {
         return GA.sourcing.lancer({ nom: $('#ws-nom', m.el).value.trim() || nomAuto(), centre, rayon_km, typologies, profondeur: +$('#ws-n', m.el).value },
           t => { prog.textContent = t; }, () => stop);
       }, 'Étude terminée');
-      if (id) { m.close(); ouvrir(id); } else { go.disabled = false; $('#ws-stop', m.el).hidden = true; prog.textContent = ''; }
+      if (id) {
+        m.close(); await ouvrir(id);
+        const n = st.lieux.length, liv = st.lieux.filter(x => !x.dims.logistique || x.dims.logistique.niveau !== 'hors').length;
+        GA.elan.levelup(n + ' lieux découverts', liv + ' livrables depuis le laboratoire · les pépites sont en haut de la liste');
+      } else { go.disabled = false; $('#ws-stop', m.el).hidden = true; prog.textContent = ''; }
     });
   }
 
   /* ---------- Une étude ---------- */
   async function ouvrir(id) {
+    root = root || document.getElementById('opp-etudes');
+    const s = ++seq;
     root.innerHTML = '<p class="muted">Chargement de l’étude…</p>';
     if (!st.etudes.length) st.etudes = await GA.sourcing.listeEtudes().catch(() => []);
     st.etude = st.etudes.find(e => e.id === id) || { id, nom: 'Étude', params: {}, synthese: {} };
-    st.lieux = await GA.sourcing.chargerEtude(id);
-    st.sel.clear();
+    const lieux = await GA.sourcing.chargerEtude(id);
+    if (s !== seq) return;
+    st.lieux = lieux; st.sel.clear();
     renderEtude();
   }
 
@@ -114,7 +123,12 @@ GA.sourcingView = (function () {
     const e = st.etude, s = e.synthese || {}, p = e.params || {};
     const list = filtres();
     const nDec = k => st.lieux.filter(x => (x.decision || '') === k).length;
-    root.innerHTML = `<div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
+    const pep = st.lieux.filter(x => !x.decision && (!x.dims.logistique || x.dims.logistique.niveau !== 'hors') && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'))
+      .sort((a, b) => (b.note || 0) - (a.note || 0)).slice(0, 3);
+    root.innerHTML = `${pep.length ? `<div class="pepites">${pep.map((x, i) => `<button class="pepite" data-pep="${esc(x.id)}"><span class="eyebrow">${i === 0 ? 'Meilleure pépite' : 'Pépite à découvrir'}${x.nouveau ? ' · nouveau' : ''}</span>
+        <span class="n">${x.note != null ? Math.round(x.note) : '—'}<small>/100</small></span><span class="t">${T(x.typologie).icon} ${esc(x.nom)}</span>
+        <span class="s">${esc([T(x.typologie).label, x.commune].filter(Boolean).join(' · '))}</span><span class="go">Trouver son décideur →</span></button>`).join('')}</div>` : ''}
+      <div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
         <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} lieux · ${nDec('retenu')} retenus · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
         <span class="grow"></span><button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
       <div class="opp-tools">
@@ -134,6 +148,7 @@ GA.sourcingView = (function () {
       <p class="hint">Potentiel : pré-score local (habitants 35, flux propre au lieu 30, commerces et services 20, concurrence 15, puis malus de proximité du réseau) ou score complet du moteur v2 quand le lieu a été analysé.
         Logistique : distance au laboratoire (estimée à vol d’oiseau × 1,3, mesurée par la route après analyse). Technique, commercial et information sont des repères qualitatifs : ils ne sont jamais additionnés au potentiel.</p>`;
     $('#et-back', root).addEventListener('click', renderListe);
+    $$('[data-pep]', root).forEach(b => b.addEventListener('click', () => detail(b.dataset.pep)));
     $('#et-q', root).addEventListener('input', e => { st.q = e.target.value; const pos = e.target.selectionStart; renderEtude(); const n = $('#et-q', root); n.focus(); n.setSelectionRange(pos, pos); });
     $('#et-typo', root).addEventListener('change', e => { st.typo = e.target.value; renderEtude(); });
     $('#et-dec', root).addEventListener('change', e => { st.decision = e.target.value; renderEtude(); });
@@ -187,7 +202,7 @@ GA.sourcingView = (function () {
       $('#ld-find', m.el).addEventListener('click', async ev => {
         ev.target.disabled = true;
         const r = await run(() => GA.sourcing.identifierActeurs(x, t => { ev.target.textContent = t; }), 'Acteurs identifiés');
-        if (r) { acteurs = r; drawActeurs(); } else ev.target.disabled = false;
+        if (r) { acteurs = r; drawActeurs(); if (r.length) GA.elan.levelup(r.length + ' acteur' + (r.length > 1 ? 's' : '') + ' identifié' + (r.length > 1 ? 's' : ''), 'Prochaine étape : créer le dossier et appeler le décideur'); } else ev.target.disabled = false;
       });
     };
     GA.sourcing.acteursDe(x.id).then(r => { acteurs = r; drawActeurs(); }).catch(() => drawActeurs());
@@ -212,7 +227,7 @@ GA.sourcingView = (function () {
       if (act === 'crm') {
         b.disabled = true;
         const p = await run(() => GA.sourcing.creerDossier(x, acteurs), 'Dossier CRM créé : ' + x.nom);
-        if (p) { x.decision = 'retenu'; m.close(); await GA.app.reload(); GA.app.openProspect(p.id); } else b.disabled = false;
+        if (p) { x.decision = 'retenu'; m.close(); await GA.app.reload(); GA.app.openProspect(p.id); GA.elan.levelup('Nouvelle opportunité', x.nom + ' entre dans le pipeline' + (acteurs.length ? ' avec ' + acteurs.length + ' acteur' + (acteurs.length > 1 ? 's' : '') : '')); } else b.disabled = false;
       }
     }));
   }

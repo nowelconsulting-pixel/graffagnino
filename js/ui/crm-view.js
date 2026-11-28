@@ -14,7 +14,7 @@ GA.crmView = (function () {
   const interet = c => { const i = GA.INTERETS.find(x => x.key === (c && c.interet)) || GA.INTERETS[0]; return c ? `<span class="pill" style="--c:${i.color}">${esc(i.label)}</span>` : ''; };
   const catPill = p => { const k = GA.pipe.categorie(p); if (!k) return ''; const c = GA.pipe.CATEGORIES[k]; return `<span class="focus" style="--c:${c.color}" title="${esc(c.aide)}">${esc(c.label)}</span>`; };
   const potHtml = p => { const i = GA.pipe.potentielInfo(p); return i.total == null ? '<span class="pot inconnu" title="Aucune analyse : lancez le calcul depuis la fiche">à mesurer</span>' : `<span class="pot ${i.niveau}" title="${esc(i.source === 'fiche' ? 'Analyse de l’emplacement' : 'Score de la ' + (i.source || 'zone'))}">${i.niveau === 'fort' ? '★ ' : ''}<b>${i.total}</b>/100</span>`; };
-  const telLink = c => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}" data-stop title="Appeler">📞 Appeler</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}" data-stop title="Écrire">✉ Écrire</a>` : '';
+  const telLink = (c, pid) => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}" data-stop data-call="${esc(pid)}" title="Appeler">📞 Appeler</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}" data-stop title="Écrire">✉ Écrire</a>` : '';
 
   function filtered() {
     const me = GA.auth.current();
@@ -127,7 +127,8 @@ GA.crmView = (function () {
             ${p.bloque ? `<div class="kc-next due"><b>En pause</b>reprise le ${fmtDate(p.reexamen_le)}</div>`
               : p.prochaine_action ? `<div class="kc-next ${due ? 'due' : ''}"><b>${due ? (GA.pipe.enRetard(p) ? 'À relancer' : 'Aujourd’hui') : 'Prochaine étape' + (p.date_relance ? ' · ' + fmtDate(p.date_relance) : '')}</b>${esc(p.prochaine_action)}</div>`
               : '<div class="kc-next todo">+ Définir la prochaine étape</div>'}
-            ${pr ? `<div class="kc-who">${avatar({ nom: pr.nom || pr.entreprise }, 'sm')}<span>${esc(pr.nom || pr.entreprise)}</span>${telLink(pr)}</div>` : ''}
+            ${pr ? `<div class="kc-who">${avatar({ nom: pr.nom || pr.entreprise }, 'sm')}<span>${esc(pr.nom || pr.entreprise)}</span>${telLink(pr, p.id)}</div>` : ''}
+            ${GA.elan.progHtml(p)}
             <div class="kc-f">${k === 'belle' ? catPill(p) : potHtml(p)}<span class="grow"></span>${avatar(u, 'sm')}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}</div>
           </div>`;
         }).join('') || '<div class="kc-empty">—</div>'}</div></div>`;
@@ -146,6 +147,7 @@ GA.crmView = (function () {
     const body = $('#crm-body');
     body.innerHTML = st.mode === 'table' ? renderTable(list) : renderKanban(list);
     bindBody(body);
+    GA.elan.animer(body);
     GA.panel.markActive();
   }
 

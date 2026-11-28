@@ -51,9 +51,9 @@ GA.pipe = (function () {
   // Repère d'action (aide à la décision, pas un jugement) : où en est la relation commerciale.
   // Le potentiel géographique est affiché à part (potentielInfo) et n'entre pas dans ce repère.
   const CATEGORIES = {
-    belle:      { label: 'Belle opportunité', color: '#2f9e5b', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
-    developper: { label: 'À développer',      color: '#2f7dd1', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
-    decouvrir:  { label: 'À découvrir',       color: '#8b7fd1', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
+    belle:      { label: 'Belle opportunité', color: '#c6f432', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
+    developper: { label: 'À développer',      color: '#5fb8f0', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
+    decouvrir:  { label: 'À découvrir',       color: '#a594f9', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
   };
   // Hors repère : Signé, Installé, Sans suite.
   function categorie(p) {
@@ -61,6 +61,26 @@ GA.pipe = (function () {
     if (avancement(p).avance) return 'belle';
     return ordre(p.statut) >= 3 || contactsDe(p).length ? 'developper' : 'decouvrir';
   }
+  // Progression d'un dossier : 8 jalons réels, du repérage à l'installation. Chaque fait acquis fait avancer la barre
+  // (un contact trouvé, un intérêt exprimé…), sans attendre le changement d'étape.
+  function progression(p) {
+    const o = ordre(p.statut), pr = principal(p), cs = contactsDe(p);
+    const interet = pr && ['interesse', 'tres_interesse'].includes(pr.interet);
+    const steps = [
+      ['Repéré', true],
+      ['Décideur trouvé', !!pr || cs.length > 0 || o >= 3],
+      ['Premier échange', o >= 4],
+      ['Intérêt exprimé', !!interet || o >= 5],
+      ['Négociation', o >= 5],
+      ['Accord', o >= 6],
+      ['Signé', o >= 7 && p.statut !== 'abandonne'],
+      ['Installé', p.statut === 'installe'],
+    ].map(([l, ok]) => ({ l, ok: p.statut === 'abandonne' ? false : ok }));
+    const n = steps.filter(s => s.ok).length;
+    const next = steps.find(s => !s.ok);
+    return { pct: Math.round(100 * n / steps.length), n, total: steps.length, steps, next: next ? next.l : null };
+  }
+
   // Potentiel géographique, présenté sans jugement : un potentiel non mesuré n'est jamais « faible ».
   function potentielInfo(p) {
     const f = potentiel(p);
@@ -81,6 +101,6 @@ GA.pipe = (function () {
     return ordre(p.statut) * 1000 + (p.bloque ? 0 : 200) + interet * 50 + (pot ? pot.total : 0) / 2;
   }
 
-  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, potentielInfo, avancement, categorie, CATEGORIES, seuils,
+  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, potentielInfo, progression, avancement, categorie, CATEGORIES, seuils,
     sansAction, enRetard, aReexaminer, immobile, jours, plusJours, rangSignature };
 })();

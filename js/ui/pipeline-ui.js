@@ -15,7 +15,8 @@ GA.pipeUI = (function () {
     return `<div class="stepper ${ab ? 'ab' : ''}">${GA.STATUTS.filter(s => s.key !== 'abandonne').map(s =>
       `<button type="button" class="st ${s.ordre < cur && !ab ? 'done' : ''} ${s.key === p.statut ? 'on' : ''}" data-etape="${s.key}" ${ed && !ab && s.key !== p.statut ? '' : 'disabled'} style="--c:${s.color}" title="${esc(s.label)}">
         <span class="dot"></span><span class="lb">${esc(s.court)}</span></button>`).join('')}
-      ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>`;
+      ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>
+      ${ab ? '' : GA.elan.progHtml(p, true)}`;
   }
 
   function barreActions(p, ed) {
@@ -50,7 +51,7 @@ GA.pipeUI = (function () {
   /* ---------- Contacts ---------- */
   function contactsHtml(p, ed) {
     const cs = GA.pipe.contactsDe(p).sort((a, b) => (b.principal - a.principal));
-    const tel = t => t ? `<a href="tel:${esc(t.replace(/\s/g, ''))}">${esc(t)}</a>` : '';
+    const tel = t => t ? `<a href="tel:${esc(t.replace(/\s/g, ''))}" data-call="${esc(p.id)}">${esc(t)}</a>` : '';
     const mail = m => m ? `<a href="mailto:${esc(m)}">${esc(m)}</a>` : '';
     const it = c => { const i = GA.INTERETS.find(x => x.key === c.interet) || GA.INTERETS[0]; return `<span class="pill" style="--c:${i.color}">${esc(i.label)}</span>`; };
     return `<div class="contacts">${cs.length ? cs.map(c => `<div class="contact ${c.principal ? 'pr' : ''}" data-contact="${esc(c.id)}">
