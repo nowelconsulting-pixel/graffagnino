@@ -5,7 +5,7 @@ window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence;
+  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '';
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
@@ -47,9 +47,11 @@ GA.dashboardView = (function () {
       <p class="why">${typoIc(p)} <b>${esc(p.nom)}</b> · ${esc(GA.pipe.etape(p.statut).label)}${pot.niveau === 'fort' ? ' · <span class="pot fort">★ Fort potentiel</span>' : ''}<br>${esc(a.pourquoi)}</p>
       ${pr ? `<div class="who">${avatar({ nom: pr.nom || pr.entreprise })}<div><b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction || (pr.nom && pr.entreprise) ? `<div class="small muted">${esc(pr.fonction || pr.entreprise)}</div>` : ''}</div>${tel(pr, p.id)}</div>` : ''}
       ${GA.elan.progHtml(p)}<div style="height:14px"></div>
-      <div class="acts">${a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
+      <div class="acts">${GA.pipe.contactsDe(p).some(x => x.telephone || x.email) && a.cta === 'fait' ? `<button class="btn primary lg" data-appel="${esc(p.id)}">📞 Passer l’appel</button><button class="btn lg" data-fait="${esc(p.id)}">C’est fait</button>`
+        : a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
         : `<button class="btn primary lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`}
-        ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div></section>`;
+        ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div>
+      ${GA.appel.candidats().length > 1 ? `<button class="link ck-serie" data-serie>Ou enchaîner quelques appels (${Math.min(3, GA.appel.candidats().length)} prêts) · libre de s’arrêter à tout moment</button>` : ''}</section>`;
   }
 
   /* C. Mes opportunités */
@@ -176,7 +178,8 @@ GA.dashboardView = (function () {
     const team = $('#bord-body details.ck-team'), teamOpen = team && team.open;
     const nAFaire = GA.elan.meilleuresActions().length;
     $('#bord-body').innerHTML = `<div class="ck">
-      ${absence ? `<div class="ck-resume ck-welcome"><span class="ic">↺</span><div><b>Content de vous revoir.</b> ${nAFaire ? `${plur(nAFaire, 'action est prête', 'actions sont prêtes')} : on reprend par la plus utile, juste en dessous.` : 'Une étude de sourcing est un bon point de départ.'}</div></div>`
+      ${brief}
+      ${brief ? '' : absence ? `<div class="ck-resume ck-welcome"><span class="ic">↺</span><div><b>Content de vous revoir.</b> ${nAFaire ? `${plur(nAFaire, 'action est prête', 'actions sont prêtes')} : on reprend par la plus utile, juste en dessous.` : 'Une étude de sourcing est un bon point de départ.'}</div></div>`
         : r ? `<div class="ck-resume"><span class="ic">↩</span><div>Reprendre là où vous en étiez : <b>${esc(r.p.nom)}</b></div><button class="btn" data-open="${esc(r.p.id)}">Reprendre</button></div>` : ''}
       <div class="ck-hero">${objectifHtml(P)}${maintenantHtml()}</div>
       ${metriquesHtml(P)}
@@ -199,6 +202,9 @@ GA.dashboardView = (function () {
       GA.opportunitesView.etudes(); GA.app.go('opp'); await GA.sourcingView.ouvrir(x.dataset.etude); GA.sourcingView.detail(x.dataset.lieu);
     }));
     const autre = $('[data-autre]', b); if (autre) autre.addEventListener('click', () => { idx++; render(); });
+    $$('[data-briefing]', b).forEach(x => x.addEventListener('click', () => GA.briefing.ouvrir()));
+    $$('[data-appel]', b).forEach(x => x.addEventListener('click', () => { const p = GA.store.prospects.find(y => y.id === x.dataset.appel); if (p) GA.appel.ouvrir(p); }));
+    $$('[data-serie]', b).forEach(x => x.addEventListener('click', () => GA.appel.lancerSerie([])));
     $$('[data-fait]', b).forEach(x => x.addEventListener('click', () => {
       const p = GA.store.prospects.find(y => y.id === x.dataset.fait);
       if (p) GA.elan.fait(p, { apres: () => { idx = 0; load(); } });
@@ -210,8 +216,8 @@ GA.dashboardView = (function () {
   }
 
   async function load() {
-    const [d] = await Promise.all([GA.elan.charger(), chargerDecouverte()]);
-    data = d;
+    const [d, br] = await Promise.all([GA.elan.charger(), GA.briefing.apercu().catch(() => ''), chargerDecouverte()]);
+    data = d; brief = br;
     if (location.hash === '#bord' || !location.hash) render();
     GA.elan.jalonsNouveaux();
   }

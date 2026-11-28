@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#faf8f4">
 <title>GRAFFAGNINO - To the Moon</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="js/vendor/leaflet-1.9.4/leaflet.css">
 <style>
-/* Style de l'application GRAFFAGNINO · Prospection. Socle, puis design system « Graphite & Lime » (plus bas). */
+/* Style de l'application GRAFFAGNINO · Prospection. Socle, puis design system « Four à bois » (plus bas). */
 :root{
   --brand:#263F1F; --brand-dark:#1a2c15;
   --ink:#1d2430; --mute:#5d6675; --line:#e3e6ea; --soft:#f6f7f9; --hover:#f1f3f5; --bg:#fff;
@@ -430,67 +430,70 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 
 
 /* =========================================================================
-   Design system « Graphite & Lime »
-   Noir profond et graphite pour la profondeur, un seul accent signature (lime électrique) pour l'action
-   et la progression. Chaque couleur a un sens : lime = agir / avancer, ambre = à relancer, étapes = couleurs du pipeline.
+   Design system « Four à bois »
+   Lumineux et chaleureux, comme une pizzeria artisanale soignée : fonds farine, vert basilic pour agir et avancer,
+   croûte dorée pour les victoires, tomate en accent rare. Titres en Fraunces (gourmand, artisanal), texte en Inter.
    ========================================================================= */
 :root{
-  color-scheme:dark;
-  --bg:#08090a; --bg-2:#0d0f10; --card:#121416; --card-2:#171a1d; --raise:#1c2024;
-  --line:#23272b; --line-2:#1b1e21; --hover:#1a1d20; --soft:#15181a;
-  --ink:#f4f6f3; --mute:#9ba29e; --faint:#646b67;
-  --lime:#c6f432; --lime-2:#a8e01a; --lime-ink:#0a0c06; --lime-soft:#c6f43214; --lime-line:#c6f43240; --lime-glow:0 0 0 1px #c6f43233,0 10px 40px -10px #c6f43266;
-  --amber:#ffb547; --amber-soft:#ffb5471a; --danger:#ff6b5b;
-  --brand:#c6f432; --brand-dark:#a8e01a; --brand-2:#c6f432; --brand-soft:#c6f43214; --brand-ring:#c6f43255;
-  --gold:#ffb547; --gold-soft:#ffb5471a; --gold-ink:#ffcf85;
-  --blue:#5aa9ff; --orange:#ff9f43; --grey:#6c757d; --red:#ff6b5b; --green:#7ee081;
-  --r-sm:9px; --r:14px; --r-lg:20px; --r-xl:28px;
-  --sh-1:0 1px 0 #ffffff08 inset,0 1px 2px #0006; --sh-2:0 1px 0 #ffffff0a inset,0 12px 32px #0008; --sh-3:0 30px 80px #000c;
+  color-scheme:light;
+  /* Farine (fonds), basilic (marque, action), tomate (accent rare : à faire, fête), croûte dorée (progression, victoires). */
+  --bg:#faf8f4; --bg-2:#f5f1ea; --card:#ffffff; --card-2:#fbf9f5; --raise:#f3efe7;
+  --line:#e9e3d8; --line-2:#f0ebe2; --hover:#f6f2eb; --soft:#f6f2ec;
+  --ink:#1d2a1c; --mute:#6a6e62; --faint:#9c9a8f;
+  --lime:#2c5e24; --lime-2:#4b8138; --lime-ink:#ffffff; --lime-soft:#edf4e8; --lime-line:#cfe1c4; --lime-glow:0 1px 2px #1d2a1c0d,0 12px 30px -14px #2c5e2455;
+  --tomato:#d9432a; --tomato-soft:#fdece7;
+  --amber:#c7861a; --amber-soft:#fcf1dd; --danger:#c8372a;
+  --brand:#2c5e24; --brand-dark:#1f4419; --brand-2:#2c5e24; --brand-soft:#edf4e8; --brand-ring:#2c5e2433;
+  --gold:#d9962b; --gold-soft:#fcf1dd; --gold-ink:#8a5a00;
+  --blue:#2f6fd8; --orange:#e07a1f; --grey:#8a8f98; --red:#c8372a; --green:#2f8a3b;
+  --r-sm:9px; --r:14px; --r-lg:20px; --r-xl:26px;
+  --sh-1:0 1px 2px #1d2a1c0a,0 1px 1px #1d2a1c06; --sh-2:0 2px 4px #1d2a1c08,0 14px 34px -12px #1d2a1c24; --sh-3:0 30px 80px -20px #1d2a1c40;
   --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --display:"Fraunces","Iowan Old Style","Georgia",serif;
   --ease:cubic-bezier(.2,.8,.2,1);
-  --top:60px;
+  --top:62px;
 }
 html{background:var(--bg)}
 body{font:14.5px/1.55 var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
-::selection{background:#c6f43255}
-h1{font-size:30px;font-weight:800;letter-spacing:-.035em}
+::selection{background:#2c5e2433}
+h1{font:600 34px/1.08 var(--display);letter-spacing:-.02em;font-variation-settings:"SOFT" 100,"opsz" 72}
 h2,h3{letter-spacing:-.02em}
 a{color:var(--lime)}
 .muted{color:var(--mute)}
 :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .link{color:var(--lime);font-weight:600}
 .link:hover{text-decoration:underline}
-*{scrollbar-color:#2a2f33 transparent}
+*{scrollbar-color:#d9d2c4 transparent}
 
 /* Apparition des vues et des éléments */
 .view:not([hidden]){animation:viewIn .32s var(--ease)}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #c6f43299}100%{box-shadow:0 0 0 14px #c6f43200}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2c5e2455}100%{box-shadow:0 0 0 14px #2c5e2400}}
 @keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
 
 /* Boutons */
 .btn{border:1px solid var(--line);background:var(--card-2);color:var(--ink);border-radius:12px;padding:8px 15px;min-height:40px;font-weight:600;font-size:13.5px;letter-spacing:-.005em;transition:background .15s,border-color .15s,box-shadow .2s,transform .08s var(--ease)}
-.btn:hover{background:var(--raise);border-color:#30363b}
+.btn:hover{background:var(--raise);border-color:#d9d2c4}
 .btn:active{transform:scale(.97)}
-.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 6px 20px -8px #c6f432aa}
-.btn.primary:hover{background:#d4ff52;border-color:#d4ff52}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 6px 20px -8px #2c5e2455}
+.btn.primary:hover{background:#1f4419;border-color:#1f4419}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
 .btn.ghost:hover{background:var(--hover);color:var(--ink)}
-.btn.danger{background:var(--danger);border-color:var(--danger);color:#1a0603}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#ffffff}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btn.lg{min-height:50px;padding:12px 22px;font-size:15px;border-radius:15px}
 .icon-btn{color:var(--mute);border-radius:10px}
 .icon-btn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
 
 /* Connexion */
-.login{background:radial-gradient(1200px 600px at 70% -10%,#c6f4321f,transparent 60%),var(--bg)}
+.login{background:radial-gradient(1200px 600px at 70% -10%,#2c5e2412,transparent 60%),var(--bg)}
 .login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3)}
 
 /* Barre supérieure et menu */
-.topbar{height:var(--top);background:#08090acc;backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line-2);gap:22px;padding:0 22px}
-.logo{width:34px;height:34px;border-radius:10px;font-size:22px;background:#263F1F;color:#fff;box-shadow:0 0 0 1px #c6f43240,0 6px 18px -6px #c6f43266}
+.topbar{height:var(--top);background:#faf8f4e6;backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line-2);gap:22px;padding:0 22px}
+.logo{width:34px;height:34px;border-radius:10px;font-size:22px;background:#263F1F;color:#fff;box-shadow:0 4px 12px -4px #263f1f66}
 .brand b{font-weight:800;letter-spacing:.08em;font-size:13px;color:var(--ink)}
 .nav{gap:2px;align-items:center}
 .nav a{height:38px;border-radius:11px;border-bottom:0;padding:0 13px;gap:8px;font-weight:600;font-size:13.5px;color:var(--mute);transition:color .15s,background .15s}
@@ -499,8 +502,8 @@ a{color:var(--lime)}
 .nav a.on .ni{color:var(--lime)}
 .nav .ni{display:inline-flex}
 .nav .ni svg{width:17px;height:17px}
-.nav-badge{background:var(--amber);color:#1b1100;font-size:10.5px}
-.av{background:#c6f4321f;color:var(--lime);font-weight:800}
+.nav-badge{background:var(--amber);color:#ffffff;font-size:10.5px}
+.av{background:#2c5e2412;color:var(--lime);font-weight:800}
 .av.none{background:var(--soft);color:var(--faint)}
 .ub-t small{color:var(--faint)}
 #logout{color:var(--mute)}
@@ -518,13 +521,13 @@ a{color:var(--lime)}
 .note{background:var(--soft);color:var(--mute)}
 
 /* Pastilles et étiquettes */
-.pill{padding:2px 10px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--c) 80%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
-.pill-select{color:color-mix(in srgb,var(--c) 80%,#fff);background-color:color-mix(in srgb,var(--c) 16%,transparent)}
+.pill{padding:2px 10px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--c) 78%,#000);background:color-mix(in srgb,var(--c) 11%,#fff);border:1px solid color-mix(in srgb,var(--c) 24%,#fff)}
+.pill-select{color:color-mix(in srgb,var(--c) 78%,#000);background-color:color-mix(in srgb,var(--c) 16%,transparent)}
 .tag{border-radius:7px;font-weight:600;font-size:11.5px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
-.tag.ok{background:#c6f43214;color:var(--lime);border-color:#c6f43233}
-.tag.warn{background:var(--amber-soft);color:var(--amber);border-color:#ffb54733}
-.tag.out{background:#ff6b5b14;color:#ff9c90;border-color:#ff6b5b33}
-.tag.admin{background:#5aa9ff14;color:#8cc2ff;border-color:#5aa9ff33}
+.tag.ok{background:#2c5e240f;color:var(--lime);border-color:#2c5e2422}
+.tag.warn{background:var(--amber-soft);color:var(--amber);border-color:#efd29a}
+.tag.out{background:#fdece7;color:#b03a26;border-color:#f2c3b8}
+.tag.admin{background:#eaf1fc;color:#2557a8;border-color:#c9dbf6}
 .late{color:var(--amber);font-weight:700}
 .danger-t{color:var(--danger)}
 .zchip{border-radius:7px;font-size:11.5px;background:transparent}
@@ -541,11 +544,11 @@ a{color:var(--lime)}
 .search input{color:var(--ink)}
 select option{background:var(--card);color:var(--ink)}
 .chip{border-radius:999px;padding:6px 13px;font-weight:600;background:var(--card-2);border-color:var(--line);color:var(--ink);transition:all .15s}
-.chip:hover{border-color:#3a4045}
+.chip:hover{border-color:#d4ccbd}
 .chip.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
 .seg{border-radius:13px;background:var(--bg-2);border-color:var(--line);padding:3px}
 .seg button{border-radius:10px;font-weight:600;color:var(--mute);transition:all .15s}
-.seg button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 0 #ffffff10 inset,0 2px 6px #0006}
+.seg button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 0 #ffffff inset,0 2px 6px #1d2a1c14}
 .chk{color:var(--mute)}
 input[type=checkbox]{accent-color:var(--lime)}
 
@@ -557,11 +560,11 @@ input[type=checkbox]{accent-color:var(--lime)}
 .crm-table tbody tr{transition:background .12s}
 .crm-table tbody tr:last-child td{border-bottom:0}
 .crm-table tbody tr:hover{background:var(--hover)}
-.crm-table tbody tr.active{background:#c6f4320d}
+.crm-table tbody tr.active{background:#2c5e240a}
 tr.inactive td{color:var(--faint)}
 
 /* Fenêtres, notifications */
-.modal-wrap{background:#000a;backdrop-filter:blur(6px)}
+.modal-wrap{background:#1d2a1c4d;backdrop-filter:blur(6px)}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3);animation:pop .22s var(--ease)}
 .modal-h{padding:20px 24px 6px}
 .modal-h h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -570,14 +573,14 @@ tr.inactive td{color:var(--faint)}
 #toasts{bottom:26px}
 .toast{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px 16px 11px 14px;font-weight:600;box-shadow:var(--sh-2);animation:pop .22s var(--ease);display:flex;align-items:center;gap:10px}
 .toast::before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-size:11px;font-weight:900;flex:none}
-.toast.err::before{content:"!";background:var(--danger);color:#1a0603}
-.toast.err{border-color:#ff6b5b55}
-.toast.win{background:linear-gradient(120deg,#1b2410,#15190f);border-color:var(--lime-line);box-shadow:var(--lime-glow)}
+.toast.err::before{content:"!";background:var(--danger);color:#ffffff}
+.toast.err{border-color:#f2c3b8}
+.toast.win{background:linear-gradient(120deg,#ffffff,#f4f8f0);border-color:var(--lime-line);box-shadow:var(--lime-glow)}
 .toast.win::before{content:"↑"}
 .toast .plus{margin-left:6px;color:var(--lime);font-weight:800}
 
 /* Panneau de fiche */
-.panel{background:var(--card);border-left:1px solid var(--line);box-shadow:-30px 0 80px #000a;animation:panelIn .26s var(--ease)}
+.panel{background:var(--card);border-left:1px solid var(--line);box-shadow:-30px 0 80px #1d2a1c4d;animation:panelIn .26s var(--ease)}
 @keyframes panelIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 .panel-top{padding:10px 14px;background:var(--bg-2);border-bottom:1px solid var(--line)}
 .panel-top .btn{background:transparent;border-color:transparent;color:var(--mute)}
@@ -586,9 +589,9 @@ tr.inactive td{color:var(--faint)}
 .title-input{font-weight:800;letter-spacing:-.03em;font-size:28px;color:var(--ink)}
 .title-input:focus{background:var(--bg-2)}
 .meta-line{color:var(--faint)}
-.ro{background:var(--amber-soft);border-color:#ffb54744;color:var(--amber)}
+.ro{background:var(--amber-soft);border-color:#efd29a;color:var(--amber)}
 .bandeau{border-radius:14px;padding:11px 14px;background:var(--soft);border:1px solid var(--line);font-size:13.5px}
-.bandeau.warn{background:var(--amber-soft);border-color:#ffb54733;color:#ffd59a}
+.bandeau.warn{background:var(--amber-soft);border-color:#efd29a;color:#8a5a00}
 .bandeau.next{background:var(--lime-soft);border-color:var(--lime-line);color:var(--ink)}
 .bandeau.next b{color:var(--lime)}
 .bandeau.cat{background:color-mix(in srgb,var(--c) 10%,transparent);border-color:color-mix(in srgb,var(--c) 30%,transparent);border-left-width:1px}
@@ -599,50 +602,50 @@ tr.inactive td{color:var(--faint)}
 .stepper .st.on .dot{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
 .stepper .st:not(:disabled):hover{background:var(--hover)}
 .contact{border-radius:14px;padding:11px 13px;border-color:var(--line);background:var(--card-2)}
-.contact.pr{border-color:var(--lime-line);background:#c6f4320a}
+.contact.pr{border-color:var(--lime-line);background:#2c5e2408}
 .jalon{border-radius:12px;border-color:var(--line);background:var(--card-2)}
-.jalon.ok{border-color:var(--lime-line);background:#c6f4320d}
+.jalon.ok{border-color:var(--lime-line);background:#2c5e240a}
 .composer{background:var(--card-2);border-color:var(--line);border-radius:14px}
 .composer textarea{background:transparent;color:var(--ink)}
 .timeline li{border-bottom-color:var(--line-2)}
 .tl-ic{background:var(--soft)}
-.t-appel,.t-email,.t-rdv,.t-visite,.t-exchange-proposition,.t-proposition{background:#c6f43214}
+.t-appel,.t-email,.t-rdv,.t-visite,.t-exchange-proposition,.t-proposition{background:#2c5e240f}
 .journal li{border-left-color:var(--line)}
 .score-box,.zsum{background:var(--card-2);border-color:var(--line)}
 details.ancien summary{color:var(--faint)}
 
 /* Progression d'un dossier (8 jalons réels) */
 .dprog{display:flex;align-items:center;gap:8px;margin-top:10px}
-.dprog .tr{flex:1;height:5px;border-radius:5px;background:#ffffff12;overflow:hidden;position:relative}
-.dprog .tr span{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,var(--lime-2),var(--lime));transition:width .9s var(--ease);box-shadow:0 0 12px #c6f43266}
+.dprog .tr{flex:1;height:5px;border-radius:5px;background:#1d2a1c10;overflow:hidden;position:relative}
+.dprog .tr span{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,var(--lime-2),var(--lime));transition:width .9s var(--ease);}
 .dprog small{font-size:11px;color:var(--faint);font-weight:700;min-width:30px;text-align:right}
 .dprog .gain{color:var(--lime);font-weight:800;font-size:11px;animation:rise .4s var(--ease)}
 .dprog-big{margin:4px 0 14px}
 .dprog-big .tr{height:8px}
 .dprog-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .dprog-steps span{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--faint);border:1px solid var(--line)}
-.dprog-steps span.ok{background:#c6f43214;color:var(--lime);border-color:var(--lime-line)}
-.dprog-steps span.next{color:var(--ink);border-style:dashed;border-color:#ffffff40}
+.dprog-steps span.ok{background:#2c5e240f;color:var(--lime);border-color:var(--lime-line)}
+.dprog-steps span.next{color:var(--ink);border-style:dashed;border-color:#1d2a1c40}
 
 /* Kanban */
 .kanban{gap:14px;padding:2px 2px 16px}
 .kcol{flex:0 0 284px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:20px;padding:10px}
 .kcol.over{outline:2px dashed var(--lime)}
 .kcol-h{font-size:13px;font-weight:700;padding:6px 8px 12px;color:var(--ink)}
-.kdot{box-shadow:0 0 10px currentColor}
+.kdot{}
 .kcol-h .kcount{background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:0 9px;font-weight:700;color:var(--mute);font-size:12px}
 .kcards{gap:10px}
 .kcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh-1);transition:box-shadow .2s,transform .2s var(--ease),border-color .2s;position:relative}
-.kcard:hover{transform:translateY(-2px);border-color:#30363b;box-shadow:var(--sh-2)}
+.kcard:hover{transform:translateY(-2px);border-color:#d9d2c4;box-shadow:var(--sh-2)}
 .kcard.active{border-color:var(--lime);box-shadow:var(--lime-glow)}
-.kcard.belle{border-color:var(--lime-line);background:linear-gradient(180deg,#c6f4320b,transparent 60%),var(--card)}
+.kcard.belle{border-color:var(--lime-line);background:linear-gradient(180deg,#2c5e2408,transparent 60%),var(--card)}
 .kcard.pulse{animation:pulse 1s ease-out 2}
 .kcard.dragging{opacity:.4}
 .kc-t{font-weight:700;font-size:14.5px;line-height:1.3;padding-right:30px;letter-spacing:-.01em}
 .kc-sub{font-size:12px;color:var(--faint);margin-top:2px}
 .kc-next{margin-top:10px;font-size:12.5px;line-height:1.4;background:var(--soft);border:1px solid var(--line-2);border-radius:11px;padding:8px 10px;color:var(--ink)}
 .kc-next b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);margin-bottom:2px}
-.kc-next.due{background:var(--amber-soft);border-color:#ffb54733}
+.kc-next.due{background:var(--amber-soft);border-color:#efd29a}
 .kc-next.due b{color:var(--amber)}
 .kc-next.todo{background:transparent;border:1px dashed var(--line);color:var(--mute)}
 .kc-who{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:var(--mute)}
@@ -656,11 +659,11 @@ details.ancien summary{color:var(--faint)}
 .pot.fort,.pot.fort b{color:var(--lime)}
 .pot.inconnu{color:var(--faint);font-weight:500}
 .focus{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--c)}
-.focus::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.focus::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);}
 
 /* À faire */
 .rel-row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh-1);transition:border-color .15s,transform .15s var(--ease)}
-.rel-row:hover{border-color:#30363b;background:var(--card);transform:translateY(-1px)}
+.rel-row:hover{border-color:#d9d2c4;background:var(--card);transform:translateY(-1px)}
 .rel-sec.retard h2{color:var(--amber)}
 .rel-sec.retard .rel-row{border-left:3px solid var(--amber)}
 .rel-sec.jour .rel-row{border-left:3px solid var(--lime)}
@@ -674,11 +677,11 @@ details.ancien summary{color:var(--faint)}
 
 /* Sourcing */
 .etude-card{background:var(--card);border-color:var(--line);border-radius:18px;transition:border-color .15s,transform .2s var(--ease)}
-.etude-card:hover{border-color:#30363b;transform:translateY(-2px)}
+.etude-card:hover{border-color:#d9d2c4;transform:translateY(-2px)}
 .ws-prog{background:var(--soft);border:1px solid var(--line)}
 .dims td{border-bottom-color:var(--line-2)}
 .pepites{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0 0 18px}
-.pepite{position:relative;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;background:radial-gradient(400px 160px at 0% 0%,#c6f4321c,transparent 70%),var(--card);border:1px solid var(--lime-line);border-radius:20px;padding:16px 18px;transition:transform .2s var(--ease),box-shadow .2s;animation:rise .45s var(--ease) both}
+.pepite{position:relative;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;background:radial-gradient(400px 160px at 0% 0%,#2c5e2410,transparent 70%),var(--card);border:1px solid var(--lime-line);border-radius:20px;padding:16px 18px;transition:transform .2s var(--ease),box-shadow .2s;animation:rise .45s var(--ease) both}
 .pepite:nth-child(2){animation-delay:.08s}.pepite:nth-child(3){animation-delay:.16s}
 .pepite:hover{transform:translateY(-3px);box-shadow:var(--lime-glow)}
 .pepite .eyebrow{color:var(--lime)}
@@ -699,23 +702,23 @@ details.ancien summary{color:var(--faint)}
 .ck>*{animation:rise .5s var(--ease) both}
 .ck>*:nth-child(2){animation-delay:.05s}.ck>*:nth-child(3){animation-delay:.1s}.ck>*:nth-child(4){animation-delay:.15s}.ck>*:nth-child(5){animation-delay:.2s}.ck>*:nth-child(6){animation-delay:.25s}
 .ck-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
-.ck-goal{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:26px 28px;background:radial-gradient(500px 300px at 100% 0%,#c6f43226,transparent 65%),linear-gradient(160deg,#16191b,#0e1011);border:1px solid var(--line);box-shadow:var(--sh-2);color:var(--ink)}
+.ck-goal{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:26px 28px;background:radial-gradient(500px 300px at 100% 0%,#2c5e2414,transparent 65%),linear-gradient(160deg,#ffffff,var(--card));border:1px solid var(--line);box-shadow:var(--sh-2);color:var(--ink)}
 .ck-goal .eyebrow{color:var(--mute)}
 .ck-goal h2{font-size:22px;font-weight:800;margin:4px 0 18px;color:var(--ink)}
 .ck-goal-row{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
-.ring{--p:0;position:relative;width:136px;height:136px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--p)*1%),#ffffff10 0);display:grid;place-items:center;flex:none;box-shadow:0 0 40px -10px #c6f43288;transition:--p 1s}
-.ring>div{width:112px;height:112px;border-radius:50%;background:#0e1011;display:grid;place-items:center;text-align:center;line-height:1.05}
+.ring{--p:0;position:relative;width:136px;height:136px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--p)*1%),#1d2a1c0e 0);display:grid;place-items:center;flex:none;box-shadow:0 0 40px -10px #2c5e2444;transition:--p 1s}
+.ring>div{width:112px;height:112px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.05}
 .ring b{font-size:36px;font-weight:800;letter-spacing:-.04em}
 .ring small{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-top:2px}
 .ck-path{flex:1;min-width:220px;display:grid;gap:9px}
 .ck-path .stp{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}
-.ck-path .stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:#ffffff0d;color:var(--faint);flex:none;border:1px solid var(--line)}
+.ck-path .stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:#1d2a1c0b;color:var(--faint);flex:none;border:1px solid var(--line)}
 .ck-path .stp.ok i{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
 .ck-path .stp.ok{color:var(--ink)}
 .ck-path .stp b{margin-left:auto;font-weight:800;color:var(--ink);font-size:15px}
 .ck-goal .foot{margin-top:18px;font-size:13px;color:var(--mute);position:relative;z-index:1;border-top:1px solid var(--line);padding-top:14px}
 .ck-goal .foot .link{color:var(--lime)}
-.ck-now{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:26px 28px;background:radial-gradient(700px 320px at 0% 100%,#c6f4321a,transparent 70%),var(--card);border:1px solid var(--lime-line);box-shadow:var(--lime-glow);display:flex;flex-direction:column}
+.ck-now{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:26px 28px;background:radial-gradient(700px 320px at 0% 100%,#2c5e2410,transparent 70%),var(--card);border:1px solid var(--lime-line);box-shadow:var(--lime-glow);display:flex;flex-direction:column}
 .ck-now .eyebrow{color:var(--lime)}
 .ck-now .eyebrow::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:8px;vertical-align:1px;animation:pulse 2s infinite}
 .ck-now h2{font-size:28px;font-weight:800;margin:10px 0 8px;line-height:1.15;letter-spacing:-.035em}
@@ -729,7 +732,7 @@ details.ancien summary{color:var(--faint)}
 .ck-resume b{color:var(--ink)}
 .ck-resume .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lime-soft);color:var(--lime);font-weight:800;flex:none}
 .ck-resume button{margin-left:auto}
-.ck-welcome{background:radial-gradient(600px 200px at 0% 0%,#c6f4321f,transparent 70%),var(--card);border-color:var(--lime-line)}
+.ck-welcome{background:radial-gradient(600px 200px at 0% 0%,#2c5e2412,transparent 70%),var(--card);border-color:var(--lime-line)}
 
 .ck-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .ck-metric{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;position:relative;overflow:hidden}
@@ -738,7 +741,7 @@ details.ancien summary{color:var(--faint)}
 .ck-metric.hl{border-color:var(--lime-line)}
 .ck-metric.hl b{color:var(--lime)}
 .ck-metric .spark{position:absolute;right:14px;top:16px;display:flex;gap:3px;align-items:flex-end;height:30px}
-.ck-metric .spark i{width:5px;border-radius:3px;background:#ffffff1a;min-height:3px}
+.ck-metric .spark i{width:5px;border-radius:3px;background:#1d2a1c14;min-height:3px}
 .ck-metric .spark i.on{background:var(--lime)}
 
 .ck-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -750,9 +753,9 @@ details.ancien summary{color:var(--faint)}
 .ck-sec>header .link{margin-left:auto;font-size:13px}
 .opp-list{display:grid;gap:8px}
 .opp-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--line-2);cursor:pointer;background:var(--card-2);text-align:left;font:inherit;color:inherit;width:100%;transition:border-color .15s,transform .15s var(--ease),background .15s}
-.opp-it:hover{border-color:#30363b;transform:translateX(2px);background:var(--raise)}
+.opp-it:hover{border-color:#d9d2c4;transform:translateX(2px);background:var(--raise)}
 .opp-it>span:nth-child(2){min-width:0}
-.opp-it .stg{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:var(--c);font-weight:800;font-size:15px}
+.opp-it .stg{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 11%,#fff);border:1px solid color-mix(in srgb,var(--c) 24%,#fff);color:var(--c);font-weight:800;font-size:15px}
 .opp-it .t,.opp-it .s{display:block}
 .opp-it .t{font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opp-it .s{font-size:12.5px;color:var(--mute);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -768,20 +771,20 @@ details.ancien summary{color:var(--faint)}
 
 .week{display:flex;gap:8px;align-items:flex-end;height:84px;margin:4px 0}
 .week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;color:var(--faint);font-weight:700}
-.week .bar{width:100%;max-width:34px;border-radius:9px;background:#ffffff0d;min-height:6px;transition:height .8s var(--ease)}
-.week .bar.on{background:linear-gradient(180deg,var(--lime),var(--lime-2));box-shadow:0 0 16px -4px #c6f43299}
+.week .bar{width:100%;max-width:34px;border-radius:9px;background:#1d2a1c0b;min-height:6px;transition:height .8s var(--ease)}
+.week .bar.on{background:linear-gradient(180deg,var(--lime),var(--lime-2));}
 .week .d.today{color:var(--lime)}
 .goalbar{display:flex;align-items:center;gap:12px;font-size:13px;margin-top:12px;color:var(--mute)}
 .goalbar b{color:var(--ink)}
-.goalbar .tr{flex:1;height:8px;border-radius:6px;background:#ffffff10;overflow:hidden}
-.goalbar .tr span{display:block;height:100%;background:linear-gradient(90deg,var(--lime-2),var(--lime));border-radius:6px;transition:width 1s var(--ease);box-shadow:0 0 12px #c6f43288}
+.goalbar .tr{flex:1;height:8px;border-radius:6px;background:#1d2a1c0e;overflow:hidden}
+.goalbar .tr span{display:block;height:100%;background:linear-gradient(90deg,var(--lime-2),var(--lime));border-radius:6px;transition:width 1s var(--ease);}
 .streak{font-size:12.5px;color:var(--faint);margin-top:10px}
 
 .jalons-r{display:flex;gap:8px;flex-wrap:wrap}
 .jl{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--faint);border:1px solid var(--line)}
 .jl.ok{background:var(--lime-soft);color:var(--ink);border-color:var(--lime-line)}
 .jl.ok::before{content:"✓";color:var(--lime);font-weight:900}
-.jl.next{color:var(--ink);border-style:dashed;border-color:#ffffff40}
+.jl.next{color:var(--ink);border-style:dashed;border-color:#1d2a1c40}
 .jl.next::before{content:"→";color:var(--lime);font-weight:900}
 .jl.new{animation:pulse 1.2s ease-out 3}
 
@@ -793,8 +796,8 @@ details.ancien summary{color:var(--faint)}
 .ck-team .bord-grid{margin-top:8px}
 
 /* Célébrations */
-.celebr{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#000c;backdrop-filter:blur(8px);animation:fade .25s}
-.celebr .box{background:radial-gradient(500px 260px at 50% 0%,#c6f43233,transparent 70%),var(--card);border:1px solid var(--lime-line);border-radius:32px;padding:38px 40px;text-align:center;box-shadow:var(--lime-glow),var(--sh-3);max-width:440px;position:relative;z-index:2;animation:pop .35s var(--ease)}
+.celebr{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#1d2a1c59;backdrop-filter:blur(8px);animation:fade .25s}
+.celebr .box{background:radial-gradient(500px 260px at 50% 0%,#2c5e2422,transparent 70%),var(--card);border:1px solid var(--lime-line);border-radius:32px;padding:38px 40px;text-align:center;box-shadow:var(--lime-glow),var(--sh-3);max-width:440px;position:relative;z-index:2;animation:pop .35s var(--ease)}
 .celebr .big{font-size:64px;line-height:1;animation:pop .5s var(--ease)}
 .celebr h2{font-size:30px;font-weight:800;margin:14px 0 8px;letter-spacing:-.035em}
 .celebr p{color:var(--mute);margin:0 0 22px}
@@ -803,7 +806,7 @@ details.ancien summary{color:var(--faint)}
 .confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes fade{from{opacity:0}}
-.levelup{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#1b2410,#121512);border:1px solid var(--lime-line);box-shadow:var(--lime-glow),var(--sh-2);border-radius:18px;padding:12px 18px;animation:lvl 3.2s var(--ease) forwards;max-width:calc(100vw - 32px)}
+.levelup{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#ffffff,#f4f8f0);border:1px solid var(--lime-line);box-shadow:var(--lime-glow),var(--sh-2);border-radius:18px;padding:12px 18px;animation:lvl 3.2s var(--ease) forwards;max-width:calc(100vw - 32px)}
 .levelup .ic{width:34px;height:34px;border-radius:11px;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:900;flex:none}
 .levelup b{display:block;font-size:14.5px}
 .levelup span{font-size:12.5px;color:var(--mute)}
@@ -819,10 +822,163 @@ details.ancien summary{color:var(--faint)}
 .score-det td{border-bottom-color:var(--line-2)}
 .doc-g figure,.doc-f{background:var(--card-2);border-color:var(--line)}
 .vt-gps{background:var(--soft)}
-.persist-warn{background:#ff6b5b22;color:#ffb3aa}
+.persist-warn{background:#fdece7;color:#9b2c1c}
 .login .lg-hint{margin-top:18px;color:var(--faint)}
 .table-wrap+.hint{margin-top:12px}
 kbd{font:600 11px var(--font);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--mute);background:var(--card-2)}
+
+/* Typographie gourmande : titres, grands chiffres */
+.ttl-d,.ck-goal h2,.ck-now h2,.ring b,.ck-metric b,.celebr h2,.modal-h h3,.title-input,.ck-sec>header h2,.pepite .t,.pepite .n{font-family:var(--display);font-variation-settings:"SOFT" 100,"opsz" 48;letter-spacing:-.015em}
+.ck-now h2{font-weight:600}
+.ck-goal{background:linear-gradient(160deg,#fffdf8,#f7f1e4);border-color:var(--line)}
+.ck-goal::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#d9962b22,transparent 70%)}
+.ring{background:conic-gradient(var(--gold) calc(var(--p)*1%),#1d2a1c0f 0);box-shadow:none}
+.ring b{font-weight:600}
+.ck-now{background:var(--card);border-color:var(--line);box-shadow:var(--sh-2)}
+.ck-now .eyebrow{color:var(--tomato)}
+.ck-now .eyebrow::before{background:var(--tomato);animation:none}
+.nav-badge{background:var(--tomato);color:#fff}
+.toast{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast.win{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:var(--sh-2)}
+.toast.win::before{background:var(--gold);color:#fff}
+.celebr .box{background:radial-gradient(400px 220px at 50% 0%,#d9962b26,transparent 70%),var(--card);border-color:var(--line)}
+.levelup{background:#fff;border-color:var(--line);box-shadow:var(--sh-3)}
+.levelup .ic{background:var(--gold);color:#fff}
+.dprog .tr span{background:linear-gradient(90deg,var(--lime-2),var(--lime))}
+.goalbar .tr span{background:linear-gradient(90deg,#e8b24f,var(--gold))}
+.week .bar.on{background:linear-gradient(180deg,var(--lime-2),var(--lime))}
+.ck-metric.hl b{color:var(--ink)}
+.ck-metric.hl{border-color:var(--line);background:linear-gradient(160deg,#fff,#f4f8f0)}
+.ck-metric .spark i.on{background:var(--lime-2)}
+.wins .ic{background:var(--gold-soft);color:var(--gold-ink);border-color:#efd29a}
+.wins .ic.g{background:var(--lime-soft);color:var(--lime);border-color:var(--lime-line)}
+.jl.ok::before{color:var(--lime)}
+.kcard.belle{background:var(--card);border-color:var(--lime-line);box-shadow:inset 3px 0 0 var(--lime),var(--sh-1)}
+.kcol{background:var(--bg-2);border-color:var(--line-2)}
+.pepite{background:var(--card);border-color:var(--line);box-shadow:var(--sh-1)}
+.pepite:hover{box-shadow:var(--sh-2)}
+.pepite .eyebrow,.pepite .n,.pepite .go{color:var(--lime)}
+.login{background:radial-gradient(900px 500px at 80% -10%,#d9962b1f,transparent 60%),var(--bg)}
+.btn.primary{box-shadow:0 6px 16px -8px #2c5e2499}
+.topbar{border-bottom-color:var(--line)}
+
+
+/* =========================================================================
+   Briefing et mode appel
+   Téléphone : plein écran, une colonne, gros boutons au pouce. Ordinateur : panneau centré à deux colonnes
+   (préparation à gauche, résultat à droite), tout visible sans défiler.
+   ========================================================================= */
+body.ap-open{overflow:hidden}
+.ap-ov,.br-ov{position:fixed;inset:0;z-index:60;background:#1d2a1c4d;backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;animation:fade .2s}
+.ap-in,.br-in{background:var(--bg);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh-3);width:min(1060px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden;animation:pop .25s var(--ease)}
+.br-in{width:min(620px,100%)}
+.ap-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.ap-ctx{font-weight:700;font-size:13px;color:var(--mute)}
+.ap-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;overflow:auto;flex:1}
+.ap-prep,.ap-res{padding:22px 24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.ap-res{background:var(--card);border-left:1px solid var(--line)}
+.ap-who{display:flex;gap:14px;align-items:center}
+.ap-av{width:58px;height:58px;border-radius:18px;background:var(--lime-soft);color:var(--lime);display:grid;place-items:center;font:600 22px var(--display);flex:none}
+.ap-id h2{font:600 26px/1.1 var(--display);letter-spacing:-.015em;margin:0}
+.ap-id p{margin:3px 0 0;color:var(--mute)}
+.ap-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ap-cs{display:flex;gap:6px;flex-wrap:wrap}
+.ap-call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:20px;background:var(--lime);color:#fff;text-decoration:none;font:700 18px var(--font);box-shadow:0 12px 28px -12px #2c5e24aa;transition:transform .1s var(--ease),background .15s}
+.ap-call:hover{background:var(--brand-dark)}
+.ap-call:active{transform:scale(.98)}
+.ap-call span{font-weight:600;opacity:.85;font-size:15px;user-select:all}
+.ap-alt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px}
+.ap-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ap-res .ap-box{background:var(--card-2)}
+.ap-box h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin:0 0 6px;font-family:var(--font)}
+.ap-box p{margin:0}.ap-box p+p{margin-top:8px}
+.ap-box summary{cursor:pointer;font-weight:700;font-size:13px}
+.ap-box[open] summary{margin-bottom:8px}
+.ap-ex{font-size:13.5px}
+.ap-h{font:600 20px/1.2 var(--display);margin:0}
+.ap-out{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ap-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card-2);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s,transform .1s}
+.ap-o b{font-size:14.5px}
+.ap-o small{color:var(--faint);font-size:12px}
+.ap-o:hover{border-color:#d4ccbd}
+.ap-o.on{border-color:var(--lime);background:var(--lime-soft);box-shadow:0 0 0 3px var(--brand-ring)}
+.ap-o.ap-rdv b{color:var(--lime)}
+.ap-detail:empty{display:none}
+.ap-detail{display:grid;gap:10px;animation:rise .25s var(--ease)}
+.ap-noter,.ap-back{display:none}
+.ap-back{padding:0;text-align:left;font-size:13px}
+.ap-done{text-align:center;display:grid;gap:8px;justify-items:center}
+.ap-ok{width:52px;height:52px;border-radius:50%;background:var(--lime);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;animation:pop .35s var(--ease)}
+.ap-rdvcard{border:1px solid #efd29a;background:linear-gradient(160deg,#fffaf0,#fcf1dd);border-radius:18px;padding:16px;display:grid;gap:4px;justify-items:start}
+.ap-rdvcard .eyebrow{color:var(--gold-ink)}
+.ap-rdvcard b{font:600 22px var(--display)}
+.ap-rdvcard span{color:var(--mute);font-size:13.5px}
+.ap-rdvcard .btn{margin-top:8px}
+.ap-check{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px}
+.ap-next{display:grid;gap:8px}
+.ap-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ck-serie{display:block;margin-top:12px;font-size:13px;text-align:left;padding:0}
+
+.br-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(120deg,#fffdf8,#fbf3e4);border:1px solid #efe2c8;border-radius:26px;padding:22px 26px;box-shadow:var(--sh-1)}
+.br-hero .eyebrow{color:var(--tomato)}
+.br-hero h2{font:600 26px/1.15 var(--display);margin:6px 0 10px;letter-spacing:-.015em}
+.br-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.br-list li{display:flex;gap:10px;align-items:baseline;min-width:0}
+.br-go{display:grid;gap:6px;justify-items:center}
+.br-k{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.br-relance{background:var(--tomato-soft);color:var(--tomato)}
+.br-pause{background:var(--gold-soft);color:var(--gold-ink)}
+.br-victoire{background:var(--lime-soft);color:var(--lime)}
+.br-lieu{background:#eaf1fc;color:#2557a8}
+.br-etape{background:#f1edfb;color:#5b47b8}
+.br-fin{background:var(--lime-soft);color:var(--lime)}
+.br-dots{display:flex;gap:5px}
+.br-dots i{width:22px;height:4px;border-radius:4px;background:var(--line)}
+.br-dots i.ok{background:var(--lime-2)}
+.br-dots i.on{background:var(--ink)}
+.br-card{padding:24px 26px 26px;display:grid;gap:12px;overflow:auto;animation:rise .3s var(--ease)}
+.br-head{display:flex;justify-content:space-between;align-items:center}
+.br-t{font:600 28px/1.15 var(--display);letter-spacing:-.015em;margin:4px 0 0}
+.br-s{margin:0;color:var(--mute)}
+.br-s b{color:var(--ink)}
+.br-q{margin:0;border-left:3px solid var(--line);padding:6px 0 6px 14px;display:grid;gap:2px;font-size:14.5px}
+.br-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.br-facts div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid}
+.br-facts b{font:600 16px var(--display)}
+.br-facts span{font-size:12px;color:var(--faint)}
+.br-acteurs{display:grid;gap:8px}
+.br-act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:3px;animation:rise .4s var(--ease) both}
+.br-act small{color:var(--faint);font-size:12px}
+.br-act .tag{justify-self:start}
+.br-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.br-bilan{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:600}
+.rel-serie{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:20px;box-shadow:var(--sh-1)}
+.rel-serie div{display:grid}
+
+@media (max-width:760px){
+  .ap-ov,.br-ov{padding:0;place-items:stretch;background:var(--bg)}
+  .ap-in,.br-in{border-radius:0;border:0;max-height:none;height:100%;width:100%;padding-bottom:env(safe-area-inset-bottom)}
+  .ap-top{padding-top:calc(10px + env(safe-area-inset-top))}
+  .ap-grid{grid-template-columns:1fr}
+  .ap-res{border-left:0;border-top:1px solid var(--line)}
+  .ap-grid.is-res .ap-prep{display:none}
+  .ap-grid:not(.is-res) .ap-res>*:not(.ap-noter){display:none}
+  .ap-grid:not(.is-res) .ap-res{border:0;padding-top:0;background:transparent;position:sticky;bottom:0}
+  .ap-prep,.ap-res{padding:18px 16px}
+  .ap-call{min-height:72px;font-size:19px}
+  .ap-noter{display:flex;margin-top:auto}
+  .ap-back{display:block}
+  .ap-out{grid-template-columns:1fr 1fr}
+  .ap-o{padding:16px 12px;min-height:76px}
+  .br-hero{grid-template-columns:1fr;padding:18px;border-radius:22px}
+  .br-hero h2{font-size:22px}
+  .br-go{justify-items:stretch}
+  .br-card{padding:20px 16px;align-content:start}
+  .br-t{font-size:24px}
+  .br-acts .btn{flex:1 1 100%}
+  .rel-serie{flex-wrap:wrap}
+  .rel-serie .btn{flex:1}
+}
 
 /* Petits écrans */
 @media (max-width:900px){
@@ -878,7 +1034,7 @@ kbd{font:600 11px var(--font);border:1px solid var(--line);border-bottom-width:2
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* Graphite & Lime : tablette et téléphone (terrain d'abord) */
+/* Four à bois : tablette et téléphone (terrain d'abord) */
 @media (max-width:1100px){
   .ck-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -888,7 +1044,7 @@ kbd{font:600 11px var(--font);border:1px solid var(--line);border-bottom-width:2
 }
 @media (max-width:600px){
   .topbar{padding:0 12px;backdrop-filter:none;background:var(--bg)}
-  .nav{align-items:stretch;gap:0;background:#0d0f10f2;backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:none}
+  .nav{align-items:stretch;gap:0;background:#fffffff2;backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px #1d2a1c33}
   .nav a{height:auto;border-radius:0;background:none!important;box-shadow:none!important;font-size:10.5px;font-weight:700;color:var(--faint)}
   .nav a .ni svg{width:21px;height:21px}
   .nav a.on{color:var(--ink);border-top-color:transparent}
@@ -913,7 +1069,7 @@ kbd{font:600 11px var(--font);border:1px solid var(--line);border-bottom-width:2
   .kc-go{width:36px;height:36px}
   .table-wrap{border-radius:16px}
   .modal{border-radius:26px 26px 0 0}
-  .btn-visite{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 10px 30px -6px #c6f432aa}
+  .btn-visite{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 10px 30px -6px #2c5e2455}
   #crm-export,#bord-export{display:none}
   .filt-t{display:inline-flex!important}
   .kbd-hint{display:none}
@@ -1031,15 +1187,15 @@ GA.config = {
 
 // Pipeline commercial V2 : 7 étapes ouvertes, puis Installé (gagné) ou Abandonné (perdu, motif obligatoire).
 GA.STATUTS = [
-  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#8f9aa6', ordre: 1, ouvert: true },
-  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#a594f9', ordre: 2, ouvert: true },
-  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#5fb8f0', ordre: 3, ouvert: true },
-  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#4c8dff', ordre: 4, ouvert: true },
-  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#ff9f43', ordre: 5, ouvert: true },
-  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#ffd43b', ordre: 6, ouvert: true },
-  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#c6f432', ordre: 7, ouvert: true },
-  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#7ee081', ordre: 8, ouvert: false },
-  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#6c757d', ordre: 9, ouvert: false },
+  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#8a94a0', ordre: 1, ouvert: true },
+  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#7d6bd6', ordre: 2, ouvert: true },
+  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#2f8fc4', ordre: 3, ouvert: true },
+  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#2f6fd8', ordre: 4, ouvert: true },
+  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#e07a1f', ordre: 5, ouvert: true },
+  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#c79100', ordre: 6, ouvert: true },
+  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#2f8a3b', ordre: 7, ouvert: true },
+  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#1e6b34', ordre: 8, ouvert: false },
+  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#8a8f98', ordre: 9, ouvert: false },
 ];
 GA.STATUTS_OUVERTS = GA.STATUTS.filter(s => s.ouvert).map(s => s.key);
 
@@ -1078,10 +1234,10 @@ GA.POUVOIRS = [
   { key: 'a_confirmer',  label: 'À confirmer' },
 ];
 GA.INTERETS = [
-  { key: 'non_exprime',    label: 'Non exprimé',    color: '#8f9aa6' },
-  { key: 'reserve',        label: 'Réservé',        color: '#ffb547' },
-  { key: 'interesse',      label: 'Intéressé',      color: '#5fb8f0' },
-  { key: 'tres_interesse', label: 'Très intéressé', color: '#c6f432' },
+  { key: 'non_exprime',    label: 'Non exprimé',    color: '#8a8f98' },
+  { key: 'reserve',        label: 'Réservé',        color: '#c77700' },
+  { key: 'interesse',      label: 'Intéressé',      color: '#2f6fd8' },
+  { key: 'tres_interesse', label: 'Très intéressé', color: '#2f8a3b' },
 ];
 GA.MODELES_ECO = [
   { key: 'fixe',        label: 'Redevance fixe' },
@@ -1754,9 +1910,9 @@ GA.pipe = (function () {
   // Repère d'action (aide à la décision, pas un jugement) : où en est la relation commerciale.
   // Le potentiel géographique est affiché à part (potentielInfo) et n'entre pas dans ce repère.
   const CATEGORIES = {
-    belle:      { label: 'Belle opportunité', color: '#c6f432', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
-    developper: { label: 'À développer',      color: '#5fb8f0', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
-    decouvrir:  { label: 'À découvrir',       color: '#a594f9', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
+    belle:      { label: 'Belle opportunité', color: '#2f8a3b', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
+    developper: { label: 'À développer',      color: '#2f6fd8', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
+    decouvrir:  { label: 'À découvrir',       color: '#7d6bd6', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
   };
   // Hors repère : Signé, Installé, Sans suite.
   function categorie(p) {
@@ -3580,6 +3736,7 @@ GA.pipeUI = (function () {
     else if (p.statut === 'signe') b.push('<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>');
     else if (p.bloque) b.push('<button class="btn primary" data-act="debloquer">Reprendre le dossier</button>');
     else if (suivante && suivante.key !== 'installe') b.push(`<button class="btn primary" data-act="suivante" data-cible="${suivante.key}">→ ${esc(suivante.label)}</button>`);
+    if (GA.pipe.estOuvert(p) && !p.bloque && GA.pipe.contactsDe(p).some(c => c.telephone || c.email)) b.push('<button class="btn" data-act="appel">📞 Appeler</button>');
     if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn" data-act="fait">C’est fait</button>');
     if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn ghost" data-act="bloquer">Mettre en pause</button>');
     if (GA.perm.isAdmin(me) || p.responsable_id === me.id) b.push('<button class="btn ghost" data-act="transmettre">Transmettre</button>');
@@ -3808,6 +3965,7 @@ GA.pipeUI = (function () {
       const a = b.dataset.act;
       if (a === 'suivante') etape(p, b.dataset.cible);
       else if (a === 'fait') GA.elan.fait(p);
+      else if (a === 'appel') GA.appel.ouvrir(p);
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));
@@ -4514,7 +4672,7 @@ GA.relancesView = (function () {
         <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine étape à définir</span>'}</div>
         <div class="rel-m">${when} · ${avatar(u, 'sm')} ${u ? esc(u.nom) : '<span class="muted">Non attribuée</span>'}${p.commune ? ' · ' + esc(p.commune) : ''}</div></div>
       ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Reprendre</button>'
-        : `<button class="btn primary" data-done>C’est fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
+        : `${GA.pipe.contactsDe(p).some(c => c.telephone || c.email) ? '<button class="btn primary" data-appel>📞 Appeler</button><button class="btn" data-done>C’est fait</button>' : '<button class="btn primary" data-done>C’est fait</button>'}${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
     </div>`;
   }
 
@@ -4530,7 +4688,8 @@ GA.relancesView = (function () {
     const g = groups();
     const n = g.retard.length + g.jour.length;
     $('#rel-count').textContent = n ? `${n} action${n > 1 ? 's' : ''} à mener aujourd’hui` : 'Tout est à jour pour aujourd’hui 👌';
-    $('#rel-body').innerHTML =
+    const nAppels = GA.appel.candidats().length;
+    $('#rel-body').innerHTML = (nAppels > 1 ? `<div class="rel-serie"><div><b>Enchaîner quelques appels</b><span class="muted small">${Math.min(3, nAppels)} prêts, les plus utiles d’abord · vous pouvez vous arrêter à tout moment</span></div><button class="btn primary" id="rel-serie">📞 Commencer</button></div>` : '') +
       section('Aujourd’hui', g.jour, 'jour', 'Rien de prévu aujourd’hui : profitez-en pour prendre de l’avance.') +
       section('À relancer', g.retard, 'retard', 'Toutes les relances sont à jour.') +
       section('Dossiers en pause à reprendre', g.bloques, 'bloques', '') +
@@ -4538,6 +4697,7 @@ GA.relancesView = (function () {
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
       section('En cours, sans date', g.sans, 'sans', '');
     bind();
+    const sb = $('#rel-serie'); if (sb) sb.addEventListener('click', () => GA.appel.lancerSerie([]));
   }
 
   function bind() {
@@ -4546,6 +4706,7 @@ GA.relancesView = (function () {
       r.addEventListener('click', e => { if (!e.target.closest('button')) GA.app.openProspect(p.id); });
       r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) GA.app.openProspect(p.id); });
       const done = $('[data-done]', r); if (done) done.addEventListener('click', () => GA.elan.fait(p));
+      const ap = $('[data-appel]', r); if (ap) ap.addEventListener('click', () => GA.appel.ouvrir(p));
       const plan = $('[data-plan]', r); if (plan) plan.addEventListener('click', () => doneDialog(p, false));
       const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => GA.app.openProspect(p.id));
       $$('[data-snooze]', r).forEach(b => b.addEventListener('click', async () => {
@@ -5408,15 +5569,16 @@ GA.elan = (function () {
     if (document.visibilityState !== 'visible' || !appelEnCours) return;
     const c = appelEnCours; appelEnCours = null;
     if (Date.now() - c.t < 4000) return;
+    if (GA.appel && GA.appel.estOuvert()) return;
     const p = GA.store.prospects.find(x => x.id === c.id);
-    if (p && GA.perm.canEditProspect(GA.auth.current(), p)) fait(p, { type: 'appel', titre: 'Comment s’est passé l’appel ?' });
+    if (p && GA.perm.canEditProspect(GA.auth.current(), p)) GA.appel.ouvrir(p, { retour: true });
   });
   function fete(cible, p) {
     const reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const signes = GA.store.prospects.filter(x => x.statut === 'signe' || x.statut === 'installe').length;
     const el = document.createElement('div');
     el.className = 'celebr';
-    const couleurs = ['#d79a1e', '#2f9e5b', '#263F1F', '#e8b64a', '#4a7a39'];
+    const couleurs = ['#d9962b', '#2c5e24', '#d9432a', '#e8b24f', '#4b8138'];
     el.innerHTML = `${reduit ? '' : `<div class="confetti">${[...Array(70)].map(() => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * 5)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>`}
       <div class="box"><div class="big">${cible === 'signe' ? '🎉' : '🍕'}</div>
         <h2>${cible === 'signe' ? 'Emplacement signé !' : 'Distributeur installé !'}</h2>
@@ -5489,6 +5651,495 @@ GA.elan = (function () {
 
 </script>
 <script>
+/* js/ui/appel.js */
+/* Mode appel : passer de l'intention à l'appel, puis noter le résultat en un geste.
+   Tout ce qui est écrit va dans les données existantes (échanges, interlocuteurs, dossier) : aucune double saisie.
+   Les séries d'appels sont une proposition : on peut s'arrêter, changer de contact ou reprendre plus tard.
+   Aucun chiffre commercial inventé : l'accroche ne s'appuie que sur ce que le dossier contient. */
+window.GA = window.GA || {};
+
+GA.appel = (function () {
+  const { esc, run, fmtDate } = GA.ui;
+  let ov = null, etat = null;
+
+  const joignable = c => c && (c.telephone || c.email);
+  const telDe = c => String(c.telephone || '').replace(/[^\d+]/g, '');
+  const nomC = c => c ? (c.nom || c.entreprise || 'l’interlocuteur') : 'l’interlocuteur';
+  const lab = (l, k) => (l.find(x => x.key === k) || {}).label || '';
+  const typoLab = { supermarche: 'votre parking', station: 'votre station', gare: 'le parvis de la gare', commercial: 'votre zone commerciale', parking: 'votre parking', loisirs: 'votre site', hotel: 'votre établissement' };
+  const pourquoiTypo = { supermarche: 'pour vos clients en fin de journée, quand ils repartent avec leurs courses', station: 'pour vos clients qui passent à toute heure', gare: 'pour les voyageurs du soir', commercial: 'pour les clients de la zone en soirée', parking: 'pour les usagers du parking le soir', loisirs: 'pour vos visiteurs en soirée', hotel: 'pour vos clients le soir' };
+  const OBJECTIF = {
+    repere: 'trouver qui décide pour cet emplacement', qualifie: 'parler à la personne qui décide', interlocuteur: 'obtenir un rendez-vous de 20 minutes sur place',
+    discussion: 'fixer la visite ou convenir de l’envoi d’une proposition', negociation: 'avancer sur les conditions et lever les dernières questions', accord: 'fixer la date de signature', signe: 'planifier l’installation',
+  };
+  const OBJECTIONS = [
+    ['Je n’ai pas le temps.', 'Proposer un rendez-vous court, au jour qu’il choisit.'],
+    ['Ce n’est pas moi qui décide.', 'Demander le nom et le moyen de joindre la personne qui décide ; l’ajouter ensuite aux interlocuteurs.'],
+    ['Envoyez-moi un email.', 'Accepter, et convenir d’une date pour en reparler.'],
+    ['Combien ça me rapporte ?', 'Ne pas improviser de chiffre : proposer d’en parler au rendez-vous, sur la base des conditions GRAFFAGNINO.'],
+  ];
+
+  // Ce que l'on sait de la fiabilité d'un contact : jamais présenté comme plus certain qu'il ne l'est.
+  function fiabilite(c) {
+    if (!c) return '';
+    if (c.source === 'sourcing') { const m = /certitude : (\w+)/.exec(c.notes || ''); return `<span class="tag warn" title="${esc(c.notes || '')}">identifié par le sourcing · ${esc(m ? m[1] : 'à confirmer')}</span>`; }
+    if (c.source === 'migration_v1') return '<span class="tag">repris de la V1</span>';
+    if (c.pouvoir === 'a_confirmer') return '<span class="tag">pouvoir à confirmer</span>';
+    return '';
+  }
+
+  /* ---------- Candidats d'une série : dossiers ouverts, joignables, à faire en premier ---------- */
+  function candidats(exclure) {
+    const me = GA.auth.current(), today = GA.svc.today();
+    return GA.store.prospects.filter(p => GA.pipe.estOuvert(p) && !p.bloque && p.statut !== 'signe' && GA.perm.canEditProspect(me, p)
+        && (p.responsable_id === me.id || !p.responsable_id) && !(exclure || []).includes(p.id)
+        && GA.pipe.contactsDe(p).some(c => c.telephone))
+      .filter(p => !p.date_relance || p.date_relance <= today)   // un dossier planifié plus tard n'est pas relancé avant l'heure
+      .map(p => ({ p, du: p.date_relance && p.date_relance <= today }))
+      .sort((a, b) => (b.du - a.du) || GA.pipe.rangSignature(b.p) - GA.pipe.rangSignature(a.p))
+      .map(x => x.p);
+  }
+
+  async function echangesDe(p) { try { return (await GA.svc.listExchanges(p.id)).sort((a, b) => (b.date + b.created_at).localeCompare(a.date + a.created_at)); } catch (e) { return []; } }
+  function tentatives(ex) { let n = 0; for (const e of ex) { if (e.type === 'appel' && /^Pas de réponse/.test(e.commentaire || '')) n++; else break; } return n; }
+
+  /* ---------- Ouverture ---------- */
+  async function ouvrir(p, opts) {
+    opts = opts || {};
+    const cs = GA.pipe.contactsDe(p).filter(joignable).sort((a, b) => (b.principal - a.principal) || (!!b.telephone - !!a.telephone));
+    const c = cs.find(x => x.id === opts.contactId) || cs[0] || null;
+    etat = { p, c, cs, ex: await echangesDe(p), etape: opts.retour ? 'resultat' : 'prep', serie: opts.serie || null, fait: opts.fait || 0, resultat: null, debut: null };
+    if (!ov) {
+      ov = document.createElement('div'); ov.className = 'ap-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      document.body.appendChild(ov);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov && !ov.hidden && !document.querySelector('.modal-wrap')) fermer(); });
+    }
+    ov.hidden = false; document.body.classList.add('ap-open');
+    rendre();
+  }
+  function fermer() { if (ov) { ov.hidden = true; ov.innerHTML = ''; } document.body.classList.remove('ap-open'); etat = null; }
+  const estOuvert = () => !!(ov && !ov.hidden && etat);
+
+  /* ---------- Rendu ---------- */
+  function rendre() {
+    const { p, c, cs, ex, etape, serie } = etat;
+    const s = GA.pipe.etape(p.statut), typo = GA.TYPOLOGIES.find(t => t.key === p.typologie);
+    const ed = GA.perm.canEditProspect(GA.auth.current(), p);
+    const n = tentatives(ex);
+    const prep = `
+      <div class="ap-who">
+        <div class="ap-av">${esc(nomC(c).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?')}</div>
+        <div class="ap-id"><h2>${esc(nomC(c))}</h2>
+          <p>${esc([c && c.fonction, c && c.nom && c.entreprise].filter(Boolean).join(' · ') || lab(GA.ROLES_CONTACT, c && c.role))}</p>
+          <div class="ap-tags">${c ? `<span class="tag">${esc(lab(GA.ROLES_CONTACT, c.role))}</span><span class="tag">${esc(lab(GA.POUVOIRS, c.pouvoir))}</span>` : ''}${fiabilite(c)}</div></div>
+      </div>
+      ${cs.length > 1 ? `<div class="ap-cs">${cs.map(x => `<button class="chip ${x === c ? 'on' : ''}" data-c="${esc(x.id)}">${esc(nomC(x))}</button>`).join('')}</div>` : ''}
+      ${c && c.telephone ? `<a class="ap-call" href="tel:${esc(telDe(c))}" data-appeler>📞 Appeler <span>${esc(c.telephone)}</span></a>`
+        : c && c.email ? `<a class="ap-call" href="mailto:${esc(c.email)}" data-ecrire>✉ Écrire à ${esc(c.email)}</a>` : '<div class="bandeau warn">Aucun numéro ni email pour ce dossier. Ajoutez un interlocuteur depuis la fiche.</div>'}
+      <div class="ap-alt">${c && c.telephone ? `<button class="link" data-copier>Copier le numéro</button>` : ''}${c && c.email ? `<a class="link" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('GRAFFAGNINO · ' + p.nom)}&body=${encodeURIComponent(mail(p, c))}" data-ecrire>Préférer un email</a>` : ''}
+        ${c && c.telephone ? `<a class="link" href="sms:${esc(telDe(c))}?&body=${encodeURIComponent(sms(p, c))}" data-ecrire>Envoyer un SMS</a>` : ''}
+        ${n ? `<span class="muted small">${n} tentative${n > 1 ? 's' : ''} sans réponse jusqu’ici</span>` : ''}</div>
+      <section class="ap-box"><h3>Objectif de l’appel</h3><p>${esc(OBJECTIF[p.statut] || 'faire avancer le dossier')}.</p></section>
+      <section class="ap-box"><h3>Pour entrer en matière</h3>
+        <p>« Bonjour, ${esc(GA.elan.prenom(GA.auth.current()) || '')} de GRAFFAGNINO : nous préparons des pizzas artisanales dans notre laboratoire de Baillet-en-France. Je vous appelle au sujet de ${esc(typoLab[p.typologie] || 'votre emplacement')}${p.commune ? ' à ' + esc(p.commune) : ''}. »</p>
+        <p class="muted">« Nous aimerions y installer un distributeur de pizzas ${esc(pourquoiTypo[p.typologie] || 'pour vos clients en soirée')}. Auriez-vous quelques minutes pour en parler ? »</p>
+        <p class="hint">Phrases à adapter : elles ne citent que ce que le dossier contient.</p></section>
+      <details class="ap-box"><summary>Objections fréquentes</summary>${OBJECTIONS.map(([q, r]) => `<p><b>${esc(q)}</b><br><span class="muted">${esc(r)}</span></p>`).join('')}</details>
+      <section class="ap-box"><h3>Ce que l’on sait</h3>
+        <p><b>${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</b> · ${esc(s.label)}${p.commune ? ' · ' + esc(p.commune) : ''}</p>
+        ${p.prochaine_action ? `<p class="muted">Prévu : ${esc(p.prochaine_action)}${p.date_relance ? ' (' + fmtDate(p.date_relance) + ')' : ''}</p>` : ''}
+        ${ex.slice(0, 2).map(e => `<p class="ap-ex"><span class="muted small">${fmtDate(e.date)} · ${esc((GA.TYPES_ECHANGE.find(t => t.key === e.type) || {}).label || e.type)}</span><br>${esc(e.commentaire || '')}</p>`).join('') || '<p class="muted">Aucun échange enregistré pour l’instant.</p>'}
+      </section>`;
+    const res = etat.resultat ? apresHtml() : `
+      <button class="link ap-back" data-retour>← Revenir à la préparation</button>
+      <h3 class="ap-h">Comment s’est passé l’appel ?</h3>
+      ${ed ? `<div class="ap-out">
+        <button class="ap-o" data-o="absent"><b>Pas de réponse</b><small>nouvel essai dans 2 jours</small></button>
+        <button class="ap-o" data-o="rappeler"><b>À rappeler</b><small>vous choisissez quand</small></button>
+        <button class="ap-o" data-o="interesse"><b>Intéressé</b><small>l’intérêt est noté au contact</small></button>
+        <button class="ap-o ap-rdv" data-o="rdv"><b>Rendez-vous obtenu</b><small>date et heure</small></button>
+      </div>
+      <div class="ap-detail" id="ap-detail"></div>
+      <label class="fld"><span>En une phrase (facultatif)</span><input id="ap-note" placeholder="Ex. : rappeler après 17 h, il en parle à sa direction"></label>`
+        : '<p class="muted">Ce dossier est en lecture seule pour vous.</p>'}`;
+    ov.innerHTML = `<div class="ap-in">
+      <header class="ap-top"><button class="icon-btn" data-fermer aria-label="Fermer">✕</button>
+        <span class="ap-ctx">${serie ? `Série d’appels · ${etat.fait + 1} sur ${etat.fait + serie.length + 1}` : 'Mode appel'}</span>
+        <span class="grow"></span>${serie ? '<button class="btn ghost" data-stop>Arrêter là</button>' : ''}<button class="btn ghost" data-fiche>Ouvrir la fiche</button></header>
+      <div class="ap-grid ${etape === 'resultat' ? 'is-res' : ''}">
+        <div class="ap-prep">${prep}</div>
+        <div class="ap-res">${res}${etape === 'prep' && !etat.resultat ? '<button class="btn block ap-noter" data-noter>Noter le résultat</button>' : ''}</div>
+      </div></div>`;
+    lier();
+  }
+
+  function mail(p, c) {
+    return `Bonjour${c && c.nom ? ' ' + c.nom : ''},\n\nJe me permets de vous contacter au sujet de ${typoLab[p.typologie] || 'votre emplacement'}${p.commune ? ' à ' + p.commune : ''}. GRAFFAGNINO prépare des pizzas artisanales dans son laboratoire de Baillet-en-France et souhaiterait y installer un distributeur.\n\nSeriez-vous disponible pour un court échange ?\n\nBien cordialement,\n${(GA.auth.current() || {}).nom || ''}`;
+  }
+  function sms(p, c) { return `Bonjour${c && c.nom ? ' ' + c.nom : ''}, ${(GA.auth.current() || {}).nom || ''} de GRAFFAGNINO (pizzas artisanales, Baillet-en-France). Je souhaiterais vous parler d'un distributeur de pizzas sur ${typoLab[p.typologie] || 'votre emplacement'}. Quand puis-je vous appeler ?`; }
+
+  /* ---------- Interactions ---------- */
+  function lier() {
+    const q = s => ov.querySelector(s), qa = s => [...ov.querySelectorAll(s)];
+    q('[data-fermer]').onclick = fermer;
+    q('[data-fiche]').onclick = () => { const id = etat.p.id; fermer(); GA.app.openProspect(id); };
+    const stop = q('[data-stop]'); if (stop) stop.onclick = () => finSerie(true);
+    qa('[data-c]').forEach(b => b.onclick = () => { etat.c = etat.cs.find(x => x.id === b.dataset.c); rendre(); });
+    const ap = q('[data-appeler]');
+    if (ap) ap.addEventListener('click', () => { etat.debut = Date.now(); setTimeout(passerResultat, 600); });
+    qa('[data-ecrire]').forEach(a => a.addEventListener('click', () => setTimeout(passerResultat, 600)));
+    const cp = q('[data-copier]');
+    if (cp) cp.onclick = () => { const t = etat.c.telephone; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => GA.ui.toast('Numéro copié')).catch(() => GA.ui.toast(t)); };
+    const nt = q('[data-noter]'); if (nt) nt.onclick = passerResultat;
+    const rt = q('[data-retour]'); if (rt) rt.onclick = () => { etat.etape = 'prep'; const g = ov.querySelector('.ap-grid'); if (g) g.classList.remove('is-res'); };
+    qa('[data-o]').forEach(b => b.onclick = () => choisir(b.dataset.o, b));
+    qa('[data-suivant]').forEach(b => b.onclick = () => suivant(b.dataset.suivant));
+    const autre = q('[data-autre]'); if (autre) autre.onclick = choisirAutre;
+    const fin = q('[data-fin]'); if (fin) fin.onclick = () => finSerie(false);
+    const ics = q('[data-ics]'); if (ics) ics.onclick = telechargerIcs;
+    const serieBtn = q('[data-serie]'); if (serieBtn) serieBtn.onclick = () => lancerSerie(etat ? [etat.p.id] : []);
+  }
+
+  // Passe à la saisie du résultat sans reconstruire l'écran (une sélection en cours n'est jamais perdue).
+  function passerResultat() {
+    if (!etat || etat.etape === 'resultat') return;
+    etat.etape = 'resultat';
+    const g = ov.querySelector('.ap-grid'); if (g) g.classList.add('is-res');
+    const n = ov.querySelector('[data-noter]'); if (n) n.remove();
+    const h = ov.querySelector('.ap-res .ap-h'); if (h) h.scrollIntoView({ block: 'nearest' });
+  }
+
+  function choisir(o, b) {
+    ov.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b));
+    const d = ov.querySelector('#ap-detail');
+    const chips = (pfx, list) => `<div class="quick">${list.map(([n, l]) => `<button type="button" class="chip" data-${pfx}="${n}">${l}</button>`).join('')}</div>`;
+    if (o === 'absent') d.innerHTML = `<p class="muted small">Prochain essai le ${fmtDate(GA.pipe.plusJours(2))}, à un autre moment de la journée. Rien n’est perdu : la plupart des décideurs se joignent en plusieurs essais.</p><button class="btn primary block" data-valider>Enregistrer</button>`;
+    if (o === 'rappeler') d.innerHTML = `<label class="fld"><span>Rappeler le</span><input type="date" id="ap-date" value="${GA.pipe.plusJours(3)}"></label>${chips('j', [[1, 'Demain'], [3, '+3 j'], [7, '+1 sem.'], [14, '+2 sem.']])}<button class="btn primary block" data-valider>Enregistrer</button>`;
+    if (o === 'interesse') d.innerHTML = `<label class="fld"><span>Prochaine étape</span><input id="ap-next" value="Fixer un rendez-vous sur place"></label><label class="fld"><span>Pour le</span><input type="date" id="ap-date" value="${GA.pipe.plusJours(3)}"></label><button class="btn primary block" data-valider>Enregistrer</button>`;
+    if (o === 'rdv') d.innerHTML = `<div class="two"><label class="fld"><span>Date du rendez-vous *</span><input type="date" id="ap-date" value="${GA.pipe.plusJours(3)}"></label><label class="fld"><span>Heure *</span><input type="time" id="ap-heure" value="10:00"></label></div>
+      <label class="fld"><span>Lieu</span><input id="ap-lieu" value="${esc([etat.p.adresse, etat.p.commune].filter(Boolean).join(', ') || 'Sur place')}"></label><button class="btn primary block" data-valider>Enregistrer le rendez-vous</button>`;
+    d.querySelectorAll('[data-j]').forEach(x => x.onclick = () => { d.querySelector('#ap-date').value = GA.pipe.plusJours(+x.dataset.j); });
+    d.querySelector('[data-valider]').onclick = e => enregistrer(o, e.currentTarget);
+  }
+
+  async function enregistrer(o, btn) {
+    const { p, c } = etat;
+    const v = id => { const x = ov.querySelector(id); return x ? x.value.trim() : ''; };
+    const note = v('#ap-note'), date = v('#ap-date'), heure = v('#ap-heure');
+    if ((o === 'rappeler' || o === 'interesse' || o === 'rdv') && !date) { GA.ui.toast('Choisissez une date.', 'err'); return; }
+    if (o === 'rdv' && !heure) { GA.ui.toast('Indiquez l’heure du rendez-vous.', 'err'); return; }
+    btn.disabled = true;
+    const qui = nomC(c), n = tentatives(etat.ex) + 1;
+    const hFr = heure ? heure.replace(':', ' h ') .replace(' h 00', ' h') : '';
+    const ok = await run(async () => {
+      let com, next, rel, etapeVisee = null;
+      if (o === 'absent') { com = `Pas de réponse (tentative ${n})`; next = p.prochaine_action || `Rappeler ${qui}`; rel = GA.pipe.plusJours(2); }
+      if (o === 'rappeler') { com = `À rappeler le ${fmtDate(date)}`; next = `Rappeler ${qui}`; rel = date; }
+      if (o === 'interesse') { com = `${qui} est intéressé`; next = v('#ap-next') || 'Fixer un rendez-vous sur place'; rel = date; if (GA.pipe.ordre(p.statut) < 4) etapeVisee = 'discussion'; }
+      if (o === 'rdv') { com = `Rendez-vous fixé le ${fmtDate(date)} à ${hFr}${v('#ap-lieu') ? ' · ' + v('#ap-lieu') : ''}`; next = `Rendez-vous sur place le ${fmtDate(date)} à ${hFr}`; rel = date; if (GA.pipe.ordre(p.statut) < 4) etapeVisee = 'discussion'; }
+      await GA.svc.addExchange(p.id, { type: c && !c.telephone && c.email ? 'email' : 'appel', date: GA.svc.today(), commentaire: com + (note ? ' — ' + note : '') });
+      if (c && (o === 'interesse' || o === 'rdv') && !['interesse', 'tres_interesse'].includes(c.interet)) await GA.svc.saveContact(p, { interet: 'interesse' }, c.id);
+      await GA.app.reload({ keepPanel: true });
+      const frais = GA.store.prospects.find(x => x.id === p.id) || p;
+      let manq = [];
+      if (etapeVisee) { manq = GA.pipe.manques(frais, etapeVisee); if (!manq.length) await GA.svc.changerEtape(frais, etapeVisee, { prochaine_action: next, date_relance: rel, commentaire: '' }); }
+      if (!etapeVisee || manq.length) await GA.svc.updateProspect(p.id, { prochaine_action: next, date_relance: rel });
+      return { etape: etapeVisee && !manq.length ? etapeVisee : null, manq };
+    });
+    if (!ok) { btn.disabled = false; return; }
+    await GA.app.reload({ keepPanel: true });
+    GA.elan.invalider();
+    etat.p = GA.store.prospects.find(x => x.id === p.id) || p;
+    etat.ex = await echangesDe(etat.p);
+    etat.resultat = { o, date, heure: hFr, lieu: v('#ap-lieu'), etape: ok.etape, manq: ok.manq };
+    if (o === 'rdv') GA.elan.levelup('Rendez-vous obtenu', `${etat.p.nom} · ${fmtDate(date)} à ${hFr}`);
+    else if (ok.etape) GA.elan.celebrer(ok.etape, etat.p);
+    else if (o === 'interesse') GA.elan.levelup('Intérêt noté', `${qui} · ${etat.p.nom} gagne une marche`);
+    else GA.ui.toast(o === 'absent' ? `Tentative ${n} notée · nouvel essai le ${fmtDate(GA.pipe.plusJours(2))}` : 'Rappel planifié', 'win');
+    try { sessionStorage.setItem('ga.pulse', p.id); } catch (e) {}
+    GA.elan.jalonsNouveaux();
+    rendre();
+  }
+
+  /* ---------- Après le résultat : préparation du rendez-vous, suite libre ---------- */
+  function apresHtml() {
+    const r = etat.resultat, p = etat.p, reste = etat.serie ? etat.serie.filter(id => GA.store.prospects.some(x => x.id === id)) : null;
+    const prochains = reste ? reste.map(id => GA.store.prospects.find(x => x.id === id)) : candidats([p.id]).slice(0, 3);
+    const rdv = r.o === 'rdv' ? `<div class="ap-rdvcard"><div class="eyebrow">Rendez-vous</div><b>${fmtDate(r.date)} · ${esc(r.heure)}</b><span>${esc(r.lieu || '')}</span>
+      <button class="btn" data-ics>Ajouter à mon agenda</button></div>
+      <section class="ap-box"><h3>Pour préparer le rendez-vous</h3><ul class="ap-check">
+        <li>Qui : ${esc(nomC(etat.c))}${etat.c && etat.c.fonction ? ' (' + esc(etat.c.fonction) + ')' : ''}${etat.c && etat.c.pouvoir !== 'decideur' ? ' · vérifier qui signe' : ''}</li>
+        <li>Repérer sur place : emplacement précis, électricité, éclairage, passage le soir.</li>
+        <li>Objectif : convenir des conditions et de la suite (proposition, date).</li>
+        ${GA.pipe.potentiel(p) ? `<li>Potentiel de l’emplacement : ${GA.pipe.potentiel(p).total}/100 (${esc(GA.pipe.potentiel(p).source)}).</li>` : ''}
+      </ul></section>` : '';
+    const msg = { absent: 'Tentative notée.', rappeler: 'Rappel planifié.', interesse: 'Intérêt noté.', rdv: 'Rendez-vous enregistré.' }[r.o];
+    return `<div class="ap-done"><div class="ap-ok">✓</div><h3 class="ap-h">${msg}</h3>
+      <p class="muted">Échange ajouté à l’historique${r.etape ? ' · étape « ' + esc(GA.pipe.etape(r.etape).label) + ' »' : ''}. Prochaine étape : ${esc(p.prochaine_action || '—')}.</p>
+      ${r.manq && r.manq.length ? `<p class="small muted">Pour changer d’étape plus tard : ${esc(r.manq.join(' ; '))}.</p>` : ''}</div>
+      ${rdv}${GA.elan.progHtml(p, true)}
+      <div class="ap-next">${prochains.length ? `<h3 class="ap-h">${etat.serie ? 'Appel suivant' : 'D’autres appels sont prêts'}</h3>
+        ${prochains.slice(0, etat.serie ? 1 : 3).map(x => { const pr = GA.pipe.principal(x) || GA.pipe.contactsDe(x).find(c => c.telephone); return `<button class="opp-it" data-suivant="${esc(x.id)}"><span class="stg" style="--c:${GA.pipe.etape(x.statut).color}">📞</span><span><span class="t">${esc(x.nom)}</span><span class="s">${esc(pr ? nomC(pr) : '')} · ${esc(x.prochaine_action || GA.pipe.etape(x.statut).label)}</span></span><span class="r">${x.date_relance ? fmtDate(x.date_relance) : ''}</span></button>`; }).join('')}
+        <div class="ap-acts">${etat.serie ? `<button class="btn" data-autre>Choisir un autre contact</button><button class="btn ghost" data-fin>Arrêter là</button>` : `<button class="btn ghost" data-fermer2>Terminer</button>`}</div>`
+        : '<p class="muted">Aucun autre appel prêt pour l’instant.</p><div class="ap-acts"><button class="btn primary" data-fermer2>Terminer</button></div>'}</div>`;
+  }
+  function suivant(id) {
+    const p = GA.store.prospects.find(x => x.id === id); if (!p) return;
+    const serie = etat.serie ? etat.serie.filter(x => x !== id) : null, fait = etat.fait + 1;
+    ouvrir(p, { serie: serie || [], fait });
+  }
+  function choisirAutre() {
+    const deja = [etat.p.id, ...(etat.serie || [])];
+    const l = candidats(deja.slice(0, 1)).slice(0, 8);
+    ov.querySelector('.ap-next').innerHTML = `<h3 class="ap-h">Choisir le prochain appel</h3>${l.map(x => `<button class="opp-it" data-suivant="${esc(x.id)}"><span class="stg" style="--c:${GA.pipe.etape(x.statut).color}">📞</span><span><span class="t">${esc(x.nom)}</span><span class="s">${esc(GA.pipe.etape(x.statut).label)}${x.prochaine_action ? ' · ' + esc(x.prochaine_action) : ''}</span></span><span class="r">${x.date_relance ? fmtDate(x.date_relance) : ''}</span></button>`).join('')}<div class="ap-acts"><button class="btn ghost" data-fin>Arrêter là</button></div>`;
+    lier();
+  }
+  function finSerie(sansResultat) {
+    const n = etat ? etat.fait + (etat.resultat ? 1 : 0) : 0;
+    fermer();
+    if (n) GA.ui.toast(`Série terminée : ${n} appel${n > 1 ? 's' : ''} noté${n > 1 ? 's' : ''}. Vous reprendrez quand vous voudrez.`, 'win');
+    if (location.hash === '#bord') GA.dashboardView.render();
+  }
+  function lancerSerie(exclure) {
+    const l = candidats(exclure).slice(0, 3);
+    if (!l.length) { GA.ui.toast('Aucun dossier avec un numéro de téléphone à appeler pour l’instant.', 'err'); return; }
+    ouvrir(l[0], { serie: l.slice(1).map(x => x.id), fait: 0 });
+  }
+
+  function telechargerIcs() {
+    const r = etat.resultat, p = etat.p;
+    const hm = /(\d{1,2})\D+(\d{0,2})/.exec(r.heure || '10 h') || [0, 10, 0];
+    const h = +hm[1], m = +(hm[2] || 0);
+    const d = r.date.replace(/-/g, ''), pad = x => String(x).padStart(2, '0');
+    const fin = new Date(r.date + 'T' + pad(h) + ':' + pad(m) + ':00'); fin.setMinutes(fin.getMinutes() + 45);
+    const dt = (x, hh, mm) => x + 'T' + pad(hh) + pad(mm) + '00';
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GRAFFAGNINO//Prospection//FR', 'BEGIN:VEVENT', 'UID:' + p.id + '-' + d + '@graffagnino',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + dt(d, h, m), 'DTEND:' + dt(d, fin.getHours(), fin.getMinutes()),
+      'SUMMARY:' + ('RDV GRAFFAGNINO · ' + p.nom).replace(/[,;]/g, ' '), 'LOCATION:' + String(r.lieu || '').replace(/[,;]/g, ' '),
+      'DESCRIPTION:' + ('Rendez-vous avec ' + nomC(etat.c)).replace(/[,;]/g, ' '), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'rendez-vous-' + d + '.ics';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // Délégation des boutons « Terminer » générés après le résultat.
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-fermer2]')) { fermer(); if (location.hash === '#bord') GA.dashboardView.render(); } });
+
+  return { ouvrir, fermer, estOuvert, candidats, lancerSerie };
+})();
+
+</script>
+<script>
+/* js/ui/briefing.js */
+/* Briefing : 3 à 5 cartes, finies, construites uniquement à partir de données réelles.
+   - relances dont c'est le jour (ou passées), avec ce qui a été dit la dernière fois ;
+   - dossiers en pause dont la date de reprise est arrivée ;
+   - avancées des collègues depuis la dernière visite (journal) ;
+   - lieux d'étude pas encore examinés (« nouveau » seulement s'ils n'existaient dans aucune étude précédente) ;
+   - dossier avancé sans prochaine étape.
+   Chaque carte demande une décision ; « Plus tard » la retire pour la journée. Rien n'est inventé. */
+window.GA = window.GA || {};
+
+GA.briefing = (function () {
+  const { esc, run, fmtDate } = GA.ui;
+  const LS_VU = 'ga.brief.vu.v1', LS_VISITE = 'ga.brief.visite.v1', SS_PREC = 'ga.brief.prec';
+  let ov = null, cartes = [], i = 0, bilan = [], enCours = false;
+
+  // Dernière visite précédente : figée pour toute la session (la visite en cours n'efface pas « depuis »).
+  function precedente() {
+    try {
+      let prec = sessionStorage.getItem(SS_PREC);
+      if (prec == null) { prec = localStorage.getItem(LS_VISITE) || ''; sessionStorage.setItem(SS_PREC, prec); localStorage.setItem(LS_VISITE, String(Date.now())); }
+      return prec ? +prec : null;
+    } catch (e) { return null; }
+  }
+  const depuis = () => { const t = precedente(); return t ? new Date(t) : null; };
+  function vus() { try { const v = JSON.parse(localStorage.getItem(LS_VU) || '{}'); return v.jour === GA.svc.today() ? v : { jour: GA.svc.today(), ids: [] }; } catch (e) { return { jour: GA.svc.today(), ids: [] }; } }
+  function marquer(k) { const v = vus(); if (!v.ids.includes(k)) v.ids.push(k); try { localStorage.setItem(LS_VU, JSON.stringify(v)); } catch (e) {} }
+  const LS_LIEUX = 'ga.brief.lieux.v1';
+  function lieuxMontres() { try { return JSON.parse(localStorage.getItem(LS_LIEUX) || '[]'); } catch (e) { return []; } }
+  function montrerLieu(id) { const l = lieuxMontres(); if (!l.includes(id)) l.push(id); try { localStorage.setItem(LS_LIEUX, JSON.stringify(l.slice(-500))); } catch (e) {} }
+
+  function dernierEchange(ex, pid) { return ex.filter(e => e.prospect_id === pid).sort((a, b) => (b.date + b.created_at).localeCompare(a.date + a.created_at))[0]; }
+  const nomU = id => ((GA.store.users.find(u => u.id === id) || {}).nom || '').split(' ')[0];
+
+  async function construire() {
+    const me = GA.auth.current(), today = GA.svc.today(), d = await GA.elan.charger(), v = vus().ids, out = [];
+    const mine = GA.store.prospects.filter(p => GA.pipe.estOuvert(p) && (p.responsable_id === me.id || !p.responsable_id) && GA.perm.canEditProspect(me, p));
+    // 1. Relances du jour ou passées : les plus avancées d'abord.
+    mine.filter(p => !p.bloque && p.date_relance && p.date_relance <= today && !v.includes('r:' + p.id))
+      .sort((a, b) => GA.pipe.ordre(b.statut) - GA.pipe.ordre(a.statut) || a.date_relance.localeCompare(b.date_relance)).slice(0, 2)
+      .forEach(p => out.push({ k: 'r:' + p.id, type: 'relance', p, e: dernierEchange(d.ex, p.id) }));
+    // 2. Pause arrivée à échéance.
+    const pz = mine.find(p => GA.pipe.aReexaminer(p) && !v.includes('z:' + p.id));
+    if (pz) out.push({ k: 'z:' + pz.id, type: 'pause', p: pz });
+    // 3. Avancée d'un collègue depuis la dernière visite (fait du journal).
+    const t0 = depuis();
+    if (t0) {
+      const ev = d.ev.filter(e => e.auteur_id && e.auteur_id !== me.id && new Date(e.created_at) > t0 && e.type === 'statut' && e.apres && e.avant
+        && GA.pipe.ordre(e.apres.statut) > GA.pipe.ordre(e.avant.statut) && GA.pipe.ordre(e.apres.statut) >= 3 && e.apres.statut !== 'abandonne')
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+      const p = ev && GA.store.prospects.find(x => x.id === ev.prospect_id);
+      if (ev && p && !v.includes('v:' + ev.id)) out.push({ k: 'v:' + ev.id, type: 'victoire', p, ev });
+    }
+    // 4. Lieu d'étude pas encore examiné.
+    try {
+      const et = (await GA.sourcing.listeEtudes()).find(x => x.statut === 'terminee');
+      if (et) {
+        const deja = lieuxMontres();
+        const l = (await GA.sourcing.chargerEtude(et.id)).filter(x => !x.decision && !deja.includes(x.id) && !v.includes('l:' + x.id)
+          && (!x.dims.logistique || x.dims.logistique.niveau !== 'hors') && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'))
+          .sort((a, b) => (b.nouveau - a.nouveau) || (b.note || 0) - (a.note || 0))[0];
+        if (l) out.push({ k: 'l:' + l.id, type: 'lieu', x: l, etude: et });
+      }
+    } catch (e) { /* sourcing indisponible : la carte n'apparaît pas */ }
+    // 5. Dossier avancé sans prochaine étape.
+    const sa = mine.filter(p => !p.bloque && GA.pipe.sansAction(p) && GA.pipe.ordre(p.statut) >= 3 && !v.includes('s:' + p.id)).sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a))[0];
+    if (sa) out.push({ k: 's:' + sa.id, type: 'etape', p: sa });
+    return out.slice(0, 5);
+  }
+
+  /* ---------- Aperçu dans le Cockpit ---------- */
+  const LIB = { relance: 'Relance', pause: 'Reprise', victoire: 'Avancée de l’équipe', lieu: 'Lieu à examiner', etape: 'Prochaine étape' };
+  function titre(c) {
+    if (c.type === 'relance') { const pr = GA.pipe.principal(c.p); return `${pr ? esc(pr.nom || pr.entreprise) + ' · ' : ''}${esc(c.p.nom)}`; }
+    if (c.type === 'pause') return `${esc(c.p.nom)} : la date de reprise est arrivée`;
+    if (c.type === 'victoire') return `${esc(nomU(c.ev.auteur_id))} : ${esc(c.p.nom)} passe à « ${esc(GA.pipe.etape(c.ev.apres.statut).label)} »`;
+    if (c.type === 'lieu') return `${esc((GA.TYPOLOGIES.find(t => t.key === c.x.typologie) || {}).icon || '')} ${esc(c.x.nom)}${c.x.commune ? ' · ' + esc(c.x.commune) : ''}`;
+    return `${esc(c.p.nom)} : définir la suite`;
+  }
+  function phrase(n) {
+    const t0 = depuis();
+    if (!t0) return `${n} chose${n > 1 ? 's' : ''} à regarder aujourd’hui.`;
+    const j = Math.floor((Date.now() - t0.getTime()) / 86400000);
+    const quand = j < 1 ? 'Depuis votre dernière visite' : j === 1 ? 'Depuis hier' : j < 7 ? 'Depuis ' + t0.toLocaleDateString('fr-FR', { weekday: 'long' }) : 'Depuis le ' + fmtDate(t0.toISOString().slice(0, 10));
+    return `${quand}, ${n} chose${n > 1 ? 's' : ''} à regarder.`;
+  }
+  async function apercu() {
+    const cs = await construire();
+    if (!enCours) cartes = cs;   // ne jamais modifier un briefing en cours
+    if (!cs.length) return '';
+    return `<section class="br-hero"><div class="br-txt"><div class="eyebrow">Votre briefing</div><h2>${esc(phrase(cs.length))}</h2>
+        <ul class="br-list">${cs.map(c => `<li><span class="br-k br-${c.type}">${LIB[c.type]}</span>${titre(c)}</li>`).join('')}</ul></div>
+      <div class="br-go"><button class="btn primary lg" data-briefing>Ouvrir mon briefing</button><span class="muted small">${cs.length} carte${cs.length > 1 ? 's' : ''} · environ ${Math.max(1, Math.round(cs.length * 0.7))} min</span></div></section>`;
+  }
+
+  /* ---------- Le briefing ---------- */
+  function ouvrir() {
+    if (!cartes.length) return;
+    i = 0; bilan = []; enCours = true;
+    if (!ov) { ov = document.createElement('div'); ov.className = 'br-ov'; document.body.appendChild(ov);
+      document.addEventListener('keydown', e => { if (ov && !ov.hidden && e.key === 'Escape' && !document.querySelector('.modal-wrap') && !GA.appel.estOuvert()) fermer(); }); }
+    ov.hidden = false; document.body.classList.add('ap-open');
+    rendre();
+  }
+  function fermer() { enCours = false; if (ov) { ov.hidden = true; ov.innerHTML = ''; } document.body.classList.remove('ap-open'); if (location.hash === '#bord' || !location.hash) GA.dashboardView.render(); }
+
+  function carteHtml(c) {
+    const pr = c.p && GA.pipe.principal(c.p), tel = pr && pr.telephone;
+    const tete = `<div class="br-head"><span class="br-k br-${c.type}">${LIB[c.type]}</span><span class="muted small">${i + 1} / ${cartes.length}</span></div>`;
+    if (c.type === 'relance') {
+      const due = c.p.date_relance === GA.svc.today() ? 'C’est aujourd’hui' : 'Prévu le ' + fmtDate(c.p.date_relance);
+      return `${tete}<h2 class="br-t">${esc(c.p.prochaine_action || 'Reprendre contact')}</h2>
+        <p class="br-s"><b>${esc(c.p.nom)}</b> · ${esc(GA.pipe.etape(c.p.statut).label)} · ${due}</p>
+        ${c.e ? `<blockquote class="br-q"><span class="muted small">Dernier échange · ${fmtDate(c.e.date)}</span>${esc(c.e.commentaire || '')}</blockquote>` : '<p class="muted">Aucun échange enregistré pour ce dossier.</p>'}
+        ${pr ? `<p class="br-s">Interlocuteur : <b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction ? ' · ' + esc(pr.fonction) : ''}${tel ? ' · ' + esc(pr.telephone) : ''}</p>` : ''}
+        ${GA.elan.progHtml(c.p)}
+        <div class="br-acts">${GA.pipe.contactsDe(c.p).some(x => x.telephone || x.email) ? '<button class="btn primary lg" data-a="appel">📞 Passer l’appel</button>' : '<button class="btn primary lg" data-a="fait">C’est fait</button>'}<button class="btn lg" data-a="ouvrir">Ouvrir le dossier</button><button class="btn ghost" data-a="plus-tard">Plus tard</button></div>`;
+    }
+    if (c.type === 'pause') return `${tete}<h2 class="br-t">Reprendre ${esc(c.p.nom)} ?</h2>
+        <p class="br-s">Mis en pause : ${esc((GA.RAISONS_BLOCAGE.find(r => r.key === c.p.blocage_raison) || {}).label || 'raison non précisée')}${c.p.blocage_precision ? ' — ' + esc(c.p.blocage_precision) : ''}. Reprise prévue le ${fmtDate(c.p.reexamen_le)}.</p>
+        <div class="br-acts"><button class="btn primary lg" data-a="reprendre">Reprendre le dossier</button><button class="btn lg" data-a="ouvrir">Ouvrir le dossier</button><button class="btn ghost" data-a="plus-tard">Plus tard</button></div>`;
+    if (c.type === 'victoire') return `${tete}<h2 class="br-t">${esc(nomU(c.ev.auteur_id))} a fait avancer ${esc(c.p.nom)}</h2>
+        <p class="br-s">${esc(GA.pipe.etape(c.ev.avant.statut).label)} → <b>${esc(GA.pipe.etape(c.ev.apres.statut).label)}</b> · ${fmtDate(c.ev.created_at.slice(0, 10))}</p>
+        ${GA.elan.progHtml(c.p)}
+        <div class="br-acts"><button class="btn primary lg" data-a="vu">Bien vu, suivant</button><button class="btn lg" data-a="ouvrir">Voir le dossier</button></div>`;
+    if (c.type === 'lieu') {
+      const x = c.x, d = x.dims || {}, t = GA.TYPOLOGIES.find(y => y.key === x.typologie) || {};
+      const pre = (x.ev && x.ev.pre && x.ev.pre.criteres || []).filter(k => k.pts != null).sort((a, b) => b.s - a.s).slice(0, 3);
+      return `${tete}<h2 class="br-t">${esc(t.icon || '')} ${esc(x.nom)}</h2>
+        <p class="br-s">${esc(t.label || '')}${x.commune ? ' · ' + esc(x.commune) : ''} · ${x.nouveau ? '<b>absent de l’étude précédente</b>' : 'pas encore examiné'} · étude du ${fmtDate(String(c.etude.created_at).slice(0, 10))}</p>
+        <div class="br-facts">${pre.map(k => `<div><b>${esc(k.val)}</b><span>${esc(k.lab)}</span></div>`).join('')}</div>
+        <p class="br-s">${d.potentiel ? `Potentiel ${Math.round(d.potentiel.note)}/100 (${d.potentiel.complet ? 'analyse complète' : 'pré-score, à confirmer'})` : ''}${d.logistique ? ' · ' + esc(d.logistique.texte) : ''}</p>
+        <p class="small muted">Qualité de l’information : ${esc(d.information ? d.information.texte : (x.preuve || '—'))}</p>
+        <div id="br-acteurs"></div>
+        <div class="br-acts"><button class="btn primary lg" data-a="decideur">Trouver qui décide</button><button class="btn lg" data-a="ecarter">Écarter</button><button class="btn ghost" data-a="plus-tard">Plus tard</button></div>`;
+    }
+    return `${tete}<h2 class="br-t">Quelle est la suite pour ${esc(c.p.nom)} ?</h2>
+      <p class="br-s">${esc(GA.pipe.etape(c.p.statut).label)} · aucune prochaine étape n’est prévue.</p>${GA.elan.progHtml(c.p)}
+      <div class="br-acts"><button class="btn primary lg" data-a="fait">Noter la suite</button><button class="btn lg" data-a="ouvrir">Ouvrir le dossier</button><button class="btn ghost" data-a="plus-tard">Plus tard</button></div>`;
+  }
+
+  function finHtml() {
+    const n = GA.appel.candidats().length;
+    const r = bilan.filter(b => b !== 'plus tard' && b !== 'vu');
+    return `<div class="br-head"><span class="br-k br-fin">Briefing terminé</span></div>
+      <h2 class="br-t">${r.length ? 'Belle reprise.' : 'Vous êtes à jour.'}</h2>
+      ${r.length ? `<ul class="br-bilan">${r.map(b => `<li>✓ ${esc(b)}</li>`).join('')}</ul>` : '<p class="br-s">Les cartes reportées reviendront demain.</p>'}
+      <div class="br-acts">${n ? `<button class="btn primary lg" data-a="serie">📞 Enchaîner des appels (${Math.min(3, n)} prêt${Math.min(3, n) > 1 ? 's' : ''})</button>` : ''}<button class="btn lg" data-a="fermer">Retour au Cockpit</button></div>
+      <p class="small muted">La série est une proposition : vous pourrez vous arrêter, changer de contact ou la reprendre plus tard.</p>`;
+  }
+
+  function rendre() {
+    const fin = i >= cartes.length;
+    ov.innerHTML = `<div class="br-in"><header class="ap-top"><button class="icon-btn" data-fermer aria-label="Fermer">✕</button><span class="ap-ctx">Briefing</span><span class="grow"></span>
+        <div class="br-dots">${cartes.map((_, k) => `<i class="${k < i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</div></header>
+      <article class="br-card" key="${i}">${fin ? finHtml() : carteHtml(cartes[i])}</article></div>`;
+    ov.querySelector('[data-fermer]').onclick = fermer;
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => agir(b.dataset.a, b));
+    GA.elan.animer(ov);
+  }
+  function suivante(trace) { if (trace) bilan.push(trace); const c = cartes[i]; if (c) marquer(c.k); i++; rendre(); }
+
+  async function agir(a, b) {
+    const c = cartes[i];
+    if (a === 'fermer') return fermer();
+    if (a === 'serie') { fermer(); return GA.appel.lancerSerie([]); }
+    if (a === 'plus-tard') return suivante('plus tard');
+    if (a === 'vu') return suivante('vu');
+    if (a === 'ouvrir') { const id = c.p ? c.p.id : null; marquer(c.k); fermer(); if (id) GA.app.openProspect(id); return; }
+    if (a === 'appel') { marquer(c.k); const p = c.p; ov.hidden = true; await GA.appel.ouvrir(p); attendreAppel(() => { ov.hidden = false; document.body.classList.add('ap-open'); suivante('Appel à ' + p.nom); }); return; }
+    if (a === 'fait') { GA.elan.fait(c.p, { apres: () => suivante('Suite notée : ' + c.p.nom) }); return; }
+    if (a === 'reprendre') { marquer(c.k); fermer(); GA.app.openProspect(c.p.id); setTimeout(() => { const x = document.querySelector('[data-act="debloquer"]'); if (x) x.click(); }, 500); return; }
+    if (a === 'ecarter') {
+      b.disabled = true;
+      if (await run(() => GA.sourcing.decider(c.etude.id, c.x.id, 'ecarte', 'Écarté depuis le briefing'))) { montrerLieu(c.x.id); suivante('Lieu écarté : ' + c.x.nom); } else b.disabled = false;
+      return;
+    }
+    if (a === 'decideur') {
+      b.disabled = true; b.textContent = 'Recherche…';
+      const box = ov.querySelector('#br-acteurs');
+      const acts = await run(() => GA.sourcing.identifierActeurs(Object.assign({ etude_id: c.etude.id, sources: c.x.sources || [], infos: c.x.infos || {} }, c.x), t => { b.textContent = t; }));
+      montrerLieu(c.x.id);
+      if (!acts) { b.disabled = false; b.textContent = 'Réessayer'; return; }
+      const CERT = { verifie: ['vérifié', 'ok'], probable: ['probable', ''], hypothese: ['hypothèse', 'warn'] };
+      const ROLE = { proprietaire: 'Propriétaire', exploitant: 'Exploitant', gestionnaire: 'Gestionnaire', collectivite: 'Collectivité', enseigne: 'Enseigne' };
+      box.innerHTML = acts.length ? `<div class="br-acteurs">${acts.map((x, k) => `<div class="br-act" style="animation-delay:${k * 0.25}s"><b>${esc(ROLE[x.role] || x.role)} : ${esc(x.nom)}</b>
+          <span class="tag ${CERT[x.certitude] ? CERT[x.certitude][1] : ''}">${esc(CERT[x.certitude] ? CERT[x.certitude][0] : x.certitude)}</span>
+          <small>${esc(x.source || '')}${x.infos && x.infos.dirigeants && x.infos.dirigeants.length ? ' · dirigeant public : ' + esc(x.infos.dirigeants[0].nom) : ''}</small></div>`).join('')}</div>`
+        : '<p class="muted">Aucun acteur trouvé dans les sources publiques pour ce lieu. Le repérage sur place reste la meilleure piste.</p>';
+      const acts2 = ov.querySelector('.br-acts');
+      acts2.innerHTML = `<button class="btn primary lg" data-a="creer">Créer le dossier</button><button class="btn lg" data-a="ecarter">Écarter</button><button class="btn ghost" data-a="plus-tard">Plus tard</button>`;
+      c.acteurs = acts;
+      acts2.querySelectorAll('[data-a]').forEach(x => x.onclick = () => agir(x.dataset.a, x));
+      return;
+    }
+    if (a === 'creer') {
+      b.disabled = true;
+      const p = await run(() => GA.sourcing.creerDossier(Object.assign({ etude_id: c.etude.id }, c.x), c.acteurs || []));
+      if (!p) { b.disabled = false; return; }
+      await GA.app.reload({ keepPanel: true });
+      GA.elan.levelup('Nouvelle opportunité', c.x.nom + ' entre dans le pipeline');
+      suivante('Dossier créé : ' + c.x.nom);
+    }
+  }
+  // Revient au briefing quand le mode appel se ferme.
+  function attendreAppel(fn) { const t = setInterval(() => { if (!GA.appel.estOuvert()) { clearInterval(t); fn(); } }, 300); }
+
+  return { apercu, ouvrir, construire, precedente };
+})();
+
+</script>
+<script>
 /* js/ui/dashboard-view.js */
 /* Cockpit : mon objectif, mon action du moment, mes opportunités, mes victoires, ma progression.
    Une seule action principale (l'action du moment). La vue d'équipe détaillée reste disponible, repliée.
@@ -5497,7 +6148,7 @@ window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence;
+  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '';
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
@@ -5539,9 +6190,11 @@ GA.dashboardView = (function () {
       <p class="why">${typoIc(p)} <b>${esc(p.nom)}</b> · ${esc(GA.pipe.etape(p.statut).label)}${pot.niveau === 'fort' ? ' · <span class="pot fort">★ Fort potentiel</span>' : ''}<br>${esc(a.pourquoi)}</p>
       ${pr ? `<div class="who">${avatar({ nom: pr.nom || pr.entreprise })}<div><b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction || (pr.nom && pr.entreprise) ? `<div class="small muted">${esc(pr.fonction || pr.entreprise)}</div>` : ''}</div>${tel(pr, p.id)}</div>` : ''}
       ${GA.elan.progHtml(p)}<div style="height:14px"></div>
-      <div class="acts">${a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
+      <div class="acts">${GA.pipe.contactsDe(p).some(x => x.telephone || x.email) && a.cta === 'fait' ? `<button class="btn primary lg" data-appel="${esc(p.id)}">📞 Passer l’appel</button><button class="btn lg" data-fait="${esc(p.id)}">C’est fait</button>`
+        : a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
         : `<button class="btn primary lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`}
-        ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div></section>`;
+        ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div>
+      ${GA.appel.candidats().length > 1 ? `<button class="link ck-serie" data-serie>Ou enchaîner quelques appels (${Math.min(3, GA.appel.candidats().length)} prêts) · libre de s’arrêter à tout moment</button>` : ''}</section>`;
   }
 
   /* C. Mes opportunités */
@@ -5668,7 +6321,8 @@ GA.dashboardView = (function () {
     const team = $('#bord-body details.ck-team'), teamOpen = team && team.open;
     const nAFaire = GA.elan.meilleuresActions().length;
     $('#bord-body').innerHTML = `<div class="ck">
-      ${absence ? `<div class="ck-resume ck-welcome"><span class="ic">↺</span><div><b>Content de vous revoir.</b> ${nAFaire ? `${plur(nAFaire, 'action est prête', 'actions sont prêtes')} : on reprend par la plus utile, juste en dessous.` : 'Une étude de sourcing est un bon point de départ.'}</div></div>`
+      ${brief}
+      ${brief ? '' : absence ? `<div class="ck-resume ck-welcome"><span class="ic">↺</span><div><b>Content de vous revoir.</b> ${nAFaire ? `${plur(nAFaire, 'action est prête', 'actions sont prêtes')} : on reprend par la plus utile, juste en dessous.` : 'Une étude de sourcing est un bon point de départ.'}</div></div>`
         : r ? `<div class="ck-resume"><span class="ic">↩</span><div>Reprendre là où vous en étiez : <b>${esc(r.p.nom)}</b></div><button class="btn" data-open="${esc(r.p.id)}">Reprendre</button></div>` : ''}
       <div class="ck-hero">${objectifHtml(P)}${maintenantHtml()}</div>
       ${metriquesHtml(P)}
@@ -5691,6 +6345,9 @@ GA.dashboardView = (function () {
       GA.opportunitesView.etudes(); GA.app.go('opp'); await GA.sourcingView.ouvrir(x.dataset.etude); GA.sourcingView.detail(x.dataset.lieu);
     }));
     const autre = $('[data-autre]', b); if (autre) autre.addEventListener('click', () => { idx++; render(); });
+    $$('[data-briefing]', b).forEach(x => x.addEventListener('click', () => GA.briefing.ouvrir()));
+    $$('[data-appel]', b).forEach(x => x.addEventListener('click', () => { const p = GA.store.prospects.find(y => y.id === x.dataset.appel); if (p) GA.appel.ouvrir(p); }));
+    $$('[data-serie]', b).forEach(x => x.addEventListener('click', () => GA.appel.lancerSerie([])));
     $$('[data-fait]', b).forEach(x => x.addEventListener('click', () => {
       const p = GA.store.prospects.find(y => y.id === x.dataset.fait);
       if (p) GA.elan.fait(p, { apres: () => { idx = 0; load(); } });
@@ -5702,8 +6359,8 @@ GA.dashboardView = (function () {
   }
 
   async function load() {
-    const [d] = await Promise.all([GA.elan.charger(), chargerDecouverte()]);
-    data = d;
+    const [d, br] = await Promise.all([GA.elan.charger(), GA.briefing.apercu().catch(() => ''), chargerDecouverte()]);
+    data = d; brief = br;
     if (location.hash === '#bord' || !location.hash) render();
     GA.elan.jalonsNouveaux();
   }

@@ -234,15 +234,16 @@ GA.elan = (function () {
     if (document.visibilityState !== 'visible' || !appelEnCours) return;
     const c = appelEnCours; appelEnCours = null;
     if (Date.now() - c.t < 4000) return;
+    if (GA.appel && GA.appel.estOuvert()) return;
     const p = GA.store.prospects.find(x => x.id === c.id);
-    if (p && GA.perm.canEditProspect(GA.auth.current(), p)) fait(p, { type: 'appel', titre: 'Comment s’est passé l’appel ?' });
+    if (p && GA.perm.canEditProspect(GA.auth.current(), p)) GA.appel.ouvrir(p, { retour: true });
   });
   function fete(cible, p) {
     const reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const signes = GA.store.prospects.filter(x => x.statut === 'signe' || x.statut === 'installe').length;
     const el = document.createElement('div');
     el.className = 'celebr';
-    const couleurs = ['#d79a1e', '#2f9e5b', '#263F1F', '#e8b64a', '#4a7a39'];
+    const couleurs = ['#d9962b', '#2c5e24', '#d9432a', '#e8b24f', '#4b8138'];
     el.innerHTML = `${reduit ? '' : `<div class="confetti">${[...Array(70)].map(() => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * 5)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>`}
       <div class="box"><div class="big">${cible === 'signe' ? '🎉' : '🍕'}</div>
         <h2>${cible === 'signe' ? 'Emplacement signé !' : 'Distributeur installé !'}</h2>

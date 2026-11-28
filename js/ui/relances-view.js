@@ -41,7 +41,7 @@ GA.relancesView = (function () {
         <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine étape à définir</span>'}</div>
         <div class="rel-m">${when} · ${avatar(u, 'sm')} ${u ? esc(u.nom) : '<span class="muted">Non attribuée</span>'}${p.commune ? ' · ' + esc(p.commune) : ''}</div></div>
       ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Reprendre</button>'
-        : `<button class="btn primary" data-done>C’est fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
+        : `${GA.pipe.contactsDe(p).some(c => c.telephone || c.email) ? '<button class="btn primary" data-appel>📞 Appeler</button><button class="btn" data-done>C’est fait</button>' : '<button class="btn primary" data-done>C’est fait</button>'}${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
     </div>`;
   }
 
@@ -57,7 +57,8 @@ GA.relancesView = (function () {
     const g = groups();
     const n = g.retard.length + g.jour.length;
     $('#rel-count').textContent = n ? `${n} action${n > 1 ? 's' : ''} à mener aujourd’hui` : 'Tout est à jour pour aujourd’hui 👌';
-    $('#rel-body').innerHTML =
+    const nAppels = GA.appel.candidats().length;
+    $('#rel-body').innerHTML = (nAppels > 1 ? `<div class="rel-serie"><div><b>Enchaîner quelques appels</b><span class="muted small">${Math.min(3, nAppels)} prêts, les plus utiles d’abord · vous pouvez vous arrêter à tout moment</span></div><button class="btn primary" id="rel-serie">📞 Commencer</button></div>` : '') +
       section('Aujourd’hui', g.jour, 'jour', 'Rien de prévu aujourd’hui : profitez-en pour prendre de l’avance.') +
       section('À relancer', g.retard, 'retard', 'Toutes les relances sont à jour.') +
       section('Dossiers en pause à reprendre', g.bloques, 'bloques', '') +
@@ -65,6 +66,7 @@ GA.relancesView = (function () {
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
       section('En cours, sans date', g.sans, 'sans', '');
     bind();
+    const sb = $('#rel-serie'); if (sb) sb.addEventListener('click', () => GA.appel.lancerSerie([]));
   }
 
   function bind() {
@@ -73,6 +75,7 @@ GA.relancesView = (function () {
       r.addEventListener('click', e => { if (!e.target.closest('button')) GA.app.openProspect(p.id); });
       r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) GA.app.openProspect(p.id); });
       const done = $('[data-done]', r); if (done) done.addEventListener('click', () => GA.elan.fait(p));
+      const ap = $('[data-appel]', r); if (ap) ap.addEventListener('click', () => GA.appel.ouvrir(p));
       const plan = $('[data-plan]', r); if (plan) plan.addEventListener('click', () => doneDialog(p, false));
       const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => GA.app.openProspect(p.id));
       $$('[data-snooze]', r).forEach(b => b.addEventListener('click', async () => {

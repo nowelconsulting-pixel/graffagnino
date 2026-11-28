@@ -73,17 +73,35 @@ tools/make_carreaux.py, make_bpe.py, make_parkings.py, make_antennes.py, make_ga
 
 L'interface n'accède aux données que par `GA.repo`. La clé publique Supabase de `js/config.js` est faite pour être visible : sans compte connecté et actif, les règles de sécurité de la base ne donnent accès à rien. La clé secrète (service_role) ne doit jamais apparaître dans le dépôt.
 
-## Direction artistique « Graphite & Lime » et moteur de motivation
+## Briefing et mode appel
 
-- **Identité** : noir profond et graphite, un seul accent signature (lime électrique) réservé à l'action et à la progression ; ambre pour « à relancer » ;
-  couleurs d'étapes du pipeline ; typographie Inter ; animations courtes (apparition des vues, cartes, barres), désactivées si le système demande moins d'animations.
+- **Briefing** (en tête du Cockpit) : 3 à 5 cartes construites uniquement à partir des données réelles : relances dont c'est le jour
+  (avec le dernier échange), dossiers en pause dont la reprise est arrivée, avancées des collègues depuis la dernière visite (journal),
+  lieu d'étude pas encore examiné (« absent de l'étude précédente » seulement si c'est vrai, potentiel et qualité de l'information affichés),
+  dossier avancé sans prochaine étape. Une décision par carte ; « Plus tard » retire la carte pour la journée.
+  « Trouver qui décide » interroge SIRENE, le cadastre et la DGFiP et affiche chaque acteur avec son niveau de certitude.
+- **Mode appel** (Cockpit, briefing, fiche, À faire) : contact et fiabilité de l'information, gros bouton d'appel (numéro copiable),
+  SMS ou email préremplis, objectif de l'appel, accroche construite à partir du dossier (aucun chiffre inventé), objections fréquentes,
+  derniers échanges. Résultat en un geste : pas de réponse (nouvel essai dans 2 jours, tentatives comptées), à rappeler, intéressé
+  (intérêt noté sur le contact), rendez-vous obtenu (date, heure, lieu, fichier agenda, fiche de préparation). Tout s'écrit dans les
+  échanges, les interlocuteurs et le dossier ; l'étape avance seulement si ses conditions sont remplies.
+- **Série d'appels** : une proposition de 3 appels, les plus utiles d'abord (un dossier planifié plus tard n'est pas proposé avant sa date) ;
+  on peut s'arrêter, choisir un autre contact ou reprendre plus tard.
+- **Téléphone** : plein écran, gros boutons. **Ordinateur** : panneau à deux colonnes, préparation et résultat visibles ensemble.
+
+## Direction artistique « Four à bois » et moteur de motivation
+
+- **Identité** : lumineuse et chaleureuse, comme une pizzeria artisanale soignée : fonds farine, vert basilic de la marque pour agir et avancer,
+  croûte dorée pour la progression et les victoires, tomate en accent rare (à faire, fête) ; titres en Fraunces, texte en Inter.
+
+- **Animations** courtes (apparition des vues, cartes, barres), désactivées si le système demande moins d'animations.
 - **Progression par dossier** : 8 jalons réels (repéré, décideur trouvé, premier échange, intérêt exprimé, négociation, accord, signé, installé).
   Chaque fait acquis fait avancer la barre, animée depuis la dernière valeur vue (« +1 »).
 - **Récompenses proportionnées** : notification pour un échange, bandeau « niveau franchi » pour un rendez-vous, une proposition ou une étape,
   écran de fête pour une signature ou une installation. **Jalons du réseau** (première action, premier décideur, premier rendez-vous, 10/50/100 actions,
   première signature, 2e distributeur…) : acquis pour toujours, jamais remis à zéro.
 - **Reprise sans culpabilité** : après 3 jours sans visite, « Content de vous revoir » et la prochaine action utile ; aucune série perdue, aucun classement.
-- **Appel → compte rendu** : un appel lancé depuis l'application propose, au retour, de noter l'échange et la suite en une phrase.
+- **Appel → compte rendu** : un appel lancé depuis le Kanban ou la fiche ouvre, au retour dans l'application, le mode appel sur le résultat.
 - **Découverte** : « À explorer » dans le Cockpit et « pépites » en tête de chaque étude (meilleurs lieux non explorés), « Trouver son décideur ».
 - **Raccourcis** (ordinateur) : `/` chercher, `N` nouvelle fiche, `V` visite, `F` « c'est fait » sur la fiche ouverte.
 

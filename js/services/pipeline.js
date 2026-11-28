@@ -51,9 +51,9 @@ GA.pipe = (function () {
   // Repère d'action (aide à la décision, pas un jugement) : où en est la relation commerciale.
   // Le potentiel géographique est affiché à part (potentielInfo) et n'entre pas dans ce repère.
   const CATEGORIES = {
-    belle:      { label: 'Belle opportunité', color: '#c6f432', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
-    developper: { label: 'À développer',      color: '#5fb8f0', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
-    decouvrir:  { label: 'À découvrir',       color: '#a594f9', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
+    belle:      { label: 'Belle opportunité', color: '#2f8a3b', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
+    developper: { label: 'À développer',      color: '#2f6fd8', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
+    decouvrir:  { label: 'À découvrir',       color: '#7d6bd6', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
   };
   // Hors repère : Signé, Installé, Sans suite.
   function categorie(p) {

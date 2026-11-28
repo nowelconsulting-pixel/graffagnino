@@ -28,6 +28,7 @@ GA.pipeUI = (function () {
     else if (p.statut === 'signe') b.push('<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>');
     else if (p.bloque) b.push('<button class="btn primary" data-act="debloquer">Reprendre le dossier</button>');
     else if (suivante && suivante.key !== 'installe') b.push(`<button class="btn primary" data-act="suivante" data-cible="${suivante.key}">→ ${esc(suivante.label)}</button>`);
+    if (GA.pipe.estOuvert(p) && !p.bloque && GA.pipe.contactsDe(p).some(c => c.telephone || c.email)) b.push('<button class="btn" data-act="appel">📞 Appeler</button>');
     if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn" data-act="fait">C’est fait</button>');
     if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn ghost" data-act="bloquer">Mettre en pause</button>');
     if (GA.perm.isAdmin(me) || p.responsable_id === me.id) b.push('<button class="btn ghost" data-act="transmettre">Transmettre</button>');
@@ -256,6 +257,7 @@ GA.pipeUI = (function () {
       const a = b.dataset.act;
       if (a === 'suivante') etape(p, b.dataset.cible);
       else if (a === 'fait') GA.elan.fait(p);
+      else if (a === 'appel') GA.appel.ouvrir(p);
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));
