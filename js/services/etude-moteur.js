@@ -11,6 +11,7 @@ GA.etudeMoteur = (function () {
   const S = () => GA.sourcing, M = () => GA.moteur;
   const TUILE = 5000;          // côté d'une zone d'analyse (m)
   const LOT = 50;              // emplacements pré-scorés par étape
+  const PAR_OSM = 3, PAR_ANALYSE = 4;   // requêtes simultanées (limites des services publics respectées)
   const POIDS = { osm: 40, officiel: 5, fusion: 5, prescore: 25, analyse: 25 };
   const VIE = '^(restaurant|fast_food|cafe|bar|pharmacy|bank|post_office|doctors|school|college)$';
 
@@ -76,12 +77,22 @@ GA.etudeMoteur = (function () {
     }
     await M().getReglages();
     if (etat.phase === 'osm') {
-      const b = etat.tuiles[etat.ti];
-      try { const n = await zoneOsm(etat, b, typos); etat.sources.osm.zones_ok++; etat.sources.osm.trouves += n; }
-      catch (err) { etat.sources.osm.zones_indispo.push(etat.ti); etat.journal.push(`Zone ${etat.ti + 1} : OpenStreetMap indisponible (${String(err.message || err).slice(0, 80)})`); }
-      etat.ti++;
-      if (etat.ti >= etat.tuiles.length) etat.phase = 'officiel';
-      return { etape: 'Recherche des emplacements, zone ' + etat.ti + ' sur ' + etat.tuiles.length };
+      // Plusieurs zones interrogées en même temps ; une zone indisponible est réessayée une fois à la fin.
+      const o = etat.sources.osm;
+      if (!etat.file) etat.file = etat.tuiles.map((_, i) => i).slice(etat.ti);
+      const lot = etat.file.splice(0, PAR_OSM);
+      const res = await Promise.allSettled(lot.map(i => zoneOsm(etat, etat.tuiles[i], typos)));
+      res.forEach((r, k) => {
+        const i = lot[k];
+        if (r.status === 'fulfilled') { o.zones_ok++; o.trouves += r.value; o.zones_indispo = o.zones_indispo.filter(x => x !== i); }
+        else { if (!o.zones_indispo.includes(i)) o.zones_indispo.push(i); if (etat.reessai) etat.journal.push(`Zone ${i + 1} : OpenStreetMap indisponible (${String(r.reason && r.reason.message || r.reason).slice(0, 80)})`); }
+      });
+      if (!etat.reessai) etat.ti += lot.length;
+      if (!etat.file.length) {
+        if (o.zones_indispo.length && !etat.reessai) { etat.reessai = true; etat.file = [...o.zones_indispo]; }
+        else etat.phase = 'officiel';
+      }
+      return { etape: etat.reessai ? 'Nouvel essai des zones momentanément indisponibles' : 'Recherche des emplacements, zone ' + etat.ti + ' sur ' + etat.tuiles.length };
     }
     if (etat.phase === 'officiel') {
       if (typos.includes('station')) {
@@ -129,17 +140,21 @@ GA.etudeMoteur = (function () {
       return { etape: 'Pré-score des emplacements : ' + Math.min(etat.pi, etat.lieux.length) + ' sur ' + etat.lieux.length };
     }
     if (etat.phase === 'analyse') {
-      const l = etat.lieux.find(x => x.id === etat.top[etat.ai]);
-      try {
-        l.ev.analyse = await M().analyser(l.lat, l.lon, () => {});
-        if (!l.adresse || !l.commune) { try { const r = await M().getJson(`${S().REVERSE}?limit=1&lat=${l.lat}&lon=${l.lon}`, 2); const q = r.features && r.features[0] && r.features[0].properties; if (q) { l.adresse = l.adresse || q.name || ''; l.commune = l.commune || q.city || ''; } } catch (err) {} }
-        await ecrire(e, [l], new Set(etat.precedentes || []));
-        l.ev.analyse = { labo: l.ev.analyse.labo, conforme: l.ev.analyse.conforme };   // enregistrée : on n'en garde que la distance dans l'état
-        etat.analyses_ok++;
-      } catch (err) { etat.journal.push(`Analyse complète impossible pour ${l.nom} (${String(err.message || err).slice(0, 80)})`); }
-      etat.ai++;
+      // Plusieurs analyses complètes en même temps (chacune est enregistrée dès qu'elle est finie).
+      const lot = etat.top.slice(etat.ai, etat.ai + PAR_ANALYSE).map(id => etat.lieux.find(x => x.id === id)).filter(Boolean);
+      await Promise.all(lot.map(async l => {
+        try {
+          const a = await M().analyser(l.lat, l.lon, () => {});
+          l.ev.analyse = a;
+          if (!l.adresse || !l.commune) { try { const r = await M().getJson(`${S().REVERSE}?limit=1&lat=${l.lat}&lon=${l.lon}`, 2); const q = r.features && r.features[0] && r.features[0].properties; if (q) { l.adresse = l.adresse || q.name || ''; l.commune = l.commune || q.city || ''; } } catch (err) {} }
+          await ecrire(e, [l], new Set(etat.precedentes || []));
+          l.ev.analyse = { labo: a.labo, conforme: a.conforme };   // enregistrée : on n'en garde que la distance dans l'état
+          etat.analyses_ok++;
+        } catch (err) { if (l.ev) delete l.ev.analyse; etat.journal.push(`Analyse complète impossible pour ${l.nom} (${String(err.message || err).slice(0, 80)})`); }
+      }));
+      etat.ai += Math.max(1, lot.length);
       if (etat.ai >= etat.top.length) etat.phase = 'fin';
-      return { etape: 'Analyse complète : ' + etat.ai + ' sur ' + etat.top.length + ' · ' + l.nom };
+      return { etape: 'Analyse complète : ' + Math.min(etat.ai, etat.top.length) + ' sur ' + etat.top.length + (lot.length ? ' · ' + lot.map(l => l.nom).join(', ') : '') };
     }
     if (etat.phase === 'fin') {
       const L = etat.lieux || [], prec = new Set(etat.precedentes || []);
