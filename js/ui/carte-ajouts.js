@@ -214,7 +214,7 @@
     if (list && list.length && (!opts || opts.fit !== false)) map.fitBounds(L.latLngBounds(list.map(x => [x.lat, x.lon])).pad(0.15));
   }
 
-  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude de sourcing': etude }, { position: 'bottomleft', collapsed: true }).addTo(map);
+  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude }, { position: 'bottomleft', collapsed: true }).addTo(map);
   const css2 = document.createElement('style');
   css2.textContent = '.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);

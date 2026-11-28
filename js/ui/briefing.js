@@ -67,7 +67,7 @@ GA.briefing = (function () {
   }
 
   /* ---------- Aperçu dans le Cockpit ---------- */
-  const LIB = { relance: 'Relance', pause: 'Reprise', victoire: 'Avancée de l’équipe', lieu: 'Lieu à examiner', etape: 'Prochaine étape' };
+  const LIB = { relance: 'Relance', pause: 'Reprise', victoire: 'Avancée de l’équipe', lieu: 'Emplacement à examiner', etape: 'Prochaine étape' };
   function titre(c) {
     if (c.type === 'relance') { const pr = GA.pipe.principal(c.p); return `${pr ? esc(pr.nom || pr.entreprise) + ' · ' : ''}${esc(c.p.nom)}`; }
     if (c.type === 'pause') return `${esc(c.p.nom)} : la date de reprise est arrivée`;
@@ -170,7 +170,7 @@ GA.briefing = (function () {
     if (a === 'reprendre') { marquer(c.k); fermer(); GA.app.openProspect(c.p.id); setTimeout(() => { const x = document.querySelector('[data-act="debloquer"]'); if (x) x.click(); }, 500); return; }
     if (a === 'ecarter') {
       b.disabled = true;
-      if (await run(() => GA.sourcing.decider(c.etude.id, c.x.id, 'ecarte', 'Écarté depuis le briefing'))) { montrerLieu(c.x.id); suivante('Lieu écarté : ' + c.x.nom); } else b.disabled = false;
+      if (await run(() => GA.sourcing.decider(c.etude.id, c.x.id, 'ecarte', 'Écarté depuis le briefing'))) { montrerLieu(c.x.id); suivante('Emplacement écarté : ' + c.x.nom); } else b.disabled = false;
       return;
     }
     if (a === 'decideur') {
@@ -184,9 +184,9 @@ GA.briefing = (function () {
       box.innerHTML = acts.length ? `<div class="br-acteurs">${acts.map((x, k) => `<div class="br-act" style="animation-delay:${k * 0.25}s"><b>${esc(ROLE[x.role] || x.role)} : ${esc(x.nom)}</b>
           <span class="tag ${CERT[x.certitude] ? CERT[x.certitude][1] : ''}">${esc(CERT[x.certitude] ? CERT[x.certitude][0] : x.certitude)}</span>
           <small>${esc(x.source || '')}${x.infos && x.infos.dirigeants && x.infos.dirigeants.length ? ' · dirigeant public : ' + esc(x.infos.dirigeants[0].nom) : ''}</small></div>`).join('')}</div>`
-        : '<p class="muted">Aucun acteur trouvé dans les sources publiques pour ce lieu. Le repérage sur place reste la meilleure piste.</p>';
+        : '<p class="muted">Aucun acteur trouvé dans les sources publiques pour cet emplacement. Le repérage sur place reste la meilleure piste.</p>';
       const acts2 = ov.querySelector('.br-acts');
-      acts2.innerHTML = `<button class="btn primary lg" data-a="creer">Créer le dossier</button><button class="btn lg" data-a="ecarter">Écarter</button><button class="btn ghost" data-a="plus-tard">Plus tard</button>`;
+      acts2.innerHTML = `<button class="btn primary lg" data-a="creer">Créer l’opportunité CRM</button><button class="btn lg" data-a="ecarter">Écarter</button><button class="btn ghost" data-a="plus-tard">Plus tard</button>`;
       c.acteurs = acts;
       acts2.querySelectorAll('[data-a]').forEach(x => x.onclick = () => agir(x.dataset.a, x));
       return;
@@ -197,7 +197,7 @@ GA.briefing = (function () {
       if (!p) { b.disabled = false; return; }
       await GA.app.reload({ keepPanel: true });
       GA.elan.levelup('Nouvelle opportunité', c.x.nom + ' entre dans le pipeline');
-      suivante('Dossier créé : ' + c.x.nom);
+      suivante('Opportunité CRM créée : ' + c.x.nom);
     }
   }
   // Revient au briefing quand le mode appel se ferme.

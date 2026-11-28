@@ -177,7 +177,7 @@ GA.sourcing = (function () {
     const sConc = palier(-conc.length, [[0, 1], [-1, .7], [-2, .5], [-4, .3], [-1e9, .1]]);
     const crit = [
       { k: 'hab', lab: 'Habitants à 800 m', w: 35, s: sHab, val: hab == null ? 'non mesuré' : hab.toLocaleString('fr-FR') + ' habitants' },
-      { k: 'flux', lab: 'Flux propre au lieu', w: 30, s: Math.min(1, sFlux), val: fluxTxt },
+      { k: 'flux', lab: 'Flux propre à l’emplacement', w: 30, s: Math.min(1, sFlux), val: fluxTxt },
       { k: 'vie', lab: 'Commerces et services à 400 m', w: 20, s: sVie, val: vie == null ? 'non mesuré' : vie + ' commerces / services' },
       { k: 'conc', lab: 'Concurrence pizza à 1 km', w: 15, s: sConc, val: conc.length ? conc.length + ' (' + conc.slice(0, 3).map(p => p.nom).join(', ') + ')' : 'aucune repérée' },
     ];
@@ -231,7 +231,7 @@ GA.sourcing = (function () {
     return { niveau: 'a_ouvrir', texte: chaine ? `Décision probable au niveau du siège (${chaine}) ou du gérant local` : 'Interlocuteur à identifier', dossiers: [] };
   }
   function information(l, a) {
-    const t = { A: 'source officielle', B: 'OpenStreetMap, lieu nommé', C: 'OpenStreetMap, lieu sans nom', D: 'hypothèse' }[l.preuve || l.niveau_preuve];
+    const t = { A: 'source officielle', B: 'OpenStreetMap, avec nom', C: 'OpenStreetMap, sans nom', D: 'hypothèse' }[l.preuve || l.niveau_preuve];
     return { niveau: l.preuve || l.niveau_preuve, texte: `${t} · ${l.sources.length} source(s)${a ? ' · analyse complète, couverture ' + a.couverture + ' %' : ' · pré-score seulement'}` };
   }
   function dimensions(l, ev) {
@@ -257,18 +257,18 @@ GA.sourcing = (function () {
     await M().getReglages();
     const etude = await GA.repo.inserer('etudes', { nom: params.nom, params: { ...params, version: VERSION, moteur: M().VERSION }, statut: 'en_cours', synthese: {} });
     try {
-      onStep('Lieux OpenStreetMap…');
+      onStep('Emplacements OpenStreetMap…');
       const osm = await detecterOsm(centre, rayon, typologies);
       let carbu = [];
       if (typologies.includes('station')) { onStep('Stations-service (source officielle)…'); try { carbu = await detecterCarburants(centre, rayon); } catch (e) { carbu = []; } }
       const locaux = await detecterLocaux(centre, rayon, typologies);
       let lieux = fusionner([...carbu, ...locaux, ...osm.lieux]).filter(l => dist(centre.lat, centre.lon, l.lat, l.lon) <= rayon);
-      onStep(lieux.length + ' lieux détectés · contexte local…');
+      onStep(lieux.length + ' emplacements identifiés · contexte local…');
       const ctx = await contexte(centre, rayon, onStep);
-      onStep('Pré-score de ' + lieux.length + ' lieux…');
+      onStep('Pré-score de ' + lieux.length + ' emplacements…');
       for (const l of lieux) { l.ev = { pre: prescore(l, ctx, osm.pizzas) }; }
       // Enregistrement des lieux (référentiel durable, dédoublonné par clé).
-      onStep('Enregistrement des lieux…');
+      onStep('Enregistrement des emplacements…');
       const saved = [];
       for (let i = 0; i < lieux.length; i += 200) {
         const rows = lieux.slice(i, i + 200).map(l => ({ cle: l.cle, nom: l.nom.slice(0, 200), typologie: l.typologie, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, niveau_preuve: l.preuve, sources: l.sources, infos: l.infos, updated_at: new Date().toISOString() }));
@@ -406,7 +406,7 @@ GA.sourcing = (function () {
       nom: x.nom, lat: x.lat, lon: x.lon, typologie: x.typologie, adresse: x.adresse || '', commune: x.commune || '',
       zone_id: nz && nz[1] <= 1500 ? nz[0].id : '', lieu_id: x.id, analyse: x.ev.analyse || undefined,
       analyse_entree: { etude_id: x.etude_id, date: new Date().toISOString().slice(0, 10), prescore: x.prescore, dims: x.dims, raison: x.raison },
-      notes: x.raison ? 'Issu d’une étude de sourcing. ' + x.raison : 'Issu d’une étude de sourcing.',
+      notes: x.raison ? 'Issu d’une étude d’implantation. ' + x.raison : 'Issu d’une étude d’implantation.',
       prochaine_action: 'Identifier et appeler le décideur', date_relance: GA.pipe.plusJours(3),
     });
     for (const a of acteurs || []) {
@@ -415,7 +415,7 @@ GA.sourcing = (function () {
           notes: `${a.source} · certitude : ${a.certitude}${a.siren ? ' · SIREN ' + a.siren : ''}` });
       } catch (e) {}
     }
-    await decider(x.etude_id, x.id, 'retenu', 'Dossier CRM créé');
+    await decider(x.etude_id, x.id, 'retenu', 'Opportunité CRM créée');
     return p;
   }
 

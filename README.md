@@ -164,7 +164,11 @@ Signé et Installé sont distincts : un site ne rejoint le réseau (et ne pénal
 - **Relances :** en retard, aujourd'hui, blocages à réexaminer, dossiers sans prochaine action, 7 prochains jours, sans date.
 - **Export Excel :** dossiers, interlocuteurs, échanges, réseau et utilisateurs dans un classeur .xlsx, qui sert aussi de sauvegarde.
 
-## Études de sourcing (Opportunités)
+## Études d'implantation (Trouver)
+
+Vocabulaire : un **emplacement** est un lieu géographique identifié par une étude, susceptible d'accueillir un distributeur ;
+une **opportunité** est un dossier CRM, créé seulement quand une démarche commerciale est engagée (« Créer l'opportunité CRM »).
+Un emplacement retenu dans une étude est dit « sélectionné ».
 
 Une étude part d'un laboratoire (ou d'une adresse) et d'un rayon, et recherche les lieux candidats par typologie : supermarchés, stations-service,
 gares, centres commerciaux, parkings, loisirs, hôtels.

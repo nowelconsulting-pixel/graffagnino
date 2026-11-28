@@ -39,7 +39,7 @@ GA.dashboardView = (function () {
   function maintenantHtml() {
     const c = GA.elan.meilleuresActions();
     if (!c.length) return `<section class="ck-now"><div class="eyebrow">Mon action du moment</div><h2>Trouver de nouveaux emplacements</h2>
-      <p class="why">Aucune action en attente sur vos dossiers. Une étude de sourcing propose en quelques minutes les meilleurs lieux autour du laboratoire.</p>
+      <p class="why">Aucune action en attente sur vos dossiers. Une étude d’implantation identifie en quelques minutes les meilleurs emplacements autour du laboratoire.</p>
       <div class="acts"><button class="btn primary lg" data-route="opp">Lancer une étude</button><button class="btn lg" data-new>Ajouter un emplacement</button></div></section>`;
     const a = c[idx % c.length], p = a.p, pr = GA.pipe.principal(p), pot = GA.pipe.potentielInfo(p);
     return `<section class="ck-now"><div class="eyebrow">Mon action du moment</div>
@@ -77,7 +77,7 @@ GA.dashboardView = (function () {
     const min = (l, f) => l.map(f).filter(Boolean).sort()[0];
     const add = (d, txt, ic) => { if (d) out.push({ d: String(d).slice(0, 10), txt, ic }); };
     (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.date_installation).forEach(s => add(s.date_installation, 'Distributeur installé : ' + s.nom, '★'));
-    add(min(etudes, e => e.statut === 'terminee' && e.created_at), 'Première étude de sourcing', '◎');
+    add(min(etudes, e => e.statut === 'terminee' && e.created_at), 'Première étude d’implantation', '◎');
     add(min(P, p => p.created_at), 'Premier dossier de prospection', '＋');
     add(min(data.ex.filter(e => e.type === 'rdv' || e.type === 'visite' || /^Rendez-vous fixé/.test(e.commentaire || '')), e => e.date), 'Premier rendez-vous', '◷');
     add(min(data.ex.filter(e => e.type === 'proposition'), e => e.date), 'Première proposition envoyée', '€');
@@ -125,10 +125,10 @@ GA.dashboardView = (function () {
   function decouverteHtml() {
     if (decouverte === null) return '';
     if (!decouverte) return `<section class="ck-sec"><header><h2>À explorer</h2></header>
-      <button class="pepite" data-route="opp" style="width:100%"><span class="eyebrow">Nouveau territoire</span><span class="t">Lancez une étude de sourcing</span>
+      <button class="pepite" data-route="opp" style="width:100%"><span class="eyebrow">Nouveau territoire</span><span class="t">Lancez une étude d’implantation</span>
       <span class="s">En quelques minutes : supermarchés, stations, gares et parkings autour du laboratoire, classés et prêts à explorer.</span><span class="go">Trouver des emplacements →</span></button></section>`;
     const x = decouverte, typo = GA.TYPOLOGIES.find(t => t.key === x.typologie) || {};
-    return `<section class="ck-sec"><header><h2>À explorer</h2><span class="muted small">${decouverte.reste} lieux encore à découvrir dans la dernière étude</span></header>
+    return `<section class="ck-sec"><header><h2>À explorer</h2><span class="muted small">${decouverte.reste} emplacements encore à examiner dans la dernière étude</span></header>
       <button class="pepite" data-lieu="${esc(x.id)}" data-etude="${esc(x.etude_id)}" style="width:100%"><span class="eyebrow">Pépite à découvrir</span>
         <span class="n">${x.note != null ? Math.round(x.note) : '—'}<small>/100</small></span>
         <span class="t">${typo.icon || ''} ${esc(x.nom)}</span><span class="s">${esc([typo.label, x.commune].filter(Boolean).join(' · '))}${x.dims && x.dims.logistique ? ' · ' + esc(x.dims.logistique.texte.replace(/ \(.*\)$/, '')) : ''}</span>

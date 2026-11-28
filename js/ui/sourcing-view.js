@@ -1,5 +1,5 @@
-/* Opportunités › Études de sourcing : lancer une étude territoriale, trier les lieux, décider, identifier les acteurs,
-   créer le dossier CRM. Cinq dimensions affichées séparément, sans note globale ni probabilité. */
+/* Trouver › Études d'implantation : lancer une étude territoriale, trier les emplacements identifiés, décider, identifier les acteurs,
+   ouvrir une opportunité CRM pour ceux qui sont sélectionnés. Cinq dimensions affichées séparément, sans note globale ni probabilité. */
 window.GA = window.GA || {};
 
 GA.sourcingView = (function () {
@@ -7,7 +7,7 @@ GA.sourcingView = (function () {
   const st = { etude: null, lieux: [], typo: '', decision: 'a_trier', livrables: true, preuve: '', q: '', sel: new Set(), etudes: [] };
   let root = null;
   const T = k => GA.TYPOLOGIES.find(t => t.key === k) || GA.TYPOLOGIES[GA.TYPOLOGIES.length - 1];
-  const DEC = { '': ['À trier', '#8a8f98'], retenu: ['Retenu', '#2b8a3e'], attente: ['En attente', '#c77700'], ecarte: ['Écarté', '#adb5bd'] };
+  const DEC = { '': ['À trier', '#8a8f98'], retenu: ['Sélectionné', '#2b8a3e'], attente: ['En attente', '#c77700'], ecarte: ['Écarté', '#adb5bd'] };
   const NIV = {
     ok: ['livrable', 'ok'], limite: ['limite', 'warn'], hors: ['hors périmètre', 'out'], inconnu: ['inconnu', ''],
     favorable: ['favorable', 'ok'], a_verifier: ['à vérifier', 'warn'], contraint: ['contraint', 'out'],
@@ -27,19 +27,19 @@ GA.sourcingView = (function () {
     st.etudes = await GA.sourcing.listeEtudes().catch(() => []);
     if (s !== seq) return;
     const me = GA.auth.current();
-    root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude détecte les lieux candidats d’un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs.</span>
+    root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude d’implantation identifie les emplacements susceptibles d’accueillir un distributeur sur un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs.</span>
         <span class="grow"></span><button class="btn primary" id="et-new">Nouvelle étude</button></div>
       ${st.etudes.length ? `<div class="etudes">${st.etudes.map(e => { const s = e.synthese || {}, p = e.params || {}; return `<div class="etude-card" data-id="${esc(e.id)}">
         <div class="ec-h"><b>${esc(e.nom)}</b>${e.statut === 'en_cours' ? ' <span class="tag warn">en cours ou interrompue</span>' : e.statut === 'erreur' ? ' <span class="tag out">erreur</span>' : ''}</div>
         <div class="muted small">${fmtDate(e.created_at)} · rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}</div>
-        <div class="small">${s.nb != null ? `<b>${s.nb}</b> lieux · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}` : esc(s.erreur || '')}</div>
+        <div class="small">${s.nb != null ? `<b>${s.nb}</b> emplacements identifiés · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}` : esc(s.erreur || '')}</div>
         <div class="ec-a"><button class="btn" data-open>Ouvrir</button>${GA.perm.isAdmin(me) || e.created_by === me.id ? '<button class="btn ghost" data-del>Supprimer</button>' : ''}</div></div>`; }).join('')}</div>`
-        : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire : une à deux minutes pour la détection, environ une minute par lieu analysé en détail.</p></div>'}`;
+        : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire : une à deux minutes pour l’identification, environ une minute par emplacement analysé en détail.</p></div>'}`;
     $('#et-new', root).addEventListener('click', assistant);
     $$('.etude-card', root).forEach(c => {
       $('[data-open]', c).addEventListener('click', () => ouvrir(c.dataset.id));
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {
-        if (!await GA.ui.confirmBox('Supprimer l’étude', 'Supprimer cette étude et ses décisions ? Les lieux restent dans le référentiel et les dossiers CRM créés ne sont pas touchés.', 'Supprimer', true)) return;
+        if (!await GA.ui.confirmBox('Supprimer l’étude', 'Supprimer cette étude et ses décisions ? Les emplacements restent dans le référentiel et les opportunités CRM déjà créées ne sont pas touchées.', 'Supprimer', true)) return;
         if (await run(() => GA.sourcing.supprimerEtude(c.dataset.id).then(() => true), 'Étude supprimée')) renderListe();
       });
     });
@@ -49,15 +49,15 @@ GA.sourcingView = (function () {
   function assistant() {
     const labos = (GA.store.sites || []).filter(s => s.type === 'laboratoire' && s.lat != null && s.statut !== 'retire');
     const today = new Date().toLocaleDateString('fr-FR');
-    const m = modal('Nouvelle étude de sourcing', `<form id="ws-form" class="ws">
+    const m = modal('Nouvelle étude d’implantation', `<form id="ws-form" class="ws">
       <label class="fld"><span>Centre de l’étude</span><select id="ws-centre">${labos.map((s, i) => `<option value="${i}">${esc(s.nom)} (laboratoire)</option>`).join('')}<option value="adr">Une autre adresse…</option></select></label>
       <label class="fld" id="ws-adr-l" ${labos.length ? 'hidden' : ''}><span>Adresse</span><input id="ws-adr" placeholder="Ex. : Taverny, place de la gare"></label>
       <label class="fld"><span>Rayon (km)</span><input id="ws-r" type="number" min="1" max="25" step="0.5" value="${labos[0] ? labos[0].distance_max_km || 10 : 10}"></label>
       <fieldset class="fld"><span>Typologies recherchées</span><div class="ws-typos">${GA.TYPOLOGIES.filter(t => t.key !== 'autre').map(t => `<label class="chk"><input type="checkbox" value="${t.key}" checked> ${t.icon} ${esc(t.label)}</label>`).join('')}</div></fieldset>
-      <label class="fld"><span>Analyse complète (moteur v2, distance par la route) des meilleurs lieux livrables</span>
-        <select id="ws-n"><option value="0">Aucune (pré-score seulement)</option><option value="5">5 lieux (≈ 5 min)</option><option value="10" selected>10 lieux (≈ 10 min)</option><option value="20">20 lieux (≈ 20 min)</option></select></label>
+      <label class="fld"><span>Analyse complète (moteur v2, distance par la route) des meilleurs emplacements à analyser</span>
+        <select id="ws-n"><option value="0">Aucune (pré-score seulement)</option><option value="5">5 emplacements (≈ 5 min)</option><option value="10" selected>10 emplacements (≈ 10 min)</option><option value="20">20 emplacements (≈ 20 min)</option></select></label>
       <label class="fld"><span>Nom</span><input id="ws-nom" value=""></label>
-      <p class="hint">Gardez l’onglet ouvert pendant l’analyse. Vous pouvez l’arrêter à tout moment : les lieux déjà traités sont enregistrés.</p>
+      <p class="hint">Gardez l’onglet ouvert pendant l’analyse. Vous pouvez l’arrêter à tout moment : les emplacements déjà analysés sont enregistrés.</p>
       <div id="ws-prog" class="ws-prog" hidden></div>
       <div class="modal-actions"><button type="button" class="btn" data-close>Fermer</button><button type="button" class="btn" id="ws-stop" hidden>Arrêter les analyses</button><button class="btn primary" id="ws-go">Lancer l’étude</button></div></form>`, { wide: true });
     const nomAuto = () => { const v = $('#ws-centre', m.el).value; return `Étude ${v === 'adr' ? ($('#ws-adr', m.el).value || 'adresse') : labos[+v].nom} · ${$('#ws-r', m.el).value} km · ${today}`; };
@@ -68,7 +68,7 @@ GA.sourcingView = (function () {
     if (!labos.length) $('#ws-centre', m.el).value = 'adr';
     syncNom();
     let stop = false;
-    $('#ws-stop', m.el).addEventListener('click', () => { stop = true; $('#ws-stop', m.el).disabled = true; $('#ws-stop', m.el).textContent = 'Arrêt après le lieu en cours…'; });
+    $('#ws-stop', m.el).addEventListener('click', () => { stop = true; $('#ws-stop', m.el).disabled = true; $('#ws-stop', m.el).textContent = 'Arrêt après l’emplacement en cours…'; });
     $('#ws-form', m.el).addEventListener('submit', async e => {
       e.preventDefault();
       const typologies = $$('.ws-typos input:checked', m.el).map(x => x.value);
@@ -91,7 +91,7 @@ GA.sourcingView = (function () {
       if (id) {
         m.close(); await ouvrir(id);
         const n = st.lieux.length, liv = st.lieux.filter(x => !x.dims.logistique || x.dims.logistique.niveau !== 'hors').length;
-        GA.elan.levelup(n + ' lieux découverts', liv + ' livrables depuis le laboratoire · les pépites sont en haut de la liste');
+        GA.elan.levelup(n + ' emplacements identifiés', liv + ' livrables depuis le laboratoire · les meilleurs sont en haut de la liste');
       } else { go.disabled = false; $('#ws-stop', m.el).hidden = true; prog.textContent = ''; }
     });
   }
@@ -129,23 +129,23 @@ GA.sourcingView = (function () {
         <span class="n">${x.note != null ? Math.round(x.note) : '—'}<small>/100</small></span><span class="t">${T(x.typologie).icon} ${esc(x.nom)}</span>
         <span class="s">${esc([T(x.typologie).label, x.commune].filter(Boolean).join(' · '))}</span><span class="go">Trouver son décideur →</span></button>`).join('')}</div>` : ''}
       <div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
-        <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} lieux · ${nDec('retenu')} retenus · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
+        <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} emplacements · ${nDec('retenu')} sélectionnés · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
         <span class="grow"></span>${st.lieux.some(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')) ? `<button class="btn primary" id="et-radar">Explorer en mode radar (${st.lieux.filter(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')).length})</button>` : ''}<button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
       <div class="opp-tools">
-        <input id="et-q" type="search" placeholder="Rechercher un lieu, une commune…" value="${esc(st.q)}">
+        <input id="et-q" type="search" placeholder="Rechercher un emplacement, une commune…" value="${esc(st.q)}">
         <select id="et-typo"><option value="">Toutes typologies</option>${GA.TYPOLOGIES.filter(t => st.lieux.some(x => x.typologie === t.key)).map(t => `<option value="${t.key}" ${st.typo === t.key ? 'selected' : ''}>${t.icon} ${esc(t.label)} (${st.lieux.filter(x => x.typologie === t.key).length})</option>`).join('')}</select>
-        <select id="et-dec">${[['a_trier', 'À trier'], ['retenu', 'Retenus'], ['attente', 'En attente'], ['ecarte', 'Écartés'], ['tous', 'Toutes décisions']].map(([k, l]) => `<option value="${k}" ${st.decision === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select id="et-dec">${[['a_trier', 'À trier'], ['retenu', 'Sélectionnés'], ['attente', 'En attente'], ['ecarte', 'Écartés'], ['tous', 'Toutes décisions']].map(([k, l]) => `<option value="${k}" ${st.decision === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <select id="et-pr"><option value="">Toute qualité d’info</option><option value="A" ${st.preuve === 'A' ? 'selected' : ''}>Officielle (A)</option><option value="B" ${st.preuve === 'B' ? 'selected' : ''}>A ou B</option></select>
         <label class="chk"><input type="checkbox" id="et-liv" ${st.livrables ? 'checked' : ''}> Livrables seulement</label>
       </div>
-      <div class="table-wrap"><table class="crm-table stat-table et-table"><thead><tr><th></th><th>#</th><th>Lieu</th><th>Potentiel</th><th>Logistique</th><th>Technique</th><th>Commercial</th><th>Info</th><th>Décision</th><th></th></tr></thead>
+      <div class="table-wrap"><table class="crm-table stat-table et-table"><thead><tr><th></th><th>#</th><th>Emplacement</th><th>Potentiel</th><th>Logistique</th><th>Technique</th><th>Commercial</th><th>Info</th><th>Décision</th><th></th></tr></thead>
       <tbody>${list.map((x, i) => `<tr data-id="${esc(x.id)}">
         <td><input type="checkbox" data-sel ${st.sel.has(x.id) ? 'checked' : ''} aria-label="Sélectionner pour comparer"></td><td class="rang">${i + 1}</td>
         <td><b>${T(x.typologie).icon} ${esc(x.nom)}</b>${x.nouveau ? ' <span class="tag ok">nouveau</span>' : ''}<div class="muted small">${esc([x.adresse, x.commune].filter(Boolean).join(', ') || T(x.typologie).label)}</div></td>
         <td>${potHtml(x)}</td><td>${tag(x.dims.logistique)}<div class="muted small">${esc(x.dims.logistique ? x.dims.logistique.texte.replace(/ \(.*\)$/, '') : '')}</div></td>
         <td>${tag(x.dims.technique)}</td><td>${tag(x.dims.commercial)}</td><td>${tag({ niveau: x.preuve || 'D', texte: x.dims.information && x.dims.information.texte })}</td>
-        <td>${decPill(x.decision)}</td><td class="t-act"><button class="btn ghost" data-det>Détail</button></td></tr>`).join('') || '<tr><td colspan="10" class="muted">Aucun lieu avec ces filtres.</td></tr>'}</tbody></table></div>
-      <p class="hint">Potentiel : pré-score local (habitants 35, flux propre au lieu 30, commerces et services 20, concurrence 15, puis malus de proximité du réseau) ou score complet du moteur v2 quand le lieu a été analysé.
+        <td>${decPill(x.decision)}</td><td class="t-act"><button class="btn ghost" data-det>Détail</button></td></tr>`).join('') || '<tr><td colspan="10" class="muted">Aucun emplacement avec ces filtres.</td></tr>'}</tbody></table></div>
+      <p class="hint">Potentiel : pré-score local (habitants 35, flux propre à l’emplacement 30, commerces et services 20, concurrence 15, puis malus de proximité du réseau) ou score complet du moteur v2 quand l’emplacement a été analysé.
         Logistique : distance au laboratoire (estimée à vol d’oiseau × 1,3, mesurée par la route après analyse). Technique, commercial et information sont des repères qualitatifs : ils ne sont jamais additionnés au potentiel.</p>`;
     $('#et-back', root).addEventListener('click', renderListe);
     $$('[data-pep]', root).forEach(b => b.addEventListener('click', () => detail(b.dataset.pep)));
@@ -160,7 +160,7 @@ GA.sourcingView = (function () {
     $('#et-cmp', root).addEventListener('click', comparer);
     $$('tr[data-id]', root).forEach(tr => {
       $('[data-det]', tr).addEventListener('click', () => detail(tr.dataset.id));
-      $('[data-sel]', tr).addEventListener('change', e => { if (e.target.checked) { if (st.sel.size >= 4) { e.target.checked = false; GA.ui.toast('Quatre lieux au plus.', 'err'); return; } st.sel.add(tr.dataset.id); } else st.sel.delete(tr.dataset.id); const b = $('#et-cmp', root); b.disabled = st.sel.size < 2; b.textContent = `Comparer (${st.sel.size})`; });
+      $('[data-sel]', tr).addEventListener('change', e => { if (e.target.checked) { if (st.sel.size >= 4) { e.target.checked = false; GA.ui.toast('Quatre emplacements au plus.', 'err'); return; } st.sel.add(tr.dataset.id); } else st.sel.delete(tr.dataset.id); const b = $('#et-cmp', root); b.disabled = st.sel.size < 2; b.textContent = `Comparer (${st.sel.size})`; });
     });
   }
 
@@ -191,7 +191,7 @@ GA.sourcingView = (function () {
         <button class="btn" data-a="carte">Carte</button>
         <span class="grow"></span>
         <button class="btn" data-a="ecarte">Écarter</button><button class="btn" data-a="attente">En attente</button>
-        ${x.dims.commercial && x.dims.commercial.dossiers && x.dims.commercial.dossiers.length ? `<button class="btn primary" data-a="dossier-ouvrir">Ouvrir le dossier CRM</button>` : `<button class="btn primary" data-a="crm">Retenir et créer le dossier CRM</button>`}
+        ${x.dims.commercial && x.dims.commercial.dossiers && x.dims.commercial.dossiers.length ? `<button class="btn primary" data-a="dossier-ouvrir">Ouvrir le dossier CRM</button>` : `<button class="btn primary" data-a="crm">Sélectionner et créer l’opportunité CRM</button>`}
       </div><div class="muted small" data-step></div></div>`, { wide: true });
     let acteurs = [];
     const drawActeurs = () => {
@@ -199,11 +199,11 @@ GA.sourcingView = (function () {
       box.classList.remove('muted');
       box.innerHTML = (acteurs.length ? `<ul class="acteurs">${acteurs.map(a2 => `<li><b>${esc(a2.nom)}</b> <span class="tag">${esc(ROLES[a2.role] || a2.role)}</span> <span class="tag ${a2.certitude === 'verifie' ? 'ok' : a2.certitude === 'hypothese' ? 'warn' : ''}">${esc(CERT[a2.certitude] || a2.certitude)}</span>
           ${a2.siren ? `<a class="small" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(a2.siren)}" target="_blank" rel="noopener">fiche ↗</a>` : ''}<div class="muted small">${esc(a2.source || '')}${a2.infos && a2.infos.dirigeants && a2.infos.dirigeants.length ? ' · dirigeants : ' + a2.infos.dirigeants.map(dd => esc([dd.nom, dd.qualite].filter(Boolean).join(', '))).join(' ; ') : ''}</div></li>`).join('')}</ul>`
-        : '<p class="muted">Aucun acteur identifié pour ce lieu.</p>') + '<button class="btn ghost" id="ld-find">Identifier les acteurs (SIRENE, cadastre, commune)</button>';
+        : '<p class="muted">Aucun acteur identifié pour cet emplacement.</p>') + '<button class="btn ghost" id="ld-find">Identifier les acteurs (SIRENE, cadastre, commune)</button>';
       $('#ld-find', m.el).addEventListener('click', async ev => {
         ev.target.disabled = true;
         const r = await run(() => GA.sourcing.identifierActeurs(x, t => { ev.target.textContent = t; }), 'Acteurs identifiés');
-        if (r) { acteurs = r; drawActeurs(); if (r.length) GA.elan.levelup(r.length + ' acteur' + (r.length > 1 ? 's' : '') + ' identifié' + (r.length > 1 ? 's' : ''), 'Prochaine étape : créer le dossier et appeler le décideur'); } else ev.target.disabled = false;
+        if (r) { acteurs = r; drawActeurs(); if (r.length) GA.elan.levelup(r.length + ' acteur' + (r.length > 1 ? 's' : '') + ' identifié' + (r.length > 1 ? 's' : ''), 'Prochaine étape : créer l’opportunité CRM et appeler le décideur'); } else ev.target.disabled = false;
       });
     };
     GA.sourcing.acteursDe(x.id).then(r => { acteurs = r; drawActeurs(); }).catch(() => drawActeurs());
@@ -222,12 +222,12 @@ GA.sourcingView = (function () {
       if (act === 'ecarte' || act === 'attente') {
         const motif = act === 'ecarte' ? await demanderMotif() : '';
         if (motif === null) return;
-        if (await run(() => GA.sourcing.decider(x.etude_id, x.id, act, motif), act === 'ecarte' ? 'Lieu écarté' : 'Lieu mis en attente')) { x.decision = act; x.decision_motif = motif; m.close(); renderEtude(); }
+        if (await run(() => GA.sourcing.decider(x.etude_id, x.id, act, motif), act === 'ecarte' ? 'Emplacement écarté' : 'Emplacement mis en attente')) { x.decision = act; x.decision_motif = motif; m.close(); renderEtude(); }
         return;
       }
       if (act === 'crm') {
         b.disabled = true;
-        const p = await run(() => GA.sourcing.creerDossier(x, acteurs), 'Dossier CRM créé : ' + x.nom);
+        const p = await run(() => GA.sourcing.creerDossier(x, acteurs), 'Opportunité CRM créée : ' + x.nom);
         if (p) { x.decision = 'retenu'; m.close(); await GA.app.reload(); GA.app.openProspect(p.id); GA.elan.levelup('Nouvelle opportunité', x.nom + ' entre dans le pipeline' + (acteurs.length ? ' avec ' + acteurs.length + ' acteur' + (acteurs.length > 1 ? 's' : '') : '')); } else b.disabled = false;
       }
     }));
@@ -235,8 +235,8 @@ GA.sourcingView = (function () {
 
   function demanderMotif() {
     return new Promise(res => {
-      const m = modal('Écarter ce lieu', `<form id="dm-f"><label class="fld"><span>Motif</span><select id="dm-s">
-        ${['Potentiel insuffisant', 'Trop loin du laboratoire', 'Emplacement inadapté (accès, place, électricité)', 'Concurrence déjà installée', 'Doublon ou lieu inexistant', 'Autre'].map(x => `<option>${x}</option>`).join('')}</select></label>
+      const m = modal('Écarter cet emplacement', `<form id="dm-f"><label class="fld"><span>Motif</span><select id="dm-s">
+        ${['Potentiel insuffisant', 'Trop loin du laboratoire', 'Emplacement inadapté (accès, place, électricité)', 'Concurrence déjà installée', 'Doublon ou emplacement inexistant', 'Autre'].map(x => `<option>${x}</option>`).join('')}</select></label>
         <label class="fld"><span>Précision</span><input id="dm-p"></label>
         <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Écarter</button></div></form>`);
       let done = false;
@@ -250,7 +250,7 @@ GA.sourcingView = (function () {
     const xs = [...st.sel].map(id => st.lieux.find(l => l.id === id)).filter(Boolean);
     const crit = [...new Set(xs.flatMap(x => (x.ev.pre ? x.ev.pre.criteres : []).map(c => c.lab)))];
     const l = (lab, f) => `<tr><th>${lab}</th>${xs.map(x => `<td>${f(x)}</td>`).join('')}</tr>`;
-    modal('Comparer les lieux', `<div class="table-wrap"><table class="crm-table cmp-table"><thead><tr><th></th>${xs.map(x => `<th>${T(x.typologie).icon} ${esc(x.nom)}<div class="muted small">${esc(x.commune || '')}</div></th>`).join('')}</tr></thead><tbody>
+    modal('Comparer les emplacements', `<div class="table-wrap"><table class="crm-table cmp-table"><thead><tr><th></th>${xs.map(x => `<th>${T(x.typologie).icon} ${esc(x.nom)}<div class="muted small">${esc(x.commune || '')}</div></th>`).join('')}</tr></thead><tbody>
       ${l('Potentiel', potHtml)}
       ${l('Logistique', x => tag(x.dims.logistique) + `<div class="muted small">${esc(x.dims.logistique ? x.dims.logistique.texte : '')}</div>`)}
       ${l('Technique', x => tag(x.dims.technique))}${l('Commercial', x => tag(x.dims.commercial) + `<div class="muted small">${esc(x.dims.commercial ? x.dims.commercial.texte : '')}</div>`)}
