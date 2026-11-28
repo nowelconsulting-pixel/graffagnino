@@ -226,10 +226,11 @@ GA.adminView = (function () {
     const s = GA.pipe.seuils(), r = await GA.moteur.getReglages();
     $('#admin-tab').innerHTML = `<div class="bord-grid">
       <section class="card"><h2>Pipeline commercial</h2><form id="rg-seuils" class="reglages">
-        <label class="tfld"><span>Seuil de « potentiel élevé » (matrice de priorisation, sur 100)</span><input id="rs-pot" type="number" min="0" max="100" value="${s.potentiel_eleve}"></label>
+        <label class="tfld"><span>Seuil de « fort potentiel » (sur 100)</span><input id="rs-pot" type="number" min="0" max="100" value="${s.potentiel_eleve}"></label>
         <label class="tfld"><span>Dossier immobile après (jours sans activité)</span><input id="rs-imm" type="number" min="1" value="${s.immobile_jours}"></label>
         <label class="tfld"><span>Délai de relance proposé (jours)</span><input id="rs-rel" type="number" min="1" value="${s.relance_jours}"></label>
-        <label class="tfld"><span>Réexamen d’un blocage proposé après (jours)</span><input id="rs-ree" type="number" min="1" value="${s.reexamen_jours}"></label>
+        <label class="tfld"><span>Reprise d’un dossier en pause proposée après (jours)</span><input id="rs-ree" type="number" min="1" value="${s.reexamen_jours}"></label>
+        <label class="tfld"><span>Objectif hebdomadaire d’actions utiles (cockpit)</span><input id="rs-heb" type="number" min="1" value="${s.objectif_hebdo}"></label>
         <div class="modal-actions"><button class="btn primary">Enregistrer</button></div></form></section>
       <section class="card"><h2>Moteur de score</h2><form id="rg-moteur" class="reglages">
         <label class="tfld"><span>Malus si un distributeur du réseau est à moins de (km / points)</span><span><input id="rg-k1" type="number" step="0.5" style="width:70px" value="${r.proximite[0] ? r.proximite[0].km : 1.5}"> km → <input id="rg-p1" type="number" style="width:70px" value="${r.proximite[0] ? r.proximite[0].pts : -10}"> pts</span></label>
@@ -238,7 +239,7 @@ GA.adminView = (function () {
         <div class="modal-actions"><button class="btn primary">Enregistrer</button></div></form></section></div>`;
     $('#rg-seuils').addEventListener('submit', async e => {
       e.preventDefault();
-      const v = { potentiel_eleve: +$('#rs-pot').value || 60, immobile_jours: +$('#rs-imm').value || 21, relance_jours: +$('#rs-rel').value || 7, reexamen_jours: +$('#rs-ree').value || 30 };
+      const v = { potentiel_eleve: +$('#rs-pot').value || 60, immobile_jours: +$('#rs-imm').value || 21, relance_jours: +$('#rs-rel').value || 7, reexamen_jours: +$('#rs-ree').value || 30, objectif_hebdo: +$('#rs-heb').value || 5 };
       if (await run(() => GA.svc.saveSeuils(v).then(() => true), 'Réglages enregistrés')) render();
     });
     $('#rg-moteur').addEventListener('submit', async e => {

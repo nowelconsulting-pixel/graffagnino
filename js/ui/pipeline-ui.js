@@ -15,7 +15,7 @@ GA.pipeUI = (function () {
     return `<div class="stepper ${ab ? 'ab' : ''}">${GA.STATUTS.filter(s => s.key !== 'abandonne').map(s =>
       `<button type="button" class="st ${s.ordre < cur && !ab ? 'done' : ''} ${s.key === p.statut ? 'on' : ''}" data-etape="${s.key}" ${ed && !ab && s.key !== p.statut ? '' : 'disabled'} style="--c:${s.color}" title="${esc(s.label)}">
         <span class="dot"></span><span class="lb">${esc(s.court)}</span></button>`).join('')}
-      ${ab ? `<span class="tag out">Abandonné · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>`;
+      ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>`;
   }
 
   function barreActions(p, ed) {
@@ -23,25 +23,26 @@ GA.pipeUI = (function () {
     const me = GA.auth.current();
     const suivante = GA.STATUTS.find(s => s.ordre === GA.pipe.ordre(p.statut) + 1 && s.key !== 'abandonne');
     const b = [];
-    if (p.statut === 'abandonne') b.push('<button class="btn primary" data-act="rouvrir">Rouvrir le dossier</button>');
+    if (p.statut === 'abandonne') b.push('<button class="btn primary" data-act="rouvrir">Relancer ce dossier</button>');
     else if (p.statut === 'signe') b.push('<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>');
+    else if (p.bloque) b.push('<button class="btn primary" data-act="debloquer">Reprendre le dossier</button>');
     else if (suivante && suivante.key !== 'installe') b.push(`<button class="btn primary" data-act="suivante" data-cible="${suivante.key}">→ ${esc(suivante.label)}</button>`);
-    if (GA.pipe.estOuvert(p)) {
-      b.push(p.bloque ? '<button class="btn" data-act="debloquer">Débloquer</button>' : '<button class="btn" data-act="bloquer">Bloquer</button>');
-      b.push('<button class="btn ghost danger-t" data-act="abandonner">Abandonner</button>');
-    }
+    if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn" data-act="fait">C’est fait</button>');
+    if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn ghost" data-act="bloquer">Mettre en pause</button>');
     if (GA.perm.isAdmin(me) || p.responsable_id === me.id) b.push('<button class="btn ghost" data-act="transmettre">Transmettre</button>');
+    if (GA.pipe.estOuvert(p)) b.push('<button class="btn ghost" data-act="abandonner">Classer sans suite</button>');
     return `<div class="actions-bar">${b.join('')}</div>`;
   }
 
   function bandeaux(p) {
     const out = [];
-    if (p.bloque) out.push(`<div class="bandeau warn"><b>Bloqué</b> · ${esc(lab(GA.RAISONS_BLOCAGE, p.blocage_raison))}${p.blocage_precision ? ' — ' + esc(p.blocage_precision) : ''} · réexamen le ${fmtDate(p.reexamen_le)}${GA.pipe.aReexaminer(p) ? ' <b>(à réexaminer)</b>' : ''}</div>`);
-    if (GA.pipe.sansAction(p)) out.push('<div class="bandeau">⚠ Aucune prochaine action : indiquez la suite à donner pour ne pas perdre ce dossier.</div>');
+    if (p.bloque) out.push(`<div class="bandeau warn"><b>En pause</b> · ${esc(lab(GA.RAISONS_BLOCAGE, p.blocage_raison))}${p.blocage_precision ? ' — ' + esc(p.blocage_precision) : ''} · reprise prévue le ${fmtDate(p.reexamen_le)}${GA.pipe.aReexaminer(p) ? ' : <b>c’est le moment de reprendre</b>' : ''}</div>`);
+    else if (GA.pipe.sansAction(p)) out.push('<div class="bandeau next"><b>Prochaine étape à définir</b> · une action claire et datée, et le dossier revient tout seul dans « À faire ».</div>');
+    else if (GA.pipe.estOuvert(p)) out.push(`<div class="bandeau next"><b>Prochaine étape</b> · ${esc(p.prochaine_action)}${p.date_relance ? ' · ' + (GA.pipe.enRetard(p) ? 'à relancer (prévu le ' + fmtDate(p.date_relance) + ')' : fmtDate(p.date_relance)) : ''}</div>`);
     const cat = GA.pipe.categorie(p);
     if (cat) {
       const c = GA.pipe.CATEGORIES[cat], av = GA.pipe.avancement(p);
-      out.push(`<div class="bandeau cat" style="--c:${c.color}"><b>${c.label}</b> · ${esc(c.aide)}${av.raisons.length ? '<br><span class="small">À faire avancer : ' + esc(av.raisons.join(' · ')) + '</span>' : ''}</div>`);
+      out.push(`<div class="bandeau cat" style="--c:${c.color}"><b>${c.label}</b> · ${esc(c.aide)}${av.raisons.length ? '<br><span class="small">Pour en faire une belle opportunité : ' + esc(av.raisons.join(' · ')) + '</span>' : ''}</div>`);
     }
     return out.join('');
   }
@@ -174,50 +175,50 @@ GA.pipeUI = (function () {
     $('#et-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
       const r = await run(() => GA.svc.changerEtape(p, cible, { prochaine_action: e.ouvert ? $('#pa-act', m.el).value : '', date_relance: e.ouvert ? $('#pa-date', m.el).value : '', commentaire: $('#et-com', m.el).value }));
-      if (r) { m.close(); await after(p, 'Étape : ' + e.label); }
+      if (r) { m.close(); await after(p); if (recul) GA.ui.toast('Étape : ' + e.label); else GA.elan.celebrer(cible, p); }
     });
   }
   function abandonner(p) {
-    const m = modal('Abandonner le dossier', `<form id="ab-form" novalidate>
+    const m = modal('Classer sans suite', `<form id="ab-form" novalidate>
       <label class="fld"><span>Motif *</span><select id="ab-motif"><option value="">— Choisir —</option>${GA.MOTIFS_ABANDON.filter(x => x.key !== 'non_precise').map(x => `<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
       <label class="fld"><span>Précision</span><input id="ab-prec" placeholder="Ex. : la foncière refuse toute installation sur ses parkings"></label>
-      <p class="hint">Le dossier reste consultable et peut être rouvert. Le motif sert à comprendre où nous perdons des opportunités.</p>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn danger">Abandonner</button></div></form>`);
+      <p class="hint">Le dossier reste consultable et peut être relancé à tout moment. Le motif aide à mieux cibler les prochains emplacements.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn danger">Classer sans suite</button></div></form>`);
     $('#ab-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.abandonner(p, $('#ab-motif', m.el).value, $('#ab-prec', m.el).value))) { m.close(); await after(p, 'Dossier abandonné'); }
+      if (await run(() => GA.svc.abandonner(p, $('#ab-motif', m.el).value, $('#ab-prec', m.el).value))) { m.close(); await after(p, 'Dossier classé sans suite'); }
     });
   }
   function bloquer(p) {
     const s = GA.pipe.seuils();
-    const m = modal('Bloquer le dossier', `<form id="bl-form" novalidate>
+    const m = modal('Mettre en pause', `<form id="bl-form" novalidate>
       <label class="fld"><span>Raison *</span><select id="bl-r"><option value="">— Choisir —</option>${GA.RAISONS_BLOCAGE.map(x => `<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
       <label class="fld"><span>Précision</span><input id="bl-p" placeholder="Ex. : comité immobilier du groupe le 15 janvier"></label>
-      <label class="fld"><span>Date de réexamen *</span><input id="bl-d" type="date" value="${GA.pipe.plusJours(s.reexamen_jours)}"></label>
-      <p class="hint">Le dossier garde son étape et réapparaît dans les relances à la date de réexamen.</p>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Bloquer</button></div></form>`);
+      <label class="fld"><span>Reprendre le *</span><input id="bl-d" type="date" value="${GA.pipe.plusJours(s.reexamen_jours)}"></label>
+      <p class="hint">Le dossier garde son étape et revient dans « À faire » à cette date. D’ici là, il ne vous sollicite plus.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Mettre en pause</button></div></form>`);
     $('#bl-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.bloquer(p, $('#bl-r', m.el).value, $('#bl-p', m.el).value, $('#bl-d', m.el).value))) { m.close(); await after(p, 'Dossier bloqué'); }
+      if (await run(() => GA.svc.bloquer(p, $('#bl-r', m.el).value, $('#bl-p', m.el).value, $('#bl-d', m.el).value))) { m.close(); await after(p, 'Dossier en pause jusqu’au ' + fmtDate($('#bl-d', m.el).value)); }
     });
   }
   function debloquer(p) {
-    const m = modal('Débloquer le dossier', `<form id="db-form" novalidate>${champsAction(p.prochaine_action)}
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Débloquer</button></div></form>`);
+    const m = modal('Reprendre le dossier', `<form id="db-form" novalidate>${champsAction(p.prochaine_action)}
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Reprendre</button></div></form>`);
     bindQuick(m);
     $('#db-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.debloquer(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier débloqué'); }
+      if (await run(() => GA.svc.debloquer(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier repris'); }
     });
   }
   function rouvrir(p) {
     const retour = p.statut_avant_abandon && GA.pipe.etape(p.statut_avant_abandon).ouvert ? p.statut_avant_abandon : 'repere';
-    const m = modal('Rouvrir le dossier', `<form id="ro-form" novalidate><p>Le dossier reviendra à l’étape « ${esc(GA.pipe.etape(retour).label)} ».</p>${champsAction('Reprendre contact')}
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Rouvrir</button></div></form>`);
+    const m = modal('Relancer ce dossier', `<form id="ro-form" novalidate><p>Le dossier reviendra à l’étape « ${esc(GA.pipe.etape(retour).label)} ».</p>${champsAction('Reprendre contact')}
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Relancer le dossier</button></div></form>`);
     bindQuick(m);
     $('#ro-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.rouvrir(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier rouvert'); }
+      if (await run(() => GA.svc.rouvrir(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier relancé'); }
     });
   }
   function transmettre(p) {
@@ -245,7 +246,7 @@ GA.pipeUI = (function () {
       ev.preventDefault();
       const r = await run(() => GA.svc.installer(p, { nom: $('#in-nom', m.el).value, date_installation: $('#in-date', m.el).value, commune: $('#in-com', m.el).value,
         infos: $('#in-inf', m.el).value, lat: p.lat, lon: p.lon }));
-      if (r) { m.close(); await after(p, 'Site installé et ajouté au réseau 🎉'); }
+      if (r) { m.close(); await after(p); GA.elan.celebrer('installe', p); }
     });
   }
 
@@ -253,6 +254,7 @@ GA.pipeUI = (function () {
     $$('[data-act]', root).forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.act;
       if (a === 'suivante') etape(p, b.dataset.cible);
+      else if (a === 'fait') GA.elan.fait(p);
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));

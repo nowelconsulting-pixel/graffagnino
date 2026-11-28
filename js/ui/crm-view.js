@@ -12,8 +12,9 @@ GA.crmView = (function () {
   const users = () => GA.store.users;
   const userById = id => users().find(u => u.id === id);
   const interet = c => { const i = GA.INTERETS.find(x => x.key === (c && c.interet)) || GA.INTERETS[0]; return c ? `<span class="pill" style="--c:${i.color}">${esc(i.label)}</span>` : ''; };
-  const catPill = p => { const k = GA.pipe.categorie(p); if (!k) return ''; const c = GA.pipe.CATEGORIES[k]; return `<span class="pill" style="--c:${c.color}" title="${esc(c.aide)}">${esc(c.label)}</span>`; };
-  const potHtml = p => { const f = GA.pipe.potentiel(p); return f ? `<b>${f.total}</b><span class="muted small">/100</span>` : '<span class="muted small">—</span>'; };
+  const catPill = p => { const k = GA.pipe.categorie(p); if (!k) return ''; const c = GA.pipe.CATEGORIES[k]; return `<span class="focus" style="--c:${c.color}" title="${esc(c.aide)}">${esc(c.label)}</span>`; };
+  const potHtml = p => { const i = GA.pipe.potentielInfo(p); return i.total == null ? '<span class="pot inconnu" title="Aucune analyse : lancez le calcul depuis la fiche">à mesurer</span>' : `<span class="pot ${i.niveau}" title="${esc(i.source === 'fiche' ? 'Analyse de l’emplacement' : 'Score de la ' + (i.source || 'zone'))}">${i.niveau === 'fort' ? '★ ' : ''}<b>${i.total}</b>/100</span>`; };
+  const telLink = c => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}" data-stop title="Appeler">📞 Appeler</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}" data-stop title="Écrire">✉ Écrire</a>` : '';
 
   function filtered() {
     const me = GA.auth.current();
@@ -35,6 +36,7 @@ GA.crmView = (function () {
       if (st.etat === 'retard' && !GA.pipe.enRetard(p)) return false;
       if (st.etat === 'immobile' && !GA.pipe.immobile(p)) return false;
       if (st.etat === 'sans_contact' && GA.pipe.contactsDe(p).length) return false;
+      if (st.etat === 'pot_inconnu' && GA.pipe.potentiel(p)) return false;
       if (q) {
         const z = GA.svc.zone(p.zone_id);
         const cs = GA.pipe.contactsDe(p).map(c => [c.nom, c.entreprise, c.fonction].join(' ')).join(' ');
@@ -63,10 +65,11 @@ GA.crmView = (function () {
     if (st.zone && !usedZones.includes(st.zone)) usedZones.push(st.zone);
     const actif = Object.keys(VIDE).some(k => st[k]);
     el.innerHTML = `
-      <div class="seg" id="crm-vue" role="group" aria-label="Dossiers">${[['ouverts', 'En cours'], ['gagnes', 'Signés / installés'], ['perdus', 'Abandonnés'], ['tous', 'Tous']].map(([k, l]) => `<button data-vue="${k}" class="${st.vue === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="crm-vue" role="group" aria-label="Dossiers">${[['ouverts', 'En cours'], ['gagnes', 'Signés / installés'], ['perdus', 'Sans suite'], ['tous', 'Tous']].map(([k, l]) => `<button data-vue="${k}" class="${st.vue === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="search"><span aria-hidden="true">⌕</span><input id="crm-q" type="search" placeholder="Emplacement, commune, interlocuteur…" value="${esc(st.q)}"></div>
-      ${sel('crm-cat', 'Toutes priorités', Object.entries(GA.pipe.CATEGORIES).map(([k, c]) => [k, c.label]), st.cat)}
-      ${sel('crm-etat', 'Tous les dossiers', [['retard', 'Relance en retard'], ['sans_action', 'Sans prochaine action'], ['bloque', 'Bloqués'], ['immobile', 'Immobiles'], ['sans_contact', 'Sans interlocuteur']], st.etat)}
+      <button class="btn filt-t" id="crm-filt" type="button">Filtres${Object.keys(VIDE).filter(k => k !== 'q' && st[k]).length ? ' · ' + Object.keys(VIDE).filter(k => k !== 'q' && st[k]).length : ''}</button>
+      ${sel('crm-cat', 'Tous les repères', Object.entries(GA.pipe.CATEGORIES).map(([k, c]) => [k, c.label]), st.cat)}
+      ${sel('crm-etat', 'Toutes les situations', [['retard', 'À relancer'], ['sans_action', 'Prochaine étape à définir'], ['bloque', 'En pause'], ['immobile', 'À réactiver (sans nouvelle)'], ['sans_contact', 'Interlocuteur à trouver'], ['pot_inconnu', 'Potentiel à mesurer']], st.etat)}
       ${sel('crm-statut', 'Toutes les étapes', GA.STATUTS.map(s => [s.key, s.label]), st.statut)}
       <select id="crm-resp" aria-label="Responsable"><option value="">Tous les responsables</option><option value="__me" ${st.resp === '__me' ? 'selected' : ''}>Mes dossiers</option><option value="__none" ${st.resp === '__none' ? 'selected' : ''}>Non attribués</option>${users().map(u => `<option value="${u.id}" ${st.resp === u.id ? 'selected' : ''}>${esc(u.nom)}</option>`).join('')}</select>
       ${sel('crm-typo', 'Toutes typologies', GA.TYPOLOGIES.map(x => [x.key, x.label]), st.typo)}
@@ -76,6 +79,7 @@ GA.crmView = (function () {
       ${actif ? '<button class="link" id="crm-clear">Effacer les filtres</button>' : ''}`;
     $$('#crm-vue button').forEach(b => b.addEventListener('click', () => { st.vue = b.dataset.vue; render(); }));
     $('#crm-q').addEventListener('input', e => { st.q = e.target.value; renderBody(); });
+    $('#crm-filt').addEventListener('click', () => el.classList.toggle('open'));
     const bindSel = (id, k) => { const s = $('#' + id); if (s) s.addEventListener('change', e => { st[k] = e.target.value; if (k === 'statut' && st[k]) st.vue = 'tous'; render(); }); };
     bindSel('crm-cat', 'cat'); bindSel('crm-etat', 'etat'); bindSel('crm-statut', 'statut'); bindSel('crm-resp', 'resp'); bindSel('crm-typo', 'typo'); bindSel('crm-sect', 'secteur'); bindSel('crm-zone', 'zone');
     const ent = $('#crm-ent'); if (ent) ent.addEventListener('click', () => GA.entreprisesView.open(st.zone));
@@ -87,19 +91,19 @@ GA.crmView = (function () {
     const th = (key, label) => `<th data-sort="${key}" class="${st.sort === key ? 'sorted' : ''}">${label}${st.sort === key ? (st.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
     if (!list.length) return empty();
     return `<div class="table-wrap"><table class="crm-table">
-      <thead><tr>${th('nom', 'Emplacement')}${th('statut', 'Étape')}${th('potentiel', 'Potentiel')}<th>Priorité</th><th>Interlocuteur</th>${th('prochaine_action', 'Prochaine action')}${th('date_relance', 'Relance')}${th('responsable', 'Responsable')}</tr></thead>
+      <thead><tr>${th('nom', 'Emplacement')}${th('statut', 'Étape')}${th('potentiel', 'Potentiel')}<th>Repère</th><th>Interlocuteur</th>${th('prochaine_action', 'Prochaine étape')}${th('date_relance', 'Quand')}${th('responsable', 'Responsable')}</tr></thead>
       <tbody>${list.map(p => {
         const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p);
         const typo = GA.TYPOLOGIES.find(x => x.key === p.typologie);
         return `<tr data-id="${p.id}" tabindex="0">
-          <td class="t-name"><b>${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</b>${p.bloque ? ' <span class="tag warn">bloqué</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}
+          <td class="t-name"><b>${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</b>${p.bloque ? ' <span class="tag warn">en pause</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}
             <div class="muted small">${p.zone_id ? zoneChip(p.zone_id) + ' ' : ''}${esc(p.commune || '')}</div></td>
           <td>${statutPill(p.statut)}</td>
           <td>${potHtml(p)}</td>
           <td>${catPill(p)}</td>
           <td>${pr ? `<div>${esc(pr.nom || pr.entreprise)}</div>${interet(pr)}` : '<span class="muted small">à identifier</span>'}</td>
-          <td class="t-next">${p.prochaine_action ? esc(p.prochaine_action) : (GA.pipe.estOuvert(p) ? '<span class="late">à définir</span>' : '<span class="muted">—</span>')}</td>
-          <td class="${GA.pipe.enRetard(p) ? 'late' : ''}">${fmtDate(p.date_relance) || '<span class="muted">—</span>'}</td>
+          <td class="t-next">${p.prochaine_action ? esc(p.prochaine_action) : (GA.pipe.estOuvert(p) ? '<span class="muted">à définir</span>' : '<span class="muted">—</span>')}</td>
+          <td class="${GA.pipe.enRetard(p) ? 'late' : ''}">${p.date_relance ? (GA.pipe.enRetard(p) ? 'À relancer · ' : '') + fmtDate(p.date_relance) : '<span class="muted">—</span>'}</td>
           <td class="t-user">${avatar(u)} <span>${u ? esc(u.nom) : '<span class="muted">Non attribué</span>'}</span></td></tr>`;
       }).join('')}</tbody></table></div>`;
   }
@@ -112,16 +116,22 @@ GA.crmView = (function () {
       const items = list.filter(p => p.statut === s.key).sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a));
       return `<div class="kcol" data-col="${s.key}"><div class="kcol-h"><span class="kdot" style="background:${s.color}"></span>${esc(s.label)}<span class="kcount">${items.length}</span></div>
         <div class="kcards">${items.map(p => {
-          const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p), f = GA.pipe.potentiel(p);
-          return `<div class="kcard" data-id="${p.id}" draggable="${ed}" tabindex="0">
-            <div class="kc-t">${esc(p.nom)}</div>
-            <div class="kc-m">${p.zone_id ? zoneChip(p.zone_id) : ''} ${f ? `<span class="tag">${f.total}/100</span>` : ''} ${catPill(p)}</div>
-            ${pr ? `<div class="kc-n">${esc(pr.nom || pr.entreprise)} ${interet(pr)}</div>` : '<div class="kc-n muted">Interlocuteur à identifier</div>'}
-            ${p.prochaine_action ? `<div class="kc-n">→ ${esc(p.prochaine_action)}</div>` : '<div class="kc-n late">Prochaine action à définir</div>'}
-            <div class="kc-f">${avatar(u, 'sm')}${p.date_relance ? `<span class="${GA.pipe.enRetard(p) ? 'late' : 'muted'}">Relance ${fmtDate(p.date_relance)}</span>` : ''}${p.bloque ? '<span class="tag warn">bloqué</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}</div>
+          const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p), k = GA.pipe.categorie(p);
+          const typo = GA.TYPOLOGIES.find(x => x.key === p.typologie);
+          const suiv = GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1 && x.ouvert);
+          const due = GA.pipe.enRetard(p) || (!p.bloque && p.date_relance === GA.svc.today());
+          return `<div class="kcard ${k === 'belle' ? 'belle' : ''}" data-id="${p.id}" draggable="${ed}" tabindex="0">
+            ${ed && suiv && !p.bloque ? `<button class="kc-go" data-go="${esc(p.id)}" data-stop title="Passer à « ${esc(suiv.label)} »" aria-label="Étape suivante">→</button>` : ''}
+            <div class="kc-t">${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</div>
+            <div class="kc-sub">${esc(p.commune || (p.zone_id ? 'Zone ' + p.zone_id : ''))}</div>
+            ${p.bloque ? `<div class="kc-next due"><b>En pause</b>reprise le ${fmtDate(p.reexamen_le)}</div>`
+              : p.prochaine_action ? `<div class="kc-next ${due ? 'due' : ''}"><b>${due ? (GA.pipe.enRetard(p) ? 'À relancer' : 'Aujourd’hui') : 'Prochaine étape' + (p.date_relance ? ' · ' + fmtDate(p.date_relance) : '')}</b>${esc(p.prochaine_action)}</div>`
+              : '<div class="kc-next todo">+ Définir la prochaine étape</div>'}
+            ${pr ? `<div class="kc-who">${avatar({ nom: pr.nom || pr.entreprise }, 'sm')}<span>${esc(pr.nom || pr.entreprise)}</span>${telLink(pr)}</div>` : ''}
+            <div class="kc-f">${k === 'belle' ? catPill(p) : potHtml(p)}<span class="grow"></span>${avatar(u, 'sm')}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}</div>
           </div>`;
-        }).join('')}</div></div>`;
-    }).join('')}</div><p class="hint">${fermes}. Glissez une carte vers une autre étape pour la faire avancer.</p>`;
+        }).join('') || '<div class="kc-empty">—</div>'}</div></div>`;
+    }).join('')}</div><p class="hint">${fermes} · Glissez une carte ou utilisez → pour la faire avancer.</p>`;
   }
 
   function empty() {
@@ -143,6 +153,12 @@ GA.crmView = (function () {
     $$('[data-new]', body).forEach(b => b.addEventListener('click', () => newProspect()));
     $$('th[data-sort]', body).forEach(th => th.addEventListener('click', () => {
       const k = th.dataset.sort; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = ['updated_at', 'potentiel', 'statut'].includes(k) ? -1 : 1; } renderBody();
+    }));
+    $$('[data-stop]', body).forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+    $$('[data-go]', body).forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = GA.store.prospects.find(x => x.id === b.dataset.go), s = p && GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1);
+      if (s) GA.pipeUI.etape(p, s.key);
     }));
     $$('tr[data-id], .kcard', body).forEach(r => {
       r.addEventListener('click', () => GA.app.openProspect(r.dataset.id));

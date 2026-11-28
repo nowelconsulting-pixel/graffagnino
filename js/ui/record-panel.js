@@ -238,7 +238,7 @@ GA.panel = (function () {
   });
 
   return {
-    async open(id) { currentId = id; el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
+    async open(id) { currentId = id; try { GA.elan.suivre(id); } catch (e) {} el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
     close, markActive, zoneSummary,
     current: () => currentId,
   };

@@ -33,15 +33,15 @@ GA.relancesView = (function () {
 
   function row(p, kind) {
     const me = GA.auth.current(), ed = GA.perm.canEditProspect(me, p), u = userById(p.responsable_id);
-    const when = kind === 'retard' ? `<span class="late">${fmtDate(p.date_relance)} · ${late(p.date_relance)}</span>`
-      : kind === 'bloques' ? `<span class="late">Bloqué · réexamen ${fmtDate(p.reexamen_le)}</span> · ${esc((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || '')}`
+    const when = kind === 'retard' ? `<span class="late">Prévu ${late(p.date_relance)} (${fmtDate(p.date_relance)})</span>`
+      : kind === 'bloques' ? `<span class="late">Reprise prévue le ${fmtDate(p.reexamen_le)}</span> · ${esc((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || '')}`
       : (kind === 'sans' || kind === 'sansAction') ? '<span class="muted">Aucune date</span>' : fmtDate(p.date_relance);
     return `<div class="rel-row" data-id="${esc(p.id)}" tabindex="0">
       <div class="rel-main"><div class="rel-t"><b>${esc(p.nom)}</b> ${zoneChip(p.zone_id)} ${statutPill(p.statut)}</div>
-        <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine action non définie</span>'}</div>
+        <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine étape à définir</span>'}</div>
         <div class="rel-m">${when} · ${avatar(u, 'sm')} ${u ? esc(u.nom) : '<span class="muted">Non attribuée</span>'}${p.commune ? ' · ' + esc(p.commune) : ''}</div></div>
-      ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Réexaminer</button>'
-        : `<button class="btn primary" data-done>Fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
+      ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Reprendre</button>'
+        : `<button class="btn primary" data-done>C’est fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
     </div>`;
   }
 
@@ -55,14 +55,15 @@ GA.relancesView = (function () {
     if (!who) who = GA.store.prospects.some(p => p.responsable_id === GA.auth.current().id) ? 'me' : 'all';
     $$('#rel-who button').forEach(b => b.classList.toggle('on', b.dataset.who === who));
     const g = groups();
-    $('#rel-count').textContent = (g.retard.length + g.jour.length) ? `${g.retard.length} en retard · ${g.jour.length} aujourd’hui` : 'Rien d’urgent';
+    const n = g.retard.length + g.jour.length;
+    $('#rel-count').textContent = n ? `${n} action${n > 1 ? 's' : ''} à mener aujourd’hui` : 'Tout est à jour pour aujourd’hui 👌';
     $('#rel-body').innerHTML =
-      section('En retard', g.retard, 'retard', 'Aucune relance en retard.') +
-      section('Aujourd’hui', g.jour, 'jour', 'Aucune relance prévue aujourd’hui.') +
-      section('Blocages à réexaminer', g.bloques, 'bloques', '') +
-      section('Dossiers sans prochaine action', g.sansAction, 'sansAction', '') +
+      section('Aujourd’hui', g.jour, 'jour', 'Rien de prévu aujourd’hui : profitez-en pour prendre de l’avance.') +
+      section('À relancer', g.retard, 'retard', 'Toutes les relances sont à jour.') +
+      section('Dossiers en pause à reprendre', g.bloques, 'bloques', '') +
+      section('Prochaine étape à définir', g.sansAction, 'sansAction', '') +
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
-      section('Dossiers en cours sans date de relance', g.sans, 'sans', '');
+      section('En cours, sans date', g.sans, 'sans', '');
     bind();
   }
 
@@ -71,7 +72,7 @@ GA.relancesView = (function () {
       const p = GA.store.prospects.find(x => x.id === r.dataset.id);
       r.addEventListener('click', e => { if (!e.target.closest('button')) GA.app.openProspect(p.id); });
       r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) GA.app.openProspect(p.id); });
-      const done = $('[data-done]', r); if (done) done.addEventListener('click', () => doneDialog(p, true));
+      const done = $('[data-done]', r); if (done) done.addEventListener('click', () => GA.elan.fait(p));
       const plan = $('[data-plan]', r); if (plan) plan.addEventListener('click', () => doneDialog(p, false));
       const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => GA.app.openProspect(p.id));
       $$('[data-snooze]', r).forEach(b => b.addEventListener('click', async () => {
@@ -103,8 +104,8 @@ GA.relancesView = (function () {
     $('#rd-form', m.el).addEventListener('submit', async e => {
       e.preventDefault();
       const ok = await run(async () => {
-        if (withExchange) await GA.svc.addExchange(p.id, { type, date: GA.svc.today(), commentaire: $('#rd-text', m.el).value });
         if (!$('#rd-next', m.el).value.trim()) throw new Error('Indiquez la prochaine action.');
+        if (withExchange) await GA.svc.addExchange(p.id, { type, date: GA.svc.today(), commentaire: $('#rd-text', m.el).value });
         return GA.svc.updateProspect(p.id, { prochaine_action: $('#rd-next', m.el).value, date_relance: $('#rd-date', m.el).value });
       }, withExchange ? 'Relance enregistrée' : 'Relance planifiée');
       if (ok) { m.close(); await GA.app.reload(); }

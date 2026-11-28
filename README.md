@@ -73,6 +73,20 @@ tools/make_carreaux.py, make_bpe.py, make_parkings.py, make_antennes.py, make_ga
 
 L'interface n'accède aux données que par `GA.repo`. La clé publique Supabase de `js/config.js` est faite pour être visible : sans compte connecté et actif, les règles de sécurité de la base ne donnent accès à rien. La clé secrète (service_role) ne doit jamais apparaître dans le dépôt.
 
+## Expérience « cockpit de conquête »
+
+- **Cockpit** (écran d'accueil) : mon objectif (signatures / cible, chemin vers la signature, prochaine étape importante), **mon action du moment**
+  (la meilleure action à mener maintenant, calculée depuis le CRM, avec « C'est fait » et « Autre idée »), mes opportunités, mes victoires
+  (avancées réelles des 3 dernières semaines), ma progression (actions utiles par jour, objectif hebdomadaire réglable, jours actifs sans pénalité),
+  reprise du dernier dossier ouvert. La vue d'équipe détaillée est repliée en bas.
+- **Actions utiles** comptées : appels, emails, rendez-vous, visites, propositions, étapes franchies, interlocuteurs ajoutés. Jamais le temps passé.
+- **Vocabulaire** orienté action : À découvrir, Contact identifié, Échange en cours, Négociation ouverte, Accord obtenu, À relancer, En pause,
+  Sans suite. Les informations délicates restent visibles, toujours avec une action possible.
+- **Repère d'action** (trois niveaux) : Belle opportunité, À développer, À découvrir. Le potentiel géographique est affiché à part ;
+  un potentiel non mesuré s'affiche « à mesurer », jamais comme un mauvais potentiel.
+- **Célébrations** sobres : message d'encouragement à chaque étape franchie, écran de fête à la signature et à l'installation.
+- **Design system** : Plus Jakarta Sans, vert forêt GRAFFAGNINO pour l'action, doré pour la progression ; barre d'onglets en bas sur téléphone.
+
 ## Pipeline commercial (V2)
 
 Étapes : Repéré → Qualifié → Interlocuteur identifié → En discussion → Négociation → Accord → Signé → Installé, et Abandonné.

@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="js/vendor/leaflet-1.9.4/leaflet.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -21,14 +21,14 @@
 <!-- Application -->
 <div id="app" hidden>
   <header class="topbar">
-    <a class="brand brand-link" href="#bord" id="brand-home" title="Tableau de bord"><span class="logo">G</span><b>GRAFFAGNINO</b></a>
+    <a class="brand brand-link" href="#bord" id="brand-home" title="Cockpit"><span class="logo">G</span><b>GRAFFAGNINO</b></a>
     <nav class="nav" aria-label="Menu principal">
-      <a href="#bord" data-route="bord" data-short="Accueil"><span class="ni" aria-hidden="true">▦</span><span class="nl">Tableau de bord</span></a>
-      <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true">◎</span><span class="nl">Carte</span></a>
-      <a href="#opp" data-route="opp" data-short="Opport."><span class="ni" aria-hidden="true">★</span><span class="nl">Opportunités</span></a>
-      <a href="#crm" data-route="crm" data-short="CRM"><span class="ni" aria-hidden="true">☰</span><span class="nl">CRM</span></a>
-      <a href="#relances" data-route="relances" data-short="Relances"><span class="ni" aria-hidden="true">◷</span><span class="nl">Relances</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
-      <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true">⚙</span><span class="nl">Administration</span></a>
+      <a href="#bord" data-route="bord" data-short="Cockpit"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="nl">Cockpit</span></a>
+      <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="nl">Carte</span></a>
+      <a href="#opp" data-route="opp" data-short="Trouver"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span><span class="nl">Trouver</span></a>
+      <a href="#crm" data-route="crm" data-short="Pipeline"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span class="nl">Pipeline</span></a>
+      <a href="#relances" data-route="relances" data-short="À faire"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="nl">À faire</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
+      <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><span class="nl">Administration</span></a>
     </nav>
     <span class="grow"></span>
     <button class="btn primary btn-visite" id="btn-visite" title="Saisir une visite terrain : compte rendu, photos, position">+ Visite</button>
@@ -42,7 +42,7 @@
 
   <section id="view-crm" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Prospection</h1><span class="muted" id="crm-count"></span></div>
+      <div><h1>Pipeline</h1><span class="muted" id="crm-count"></span></div>
       <span class="grow"></span>
       <div class="seg" id="crm-mode" role="group" aria-label="Affichage"><button data-mode="table">Tableau</button><button data-mode="kanban">Kanban</button></div>
       <button class="btn" id="crm-export" title="Toutes les fiches, échanges et utilisateurs (sauvegarde)">Exporter Excel</button>
@@ -53,7 +53,7 @@
   </section>
 
   <section id="view-opp" class="view page" hidden>
-    <div class="page-h"><div><h1>Opportunités</h1><span class="muted">Trouver les meilleurs emplacements : études de sourcing, zones de l’étude et emplacements repérés</span></div></div>
+    <div class="page-h"><div><h1>Trouver des emplacements</h1><span class="muted">Études de sourcing, zones de la carte et emplacements repérés</span></div></div>
     <div class="tabs-h opp-tabs" role="tablist"><button class="tab on" data-otab="etudes">Études de sourcing</button><button class="tab" data-otab="zones">Zones et emplacements</button></div>
     <div id="opp-etudes"></div>
     <div id="opp-body" hidden></div>
@@ -61,7 +61,7 @@
 
   <section id="view-relances" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Relances</h1><span class="muted" id="rel-count"></span></div>
+      <div><h1>À faire</h1><span class="muted" id="rel-count"></span></div>
       <span class="grow"></span>
       <div class="seg" id="rel-who" role="group" aria-label="Dossiers"><button data-who="me">Mes dossiers</button><button data-who="all">Tous</button></div>
     </div>
@@ -70,7 +70,7 @@
 
   <section id="view-bord" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Tableau de bord</h1><span class="muted" id="bord-sub"></span></div>
+      <div><h1 id="bord-title">Bonjour</h1><span class="muted" id="bord-sub"></span></div>
       <span class="grow"></span>
       <button class="btn" id="bord-export">Exporter Excel</button>
     </div>
@@ -124,6 +124,7 @@
 <script src="js/ui/foncier-view.js"></script>
 <script src="js/ui/score-view.js"></script>
 <script src="js/ui/opportunites-view.js"></script>
+<script src="js/ui/elan.js"></script>
 <script src="js/ui/dashboard-view.js"></script>
 <script src="js/ui/sourcing-view.js"></script>
 <script src="js/app.js"></script>

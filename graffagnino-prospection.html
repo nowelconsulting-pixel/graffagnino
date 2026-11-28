@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="js/vendor/leaflet-1.9.4/leaflet.css">
 <style>
 /* Style de l'application : sobre, proche de la carte (mêmes encres et couleurs de priorité). */
@@ -428,6 +428,250 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 .cmp-table th{vertical-align:top;text-align:left}
 .cmp-table td{vertical-align:top}
 
+
+/* =========================================================================
+   Design system « Conquête » : identité GRAFFAGNINO
+   Vert forêt (marque, action), doré (victoires, progression), fonds chauds, une action principale par écran.
+   ========================================================================= */
+:root{
+  --brand:#263F1F; --brand-dark:#1a2c15; --brand-2:#3d6b30; --brand-soft:#eaf1e6; --brand-ring:#263F1F33;
+  --gold:#d79a1e; --gold-soft:#fbf1dc; --gold-ink:#8a5d00;
+  --ink:#18211a; --mute:#646d66; --faint:#99a19a; --line:#e6e3da; --line-2:#efede6; --soft:#f6f4ee; --hover:#f1efe7; --bg:#faf9f5; --card:#fff;
+  --blue:#2f7dd1; --orange:#e08a2e; --grey:#9aa0a6; --red:#c2412d; --green:#2f9e5b;
+  --r-sm:8px; --r:12px; --r-lg:18px;
+  --sh-1:0 1px 2px #18211a0d,0 1px 1px #18211a08; --sh-2:0 6px 20px #18211a12,0 1px 3px #18211a0d; --sh-3:0 18px 50px #18211a26;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --top:58px;
+}
+body{font:14.5px/1.55 var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+h2,h3{letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px}
+.link{color:var(--brand-2);font-weight:600}
+.link:hover{text-decoration:underline}
+
+/* Boutons : une action principale (vert plein), le reste discret */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;min-height:38px;font-weight:600;font-size:13.5px;transition:background .15s,border-color .15s,box-shadow .15s,transform .05s}
+.btn:hover{background:var(--hover);border-color:#d9d5c9}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 2px 6px #263f1f33}
+.btn.primary:hover{background:var(--brand-dark)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost{color:var(--mute)}
+.btn.ghost:hover{color:var(--ink)}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.lg{min-height:46px;padding:10px 20px;font-size:15px;border-radius:12px}
+.icon-btn{border-radius:9px}
+
+/* Barre supérieure et menu */
+.topbar{height:var(--top);background:#fffffff2;backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);gap:22px;padding:0 20px}
+.logo{width:32px;height:32px;border-radius:9px;font-size:21px}
+.brand b{font-weight:800;letter-spacing:.04em;font-size:14px}
+.nav{gap:4px;align-items:center}
+.nav a{height:38px;border-radius:10px;border-bottom:0;padding:0 12px;gap:7px;font-weight:600;font-size:13.5px;color:var(--mute)}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a.on{background:var(--brand-soft);color:var(--brand)}
+.nav .ni{display:inline-flex}
+.nav .ni svg{width:17px;height:17px}
+.nav-badge{background:var(--gold);font-size:10.5px}
+.av{background:var(--brand-soft);color:var(--brand)}
+
+/* Pages */
+.page{padding:26px 32px 48px;max-width:1500px}
+.page-h{margin-bottom:18px}
+.page-h h1+span{margin-top:4px}
+
+/* Cartes, sections */
+.card{border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;background:var(--card);box-shadow:var(--sh-1)}
+.card h2,.rel-sec h2{font-size:15px;font-weight:700}
+.empty,.empty-state{border:1.5px dashed var(--line);border-radius:var(--r-lg);background:var(--card);padding:40px 24px}
+
+/* Pastilles et étiquettes : peu nombreuses, toujours porteuses de sens */
+.pill{padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff)}
+.tag{border-radius:6px;font-weight:600;font-size:11.5px}
+.tag.ok{background:#e7f5ec;color:#1f7a43}.tag.warn{background:var(--gold-soft);color:var(--gold-ink)}.tag.out{background:#f6e9e6;color:#8f2f20}
+.late{color:var(--gold-ink);font-weight:700}
+.danger-t{color:var(--red)}
+.zchip{border-radius:6px;font-size:11.5px}
+
+/* Formulaires */
+.fld span{font-weight:600;color:var(--mute);font-size:12.5px}
+.fld input,.fld select,.fld textarea,.notes,.toolbar select,.ent-tools select,.opp-tools select,.opp-tools input[type=search]{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;font-size:14.5px}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.notes:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-ring);outline:none}
+.search{border-radius:10px;background:#fff;min-height:38px}
+.chip{border-radius:999px;padding:5px 12px;font-weight:600}
+.chip:hover{border-color:#cfcabd}
+.chip.on{background:var(--brand);border-color:var(--brand)}
+.seg{border-radius:11px;background:var(--soft);border-color:var(--line)}
+.seg button{border-radius:8px;font-weight:600}
+
+/* Tableaux */
+.table-wrap{border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-1)}
+.crm-table th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--faint);padding:11px 12px;background:#fcfbf8}
+.crm-table td{padding:11px 12px;border-bottom:1px solid var(--line-2)}
+.crm-table tbody tr:last-child td{border-bottom:0}
+.crm-table tbody tr:hover{background:#fbfaf6}
+.crm-table tbody tr.active{background:var(--brand-soft)}
+
+/* Fenêtres, notifications */
+.modal-wrap{background:#18211a59;backdrop-filter:blur(2px)}
+.modal{border-radius:var(--r-lg);box-shadow:var(--sh-3);animation:pop .18s ease-out}
+.modal-h{padding:18px 22px 6px}
+.modal-h h3{font-size:18px;font-weight:800}
+.modal-b{padding:8px 22px 22px}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+#toasts{bottom:24px}
+.toast{background:var(--ink);border-radius:12px;padding:10px 16px;font-weight:600;box-shadow:var(--sh-2);animation:pop .2s ease-out}
+.toast::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;margin-right:8px;vertical-align:-3px}
+.toast.err::before{content:"!";background:#fff;color:#9b1c1c}
+.toast.win{background:linear-gradient(120deg,var(--brand),var(--brand-2))}
+.toast.win::before{content:"★";background:var(--gold)}
+
+/* Panneau de fiche */
+.panel{border-left:1px solid var(--line);box-shadow:-18px 0 40px #18211a14;background:#fff}
+.panel-top{padding:10px 14px;background:#fcfbf8}
+.panel h4{color:var(--faint);font-weight:700;letter-spacing:.06em;font-size:11.5px;margin-top:26px}
+.title-input{font-weight:800;letter-spacing:-.02em;font-size:26px}
+.bandeau{border-radius:12px;padding:10px 14px;background:var(--soft);font-size:13.5px}
+.bandeau.warn{background:var(--gold-soft);color:var(--gold-ink)}
+.bandeau.next{background:var(--brand-soft);color:var(--brand);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bandeau.next b{font-weight:700}
+.stepper .st{font-weight:600}
+.stepper .dot{width:16px;height:16px}
+.stepper .st.done .dot{background:var(--c);border-color:var(--c)}
+.contact{border-radius:12px;padding:10px 12px}
+.contact.pr{border-color:#c9dbc0;background:#f7fbf4}
+.jalon{border-radius:10px}
+
+/* Kanban */
+.kanban{gap:14px;padding:2px 2px 14px}
+.kcol{flex:0 0 272px;background:#f3f1ea;border-radius:16px;padding:10px}
+.kcol-h{font-size:13px;font-weight:700;padding:4px 6px 10px}
+.kcol-h .kcount{background:#fff;border-radius:999px;padding:0 8px;font-weight:700;color:var(--mute);font-size:12px}
+.kcards{gap:10px}
+.kcard{border-radius:14px;padding:12px 13px;border:1px solid #e9e6dc;box-shadow:var(--sh-1);transition:box-shadow .15s,transform .15s,border-color .15s;position:relative}
+.kcard:hover{box-shadow:var(--sh-2);transform:translateY(-1px);border-color:#ddd8ca}
+.kcard.active{border-color:var(--brand-2);box-shadow:0 0 0 2px var(--brand-ring)}
+.kcard.belle{border-left:4px solid var(--green)}
+.kc-t{font-weight:700;font-size:14px;line-height:1.3;padding-right:26px}
+.kc-sub{font-size:12px;color:var(--mute);margin-top:2px}
+.kc-next{margin-top:9px;font-size:12.5px;line-height:1.4;background:var(--soft);border-radius:9px;padding:7px 9px}
+.kc-next b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:1px}
+.kc-next.due{background:var(--gold-soft)}
+.kc-next.due b{color:var(--gold-ink)}
+.kc-next.todo{background:#fff;border:1px dashed var(--line);color:var(--mute)}
+.kc-who{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px}
+.kc-who a{color:var(--brand-2);text-decoration:none;font-weight:700;margin-left:auto;white-space:nowrap}
+.kc-f{display:flex;gap:6px;align-items:center;margin-top:9px;font-size:11.5px;color:var(--mute)}
+.kc-go{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--brand);font-weight:800;cursor:pointer;display:grid;place-items:center;font-size:14px}
+.kc-go:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pot{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.pot.fort{color:var(--gold-ink)}
+.pot.inconnu{color:var(--faint);font-weight:500}
+.focus{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--c)}
+.focus::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+
+/* Relances : à faire, sans culpabiliser */
+.rel-row{border-radius:14px;padding:12px 14px;box-shadow:var(--sh-1)}
+.rel-sec.retard h2{color:var(--gold-ink)}
+.rel-sec.retard .rel-row{border-left:4px solid var(--gold)}
+.rel-sec.jour .rel-row{border-left:4px solid var(--brand-2)}
+
+/* KPI génériques */
+.kpi{border-radius:16px;box-shadow:var(--sh-1);border-color:var(--line)}
+.kpi.warn .kpi-v{color:var(--gold-ink)}
+
+/* =========================================================================
+   Tableau de bord « cockpit de conquête »
+   ========================================================================= */
+.ck{display:grid;gap:18px}
+.ck-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.ck-goal{background:linear-gradient(135deg,#263F1F 0%,#355a2b 60%,#4a7a39 100%);color:#fff;border-radius:22px;padding:22px 24px;box-shadow:var(--sh-2);position:relative;overflow:hidden}
+.ck-goal::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:#ffffff10}
+.ck-goal .eyebrow{color:#cfe3c3}
+.ck-goal h2{font-size:20px;font-weight:800;margin:2px 0 14px;color:#fff}
+.ck-goal-row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff26 0);display:grid;place-items:center;flex:none}
+.ring>div{width:92px;height:92px;border-radius:50%;background:#2c4a24;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:30px;font-weight:800}
+.ring small{display:block;font-size:11px;color:#cfe3c3}
+.ck-path{flex:1;min-width:220px;display:grid;gap:8px}
+.ck-path .stp{display:flex;align-items:center;gap:10px;font-size:13px;color:#e4efdc}
+.ck-path .stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#ffffff1f;color:#fff;flex:none}
+.ck-path .stp.ok i{background:var(--gold);color:#3b2a00}
+.ck-path .stp.ok{color:#fff}
+.ck-path .stp b{margin-left:auto;font-weight:800;color:#fff}
+.ck-goal .foot{margin-top:14px;font-size:12.5px;color:#cfe3c3;position:relative;z-index:1}
+.ck-goal .foot a,.ck-goal .foot button{color:#fff;font-weight:700}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--faint)}
+
+.ck-now{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;box-shadow:var(--sh-2);display:flex;flex-direction:column}
+.ck-now .eyebrow{color:var(--gold-ink)}
+.ck-now h2{font-size:21px;font-weight:800;margin:4px 0 6px;line-height:1.25}
+.ck-now .why{color:var(--mute);font-size:13.5px;margin:0 0 14px}
+.ck-now .who{display:flex;gap:10px;align-items:center;font-size:13.5px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.ck-now .who a{margin-left:auto;font-weight:700;color:var(--brand-2);text-decoration:none}
+.ck-now .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.ck-now .alt{margin-left:auto}
+.ck-resume{display:flex;align-items:center;gap:10px;background:var(--brand-soft);border-radius:14px;padding:10px 14px;font-size:13.5px;color:var(--brand)}
+.ck-resume button{margin-left:auto}
+
+.ck-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.ck-sec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--sh-1)}
+.ck-sec>header{display:flex;align-items:baseline;gap:4px 10px;margin-bottom:12px;flex-wrap:wrap}
+.ck-sec>header h2{font-size:16px;font-weight:800;margin:0}
+.ck-sec>header .link{margin-left:auto;font-size:13px}
+.opp-list{display:grid;gap:8px}
+.opp-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;width:100%}
+.opp-it:hover{border-color:#d9d5c9;background:#fcfbf8}
+.opp-it .stg{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-weight:800;font-size:13px}
+.opp-it>span:nth-child(2){min-width:0}
+.opp-it .t,.opp-it .s{display:block}
+.opp-it .t{font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp-it .s{font-size:12.5px;color:var(--mute);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp-it .r{text-align:right;font-size:12px;color:var(--mute);white-space:nowrap}
+
+.wins{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wins li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.wins .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-ink);flex:none;font-size:14px}
+.wins .ic.g{background:#e7f5ec;color:#1f7a43}
+.wins small{display:block;color:var(--faint);font-size:11.5px}
+.wins-empty{color:var(--mute);font-size:13.5px;background:var(--soft);border-radius:12px;padding:12px 14px}
+
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.prog .m{background:var(--soft);border-radius:14px;padding:12px}
+.prog .m b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.prog .m span{font-size:12px;color:var(--mute);font-weight:600}
+.week{display:flex;gap:6px;align-items:flex-end;height:74px;margin:6px 0 4px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--faint);font-weight:700}
+.week .bar{width:100%;max-width:30px;border-radius:7px;background:#ece9df;min-height:6px}
+.week .bar.on{background:linear-gradient(180deg,var(--brand-2),var(--brand))}
+.week .d.today{color:var(--brand)}
+.goalbar{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:10px}
+.goalbar .tr{flex:1;height:10px;border-radius:6px;background:#ece9df;overflow:hidden}
+.goalbar .tr span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e8b64a);border-radius:6px;transition:width .6s}
+.streak{font-size:12.5px;color:var(--mute);margin-top:8px}
+
+/* Célébration (signature) */
+.celebr{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#18211a66;animation:fade .2s}
+.celebr .box{background:#fff;border-radius:24px;padding:30px 34px;text-align:center;box-shadow:var(--sh-3);max-width:420px;position:relative;z-index:2;animation:pop .25s ease-out}
+.celebr .big{font-size:52px;line-height:1}
+.celebr h2{font-size:24px;font-weight:800;margin:10px 0 6px}
+.celebr p{color:var(--mute);margin:0 0 18px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes fade{from{opacity:0}}
+
+
+.kc-empty{color:var(--faint);text-align:center;font-size:12px;padding:10px 0}
+.ck-team{margin-top:6px}
+.ck-team>summary{cursor:pointer;font-weight:700;color:var(--mute);padding:10px 2px;list-style:none}
+.ck-team>summary::before{content:"▸ ";color:var(--faint)}
+.ck-team[open]>summary::before{content:"▾ "}
+.ck-team .bord-grid{margin-top:8px}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -482,6 +726,49 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Design « Conquête » : téléphone (terrain d'abord) */
+@media (max-width:900px){
+  .ck-hero,.ck-grid{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .topbar{padding:0 10px}
+  .nav{align-items:stretch;gap:0}
+  .nav a{height:auto;border-radius:0;background:none!important;font-size:10.5px;font-weight:700}
+  .nav a .ni svg{width:21px;height:21px}
+  .nav a.on{color:var(--brand)}
+  .nav a.on .ni{background:var(--brand-soft);border-radius:999px;padding:3px 14px}
+  .page{padding:16px 14px 150px}
+  h1{font-size:22px}
+  .ck{gap:14px}
+  .ck-now{order:-1;padding:18px;border-radius:20px}
+  .ck-now h2{font-size:19px}
+  .ck-now .acts .btn{flex:1}
+  .ck-now .alt{margin-left:0;flex-basis:100%!important}
+  .ck-goal{padding:18px;border-radius:20px}
+  .ring{width:96px;height:96px}.ring>div{width:74px;height:74px}.ring b{font-size:24px}
+  .prog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kcol{flex-basis:84vw;scroll-snap-align:start}
+  .kanban{scroll-snap-type:x mandatory}
+  .kc-go{width:34px;height:34px}
+  .table-wrap{border-radius:14px}
+  .modal{border-radius:20px 20px 0 0}
+  .ck-sec>header>.muted{display:none}
+  .ck-sec{padding:16px}
+  .opp-it{grid-template-columns:auto minmax(0,1fr);}
+  .opp-it .r{grid-column:2;text-align:left;display:flex;gap:8px;align-items:center}
+  .ck-resume{flex-wrap:wrap}
+  .topbar{backdrop-filter:none;background:#fff}
+  #crm-export,#bord-export{display:none}
+  .filt-t{display:inline-flex!important}
+  #crm-toolbar:not(.open) select,#crm-toolbar:not(.open) #crm-ent{display:none}
+  #crm-toolbar select{flex:1 1 100%;max-width:none}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .seg button{white-space:nowrap}
+  .rel-a{flex-basis:100%}
+  .rel-a .btn.primary{flex:1}
+}
+.filt-t{display:none}
+
 </style>
 </head>
 <body>
@@ -492,14 +779,14 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 <!-- Application -->
 <div id="app" hidden>
   <header class="topbar">
-    <a class="brand brand-link" href="#bord" id="brand-home" title="Tableau de bord"><span class="logo">G</span><b>GRAFFAGNINO</b></a>
+    <a class="brand brand-link" href="#bord" id="brand-home" title="Cockpit"><span class="logo">G</span><b>GRAFFAGNINO</b></a>
     <nav class="nav" aria-label="Menu principal">
-      <a href="#bord" data-route="bord" data-short="Accueil"><span class="ni" aria-hidden="true">▦</span><span class="nl">Tableau de bord</span></a>
-      <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true">◎</span><span class="nl">Carte</span></a>
-      <a href="#opp" data-route="opp" data-short="Opport."><span class="ni" aria-hidden="true">★</span><span class="nl">Opportunités</span></a>
-      <a href="#crm" data-route="crm" data-short="CRM"><span class="ni" aria-hidden="true">☰</span><span class="nl">CRM</span></a>
-      <a href="#relances" data-route="relances" data-short="Relances"><span class="ni" aria-hidden="true">◷</span><span class="nl">Relances</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
-      <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true">⚙</span><span class="nl">Administration</span></a>
+      <a href="#bord" data-route="bord" data-short="Cockpit"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="nl">Cockpit</span></a>
+      <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="nl">Carte</span></a>
+      <a href="#opp" data-route="opp" data-short="Trouver"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span><span class="nl">Trouver</span></a>
+      <a href="#crm" data-route="crm" data-short="Pipeline"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span class="nl">Pipeline</span></a>
+      <a href="#relances" data-route="relances" data-short="À faire"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="nl">À faire</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
+      <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><span class="nl">Administration</span></a>
     </nav>
     <span class="grow"></span>
     <button class="btn primary btn-visite" id="btn-visite" title="Saisir une visite terrain : compte rendu, photos, position">+ Visite</button>
@@ -513,7 +800,7 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 
   <section id="view-crm" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Prospection</h1><span class="muted" id="crm-count"></span></div>
+      <div><h1>Pipeline</h1><span class="muted" id="crm-count"></span></div>
       <span class="grow"></span>
       <div class="seg" id="crm-mode" role="group" aria-label="Affichage"><button data-mode="table">Tableau</button><button data-mode="kanban">Kanban</button></div>
       <button class="btn" id="crm-export" title="Toutes les fiches, échanges et utilisateurs (sauvegarde)">Exporter Excel</button>
@@ -524,7 +811,7 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
   </section>
 
   <section id="view-opp" class="view page" hidden>
-    <div class="page-h"><div><h1>Opportunités</h1><span class="muted">Trouver les meilleurs emplacements : études de sourcing, zones de l’étude et emplacements repérés</span></div></div>
+    <div class="page-h"><div><h1>Trouver des emplacements</h1><span class="muted">Études de sourcing, zones de la carte et emplacements repérés</span></div></div>
     <div class="tabs-h opp-tabs" role="tablist"><button class="tab on" data-otab="etudes">Études de sourcing</button><button class="tab" data-otab="zones">Zones et emplacements</button></div>
     <div id="opp-etudes"></div>
     <div id="opp-body" hidden></div>
@@ -532,7 +819,7 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 
   <section id="view-relances" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Relances</h1><span class="muted" id="rel-count"></span></div>
+      <div><h1>À faire</h1><span class="muted" id="rel-count"></span></div>
       <span class="grow"></span>
       <div class="seg" id="rel-who" role="group" aria-label="Dossiers"><button data-who="me">Mes dossiers</button><button data-who="all">Tous</button></div>
     </div>
@@ -541,7 +828,7 @@ fieldset.fld{border:0;padding:0;margin:0 0 10px}
 
   <section id="view-bord" class="view page" hidden>
     <div class="page-h">
-      <div><h1>Tableau de bord</h1><span class="muted" id="bord-sub"></span></div>
+      <div><h1 id="bord-title">Bonjour</h1><span class="muted" id="bord-sub"></span></div>
       <span class="grow"></span>
       <button class="btn" id="bord-export">Exporter Excel</button>
     </div>
@@ -584,15 +871,15 @@ GA.config = {
 
 // Pipeline commercial V2 : 7 étapes ouvertes, puis Installé (gagné) ou Abandonné (perdu, motif obligatoire).
 GA.STATUTS = [
-  { key: 'repere',        label: 'Repéré',                  court: 'Repéré',        color: '#8a8f98', ordre: 1, ouvert: true },
-  { key: 'qualifie',      label: 'Qualifié',                court: 'Qualifié',      color: '#7c5cc4', ordre: 2, ouvert: true },
-  { key: 'interlocuteur', label: 'Interlocuteur identifié', court: 'Interlocuteur', color: '#3d7ea6', ordre: 3, ouvert: true },
-  { key: 'discussion',    label: 'En discussion',           court: 'Discussion',    color: '#1f6fd1', ordre: 4, ouvert: true },
-  { key: 'negociation',   label: 'Négociation',             court: 'Négociation',   color: '#d9480f', ordre: 5, ouvert: true },
-  { key: 'accord',        label: 'Accord',                  court: 'Accord',        color: '#c77700', ordre: 6, ouvert: true },
-  { key: 'signe',         label: 'Signé',                   court: 'Signé',         color: '#2b8a3e', ordre: 7, ouvert: true },
-  { key: 'installe',      label: 'Installé',                court: 'Installé',      color: '#1e6b34', ordre: 8, ouvert: false },
-  { key: 'abandonne',     label: 'Abandonné',               court: 'Abandonné',     color: '#c92a2a', ordre: 9, ouvert: false },
+  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#94a3b8', ordre: 1, ouvert: true },
+  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#8b7fd1', ordre: 2, ouvert: true },
+  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#4b8bbe', ordre: 3, ouvert: true },
+  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#2f7dd1', ordre: 4, ouvert: true },
+  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#e08a2e', ordre: 5, ouvert: true },
+  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#c99512', ordre: 6, ouvert: true },
+  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#2f9e5b', ordre: 7, ouvert: true },
+  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#1f7a43', ordre: 8, ouvert: false },
+  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#9aa0a6', ordre: 9, ouvert: false },
 ];
 GA.STATUTS_OUVERTS = GA.STATUTS.filter(s => s.ouvert).map(s => s.key);
 
@@ -1266,7 +1553,7 @@ GA.pipe = (function () {
   const estOuvert = p => etape(p.statut).ouvert;
   const contactsDe = p => (GA.store.contacts || []).filter(c => c.prospect_id === p.id);
   const principal = p => contactsDe(p).find(c => c.principal) || null;
-  const seuils = () => Object.assign({ potentiel_eleve: 60, immobile_jours: 21, relance_jours: 7, reexamen_jours: 30 }, GA.store.seuils || {});
+  const seuils = () => Object.assign({ potentiel_eleve: 60, immobile_jours: 21, relance_jours: 7, reexamen_jours: 30, objectif_hebdo: 5 }, GA.store.seuils || {});
   const jours = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null;
 
   // Ce qu'il manque pour entrer dans une étape (vide = possible).
@@ -1289,32 +1576,39 @@ GA.pipe = (function () {
     return f ? Object.assign(f, { source: p.analyse ? 'fiche' : 'zone ' + p.zone_id }) : null;
   }
 
-  // Dossier « avancé » : en discussion ou au-delà, intérêt exprimé, interlocuteur avec pouvoir, non bloqué.
+  // Dossier « avancé » : échange en cours ou au-delà, intérêt exprimé, interlocuteur avec pouvoir, pas en pause.
+  // Les raisons sont formulées comme la prochaine chose à obtenir.
   function avancement(p) {
     const raisons = [];
     const pr = principal(p);
-    if (ordre(p.statut) < 4) raisons.push('pas encore en discussion');
-    if (!pr) raisons.push('aucun contact principal');
+    if (ordre(p.statut) < 4) raisons.push('obtenir un premier échange');
+    if (!pr) raisons.push('désigner le contact principal');
     else {
-      if (!['interesse', 'tres_interesse'].includes(pr.interet)) raisons.push('intérêt ' + (GA.INTERETS.find(i => i.key === pr.interet) || {}).label.toLowerCase());
-      if (pr.pouvoir === 'sans_pouvoir') raisons.push('interlocuteur sans pouvoir de décision');
+      if (!['interesse', 'tres_interesse'].includes(pr.interet)) raisons.push('faire exprimer l’intérêt de ' + (pr.nom || pr.entreprise || 'l’interlocuteur'));
+      if (pr.pouvoir === 'sans_pouvoir') raisons.push('atteindre le décideur');
     }
-    if (p.bloque) raisons.push('bloqué : ' + ((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || 'raison non précisée').toLowerCase());
+    if (p.bloque) raisons.push('reprendre après la pause (' + ((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || 'raison non précisée').toLowerCase() + ')');
     return { avance: raisons.length === 0, raisons };
   }
 
+  // Repère d'action (aide à la décision, pas un jugement) : où en est la relation commerciale.
+  // Le potentiel géographique est affiché à part (potentielInfo) et n'entre pas dans ce repère.
   const CATEGORIES = {
-    signer:    { label: 'À signer en priorité', color: '#2b8a3e', aide: 'Potentiel élevé et dossier avancé : tout faire pour conclure.' },
-    saisir:    { label: 'Opportunité à saisir', color: '#1f6fd1', aide: 'Dossier avancé sur un potentiel moindre : arbitrer vite, signer si les conditions sont bonnes.' },
-    debloquer: { label: 'À débloquer',          color: '#c77700', aide: 'Potentiel élevé, dossier peu avancé : trouver le décideur, obtenir l’intérêt, lever le blocage.' },
-    reserve:   { label: 'En réserve',           color: '#8a8f98', aide: 'Potentiel moindre et dossier peu avancé.' },
+    belle:      { label: 'Belle opportunité', color: '#2f9e5b', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
+    developper: { label: 'À développer',      color: '#2f7dd1', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
+    decouvrir:  { label: 'À découvrir',       color: '#8b7fd1', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
   };
-  // Hors matrice : Signé, Installé, Abandonné.
+  // Hors repère : Signé, Installé, Sans suite.
   function categorie(p) {
     if (!['repere', 'qualifie', 'interlocuteur', 'discussion', 'negociation', 'accord'].includes(p.statut)) return null;
-    const pot = potentiel(p), av = avancement(p).avance;
-    const eleve = pot != null && pot.total >= seuils().potentiel_eleve;
-    return eleve ? (av ? 'signer' : 'debloquer') : (av ? 'saisir' : 'reserve');
+    if (avancement(p).avance) return 'belle';
+    return ordre(p.statut) >= 3 || contactsDe(p).length ? 'developper' : 'decouvrir';
+  }
+  // Potentiel géographique, présenté sans jugement : un potentiel non mesuré n'est jamais « faible ».
+  function potentielInfo(p) {
+    const f = potentiel(p);
+    if (!f) return { niveau: 'inconnu', label: 'Potentiel à mesurer', total: null };
+    return f.total >= seuils().potentiel_eleve ? { niveau: 'fort', label: 'Fort potentiel', total: f.total, source: f.source } : { niveau: 'moyen', label: 'Potentiel ' + f.total + '/100', total: f.total, source: f.source };
   }
 
   const sansAction = p => estOuvert(p) && !String(p.prochaine_action || '').trim();
@@ -1330,7 +1624,7 @@ GA.pipe = (function () {
     return ordre(p.statut) * 1000 + (p.bloque ? 0 : 200) + interet * 50 + (pot ? pot.total : 0) / 2;
   }
 
-  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, avancement, categorie, CATEGORIES, seuils,
+  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, potentielInfo, avancement, categorie, CATEGORIES, seuils,
     sansAction, enRetard, aReexaminer, immobile, jours, plusJours, rangSignature };
 })();
 
@@ -2847,8 +3141,9 @@ GA.crmView = (function () {
   const users = () => GA.store.users;
   const userById = id => users().find(u => u.id === id);
   const interet = c => { const i = GA.INTERETS.find(x => x.key === (c && c.interet)) || GA.INTERETS[0]; return c ? `<span class="pill" style="--c:${i.color}">${esc(i.label)}</span>` : ''; };
-  const catPill = p => { const k = GA.pipe.categorie(p); if (!k) return ''; const c = GA.pipe.CATEGORIES[k]; return `<span class="pill" style="--c:${c.color}" title="${esc(c.aide)}">${esc(c.label)}</span>`; };
-  const potHtml = p => { const f = GA.pipe.potentiel(p); return f ? `<b>${f.total}</b><span class="muted small">/100</span>` : '<span class="muted small">—</span>'; };
+  const catPill = p => { const k = GA.pipe.categorie(p); if (!k) return ''; const c = GA.pipe.CATEGORIES[k]; return `<span class="focus" style="--c:${c.color}" title="${esc(c.aide)}">${esc(c.label)}</span>`; };
+  const potHtml = p => { const i = GA.pipe.potentielInfo(p); return i.total == null ? '<span class="pot inconnu" title="Aucune analyse : lancez le calcul depuis la fiche">à mesurer</span>' : `<span class="pot ${i.niveau}" title="${esc(i.source === 'fiche' ? 'Analyse de l’emplacement' : 'Score de la ' + (i.source || 'zone'))}">${i.niveau === 'fort' ? '★ ' : ''}<b>${i.total}</b>/100</span>`; };
+  const telLink = c => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}" data-stop title="Appeler">📞 Appeler</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}" data-stop title="Écrire">✉ Écrire</a>` : '';
 
   function filtered() {
     const me = GA.auth.current();
@@ -2870,6 +3165,7 @@ GA.crmView = (function () {
       if (st.etat === 'retard' && !GA.pipe.enRetard(p)) return false;
       if (st.etat === 'immobile' && !GA.pipe.immobile(p)) return false;
       if (st.etat === 'sans_contact' && GA.pipe.contactsDe(p).length) return false;
+      if (st.etat === 'pot_inconnu' && GA.pipe.potentiel(p)) return false;
       if (q) {
         const z = GA.svc.zone(p.zone_id);
         const cs = GA.pipe.contactsDe(p).map(c => [c.nom, c.entreprise, c.fonction].join(' ')).join(' ');
@@ -2898,10 +3194,11 @@ GA.crmView = (function () {
     if (st.zone && !usedZones.includes(st.zone)) usedZones.push(st.zone);
     const actif = Object.keys(VIDE).some(k => st[k]);
     el.innerHTML = `
-      <div class="seg" id="crm-vue" role="group" aria-label="Dossiers">${[['ouverts', 'En cours'], ['gagnes', 'Signés / installés'], ['perdus', 'Abandonnés'], ['tous', 'Tous']].map(([k, l]) => `<button data-vue="${k}" class="${st.vue === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="crm-vue" role="group" aria-label="Dossiers">${[['ouverts', 'En cours'], ['gagnes', 'Signés / installés'], ['perdus', 'Sans suite'], ['tous', 'Tous']].map(([k, l]) => `<button data-vue="${k}" class="${st.vue === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="search"><span aria-hidden="true">⌕</span><input id="crm-q" type="search" placeholder="Emplacement, commune, interlocuteur…" value="${esc(st.q)}"></div>
-      ${sel('crm-cat', 'Toutes priorités', Object.entries(GA.pipe.CATEGORIES).map(([k, c]) => [k, c.label]), st.cat)}
-      ${sel('crm-etat', 'Tous les dossiers', [['retard', 'Relance en retard'], ['sans_action', 'Sans prochaine action'], ['bloque', 'Bloqués'], ['immobile', 'Immobiles'], ['sans_contact', 'Sans interlocuteur']], st.etat)}
+      <button class="btn filt-t" id="crm-filt" type="button">Filtres${Object.keys(VIDE).filter(k => k !== 'q' && st[k]).length ? ' · ' + Object.keys(VIDE).filter(k => k !== 'q' && st[k]).length : ''}</button>
+      ${sel('crm-cat', 'Tous les repères', Object.entries(GA.pipe.CATEGORIES).map(([k, c]) => [k, c.label]), st.cat)}
+      ${sel('crm-etat', 'Toutes les situations', [['retard', 'À relancer'], ['sans_action', 'Prochaine étape à définir'], ['bloque', 'En pause'], ['immobile', 'À réactiver (sans nouvelle)'], ['sans_contact', 'Interlocuteur à trouver'], ['pot_inconnu', 'Potentiel à mesurer']], st.etat)}
       ${sel('crm-statut', 'Toutes les étapes', GA.STATUTS.map(s => [s.key, s.label]), st.statut)}
       <select id="crm-resp" aria-label="Responsable"><option value="">Tous les responsables</option><option value="__me" ${st.resp === '__me' ? 'selected' : ''}>Mes dossiers</option><option value="__none" ${st.resp === '__none' ? 'selected' : ''}>Non attribués</option>${users().map(u => `<option value="${u.id}" ${st.resp === u.id ? 'selected' : ''}>${esc(u.nom)}</option>`).join('')}</select>
       ${sel('crm-typo', 'Toutes typologies', GA.TYPOLOGIES.map(x => [x.key, x.label]), st.typo)}
@@ -2911,6 +3208,7 @@ GA.crmView = (function () {
       ${actif ? '<button class="link" id="crm-clear">Effacer les filtres</button>' : ''}`;
     $$('#crm-vue button').forEach(b => b.addEventListener('click', () => { st.vue = b.dataset.vue; render(); }));
     $('#crm-q').addEventListener('input', e => { st.q = e.target.value; renderBody(); });
+    $('#crm-filt').addEventListener('click', () => el.classList.toggle('open'));
     const bindSel = (id, k) => { const s = $('#' + id); if (s) s.addEventListener('change', e => { st[k] = e.target.value; if (k === 'statut' && st[k]) st.vue = 'tous'; render(); }); };
     bindSel('crm-cat', 'cat'); bindSel('crm-etat', 'etat'); bindSel('crm-statut', 'statut'); bindSel('crm-resp', 'resp'); bindSel('crm-typo', 'typo'); bindSel('crm-sect', 'secteur'); bindSel('crm-zone', 'zone');
     const ent = $('#crm-ent'); if (ent) ent.addEventListener('click', () => GA.entreprisesView.open(st.zone));
@@ -2922,19 +3220,19 @@ GA.crmView = (function () {
     const th = (key, label) => `<th data-sort="${key}" class="${st.sort === key ? 'sorted' : ''}">${label}${st.sort === key ? (st.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
     if (!list.length) return empty();
     return `<div class="table-wrap"><table class="crm-table">
-      <thead><tr>${th('nom', 'Emplacement')}${th('statut', 'Étape')}${th('potentiel', 'Potentiel')}<th>Priorité</th><th>Interlocuteur</th>${th('prochaine_action', 'Prochaine action')}${th('date_relance', 'Relance')}${th('responsable', 'Responsable')}</tr></thead>
+      <thead><tr>${th('nom', 'Emplacement')}${th('statut', 'Étape')}${th('potentiel', 'Potentiel')}<th>Repère</th><th>Interlocuteur</th>${th('prochaine_action', 'Prochaine étape')}${th('date_relance', 'Quand')}${th('responsable', 'Responsable')}</tr></thead>
       <tbody>${list.map(p => {
         const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p);
         const typo = GA.TYPOLOGIES.find(x => x.key === p.typologie);
         return `<tr data-id="${p.id}" tabindex="0">
-          <td class="t-name"><b>${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</b>${p.bloque ? ' <span class="tag warn">bloqué</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}
+          <td class="t-name"><b>${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</b>${p.bloque ? ' <span class="tag warn">en pause</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}
             <div class="muted small">${p.zone_id ? zoneChip(p.zone_id) + ' ' : ''}${esc(p.commune || '')}</div></td>
           <td>${statutPill(p.statut)}</td>
           <td>${potHtml(p)}</td>
           <td>${catPill(p)}</td>
           <td>${pr ? `<div>${esc(pr.nom || pr.entreprise)}</div>${interet(pr)}` : '<span class="muted small">à identifier</span>'}</td>
-          <td class="t-next">${p.prochaine_action ? esc(p.prochaine_action) : (GA.pipe.estOuvert(p) ? '<span class="late">à définir</span>' : '<span class="muted">—</span>')}</td>
-          <td class="${GA.pipe.enRetard(p) ? 'late' : ''}">${fmtDate(p.date_relance) || '<span class="muted">—</span>'}</td>
+          <td class="t-next">${p.prochaine_action ? esc(p.prochaine_action) : (GA.pipe.estOuvert(p) ? '<span class="muted">à définir</span>' : '<span class="muted">—</span>')}</td>
+          <td class="${GA.pipe.enRetard(p) ? 'late' : ''}">${p.date_relance ? (GA.pipe.enRetard(p) ? 'À relancer · ' : '') + fmtDate(p.date_relance) : '<span class="muted">—</span>'}</td>
           <td class="t-user">${avatar(u)} <span>${u ? esc(u.nom) : '<span class="muted">Non attribué</span>'}</span></td></tr>`;
       }).join('')}</tbody></table></div>`;
   }
@@ -2947,16 +3245,22 @@ GA.crmView = (function () {
       const items = list.filter(p => p.statut === s.key).sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a));
       return `<div class="kcol" data-col="${s.key}"><div class="kcol-h"><span class="kdot" style="background:${s.color}"></span>${esc(s.label)}<span class="kcount">${items.length}</span></div>
         <div class="kcards">${items.map(p => {
-          const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p), f = GA.pipe.potentiel(p);
-          return `<div class="kcard" data-id="${p.id}" draggable="${ed}" tabindex="0">
-            <div class="kc-t">${esc(p.nom)}</div>
-            <div class="kc-m">${p.zone_id ? zoneChip(p.zone_id) : ''} ${f ? `<span class="tag">${f.total}/100</span>` : ''} ${catPill(p)}</div>
-            ${pr ? `<div class="kc-n">${esc(pr.nom || pr.entreprise)} ${interet(pr)}</div>` : '<div class="kc-n muted">Interlocuteur à identifier</div>'}
-            ${p.prochaine_action ? `<div class="kc-n">→ ${esc(p.prochaine_action)}</div>` : '<div class="kc-n late">Prochaine action à définir</div>'}
-            <div class="kc-f">${avatar(u, 'sm')}${p.date_relance ? `<span class="${GA.pipe.enRetard(p) ? 'late' : 'muted'}">Relance ${fmtDate(p.date_relance)}</span>` : ''}${p.bloque ? '<span class="tag warn">bloqué</span>' : ''}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}</div>
+          const u = userById(p.responsable_id), ed = GA.perm.canEditProspect(me, p), pr = GA.pipe.principal(p), k = GA.pipe.categorie(p);
+          const typo = GA.TYPOLOGIES.find(x => x.key === p.typologie);
+          const suiv = GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1 && x.ouvert);
+          const due = GA.pipe.enRetard(p) || (!p.bloque && p.date_relance === GA.svc.today());
+          return `<div class="kcard ${k === 'belle' ? 'belle' : ''}" data-id="${p.id}" draggable="${ed}" tabindex="0">
+            ${ed && suiv && !p.bloque ? `<button class="kc-go" data-go="${esc(p.id)}" data-stop title="Passer à « ${esc(suiv.label)} »" aria-label="Étape suivante">→</button>` : ''}
+            <div class="kc-t">${typo ? typo.icon + ' ' : ''}${esc(p.nom)}</div>
+            <div class="kc-sub">${esc(p.commune || (p.zone_id ? 'Zone ' + p.zone_id : ''))}</div>
+            ${p.bloque ? `<div class="kc-next due"><b>En pause</b>reprise le ${fmtDate(p.reexamen_le)}</div>`
+              : p.prochaine_action ? `<div class="kc-next ${due ? 'due' : ''}"><b>${due ? (GA.pipe.enRetard(p) ? 'À relancer' : 'Aujourd’hui') : 'Prochaine étape' + (p.date_relance ? ' · ' + fmtDate(p.date_relance) : '')}</b>${esc(p.prochaine_action)}</div>`
+              : '<div class="kc-next todo">+ Définir la prochaine étape</div>'}
+            ${pr ? `<div class="kc-who">${avatar({ nom: pr.nom || pr.entreprise }, 'sm')}<span>${esc(pr.nom || pr.entreprise)}</span>${telLink(pr)}</div>` : ''}
+            <div class="kc-f">${k === 'belle' ? catPill(p) : potHtml(p)}<span class="grow"></span>${avatar(u, 'sm')}${ed ? '' : '<span class="lock" title="Lecture seule">🔒</span>'}</div>
           </div>`;
-        }).join('')}</div></div>`;
-    }).join('')}</div><p class="hint">${fermes}. Glissez une carte vers une autre étape pour la faire avancer.</p>`;
+        }).join('') || '<div class="kc-empty">—</div>'}</div></div>`;
+    }).join('')}</div><p class="hint">${fermes} · Glissez une carte ou utilisez → pour la faire avancer.</p>`;
   }
 
   function empty() {
@@ -2978,6 +3282,12 @@ GA.crmView = (function () {
     $$('[data-new]', body).forEach(b => b.addEventListener('click', () => newProspect()));
     $$('th[data-sort]', body).forEach(th => th.addEventListener('click', () => {
       const k = th.dataset.sort; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = ['updated_at', 'potentiel', 'statut'].includes(k) ? -1 : 1; } renderBody();
+    }));
+    $$('[data-stop]', body).forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+    $$('[data-go]', body).forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = GA.store.prospects.find(x => x.id === b.dataset.go), s = p && GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1);
+      if (s) GA.pipeUI.etape(p, s.key);
     }));
     $$('tr[data-id], .kcard', body).forEach(r => {
       r.addEventListener('click', () => GA.app.openProspect(r.dataset.id));
@@ -3075,7 +3385,7 @@ GA.pipeUI = (function () {
     return `<div class="stepper ${ab ? 'ab' : ''}">${GA.STATUTS.filter(s => s.key !== 'abandonne').map(s =>
       `<button type="button" class="st ${s.ordre < cur && !ab ? 'done' : ''} ${s.key === p.statut ? 'on' : ''}" data-etape="${s.key}" ${ed && !ab && s.key !== p.statut ? '' : 'disabled'} style="--c:${s.color}" title="${esc(s.label)}">
         <span class="dot"></span><span class="lb">${esc(s.court)}</span></button>`).join('')}
-      ${ab ? `<span class="tag out">Abandonné · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>`;
+      ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>`;
   }
 
   function barreActions(p, ed) {
@@ -3083,25 +3393,26 @@ GA.pipeUI = (function () {
     const me = GA.auth.current();
     const suivante = GA.STATUTS.find(s => s.ordre === GA.pipe.ordre(p.statut) + 1 && s.key !== 'abandonne');
     const b = [];
-    if (p.statut === 'abandonne') b.push('<button class="btn primary" data-act="rouvrir">Rouvrir le dossier</button>');
+    if (p.statut === 'abandonne') b.push('<button class="btn primary" data-act="rouvrir">Relancer ce dossier</button>');
     else if (p.statut === 'signe') b.push('<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>');
+    else if (p.bloque) b.push('<button class="btn primary" data-act="debloquer">Reprendre le dossier</button>');
     else if (suivante && suivante.key !== 'installe') b.push(`<button class="btn primary" data-act="suivante" data-cible="${suivante.key}">→ ${esc(suivante.label)}</button>`);
-    if (GA.pipe.estOuvert(p)) {
-      b.push(p.bloque ? '<button class="btn" data-act="debloquer">Débloquer</button>' : '<button class="btn" data-act="bloquer">Bloquer</button>');
-      b.push('<button class="btn ghost danger-t" data-act="abandonner">Abandonner</button>');
-    }
+    if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn" data-act="fait">C’est fait</button>');
+    if (GA.pipe.estOuvert(p) && !p.bloque) b.push('<button class="btn ghost" data-act="bloquer">Mettre en pause</button>');
     if (GA.perm.isAdmin(me) || p.responsable_id === me.id) b.push('<button class="btn ghost" data-act="transmettre">Transmettre</button>');
+    if (GA.pipe.estOuvert(p)) b.push('<button class="btn ghost" data-act="abandonner">Classer sans suite</button>');
     return `<div class="actions-bar">${b.join('')}</div>`;
   }
 
   function bandeaux(p) {
     const out = [];
-    if (p.bloque) out.push(`<div class="bandeau warn"><b>Bloqué</b> · ${esc(lab(GA.RAISONS_BLOCAGE, p.blocage_raison))}${p.blocage_precision ? ' — ' + esc(p.blocage_precision) : ''} · réexamen le ${fmtDate(p.reexamen_le)}${GA.pipe.aReexaminer(p) ? ' <b>(à réexaminer)</b>' : ''}</div>`);
-    if (GA.pipe.sansAction(p)) out.push('<div class="bandeau">⚠ Aucune prochaine action : indiquez la suite à donner pour ne pas perdre ce dossier.</div>');
+    if (p.bloque) out.push(`<div class="bandeau warn"><b>En pause</b> · ${esc(lab(GA.RAISONS_BLOCAGE, p.blocage_raison))}${p.blocage_precision ? ' — ' + esc(p.blocage_precision) : ''} · reprise prévue le ${fmtDate(p.reexamen_le)}${GA.pipe.aReexaminer(p) ? ' : <b>c’est le moment de reprendre</b>' : ''}</div>`);
+    else if (GA.pipe.sansAction(p)) out.push('<div class="bandeau next"><b>Prochaine étape à définir</b> · une action claire et datée, et le dossier revient tout seul dans « À faire ».</div>');
+    else if (GA.pipe.estOuvert(p)) out.push(`<div class="bandeau next"><b>Prochaine étape</b> · ${esc(p.prochaine_action)}${p.date_relance ? ' · ' + (GA.pipe.enRetard(p) ? 'à relancer (prévu le ' + fmtDate(p.date_relance) + ')' : fmtDate(p.date_relance)) : ''}</div>`);
     const cat = GA.pipe.categorie(p);
     if (cat) {
       const c = GA.pipe.CATEGORIES[cat], av = GA.pipe.avancement(p);
-      out.push(`<div class="bandeau cat" style="--c:${c.color}"><b>${c.label}</b> · ${esc(c.aide)}${av.raisons.length ? '<br><span class="small">À faire avancer : ' + esc(av.raisons.join(' · ')) + '</span>' : ''}</div>`);
+      out.push(`<div class="bandeau cat" style="--c:${c.color}"><b>${c.label}</b> · ${esc(c.aide)}${av.raisons.length ? '<br><span class="small">Pour en faire une belle opportunité : ' + esc(av.raisons.join(' · ')) + '</span>' : ''}</div>`);
     }
     return out.join('');
   }
@@ -3234,50 +3545,50 @@ GA.pipeUI = (function () {
     $('#et-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
       const r = await run(() => GA.svc.changerEtape(p, cible, { prochaine_action: e.ouvert ? $('#pa-act', m.el).value : '', date_relance: e.ouvert ? $('#pa-date', m.el).value : '', commentaire: $('#et-com', m.el).value }));
-      if (r) { m.close(); await after(p, 'Étape : ' + e.label); }
+      if (r) { m.close(); await after(p); if (recul) GA.ui.toast('Étape : ' + e.label); else GA.elan.celebrer(cible, p); }
     });
   }
   function abandonner(p) {
-    const m = modal('Abandonner le dossier', `<form id="ab-form" novalidate>
+    const m = modal('Classer sans suite', `<form id="ab-form" novalidate>
       <label class="fld"><span>Motif *</span><select id="ab-motif"><option value="">— Choisir —</option>${GA.MOTIFS_ABANDON.filter(x => x.key !== 'non_precise').map(x => `<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
       <label class="fld"><span>Précision</span><input id="ab-prec" placeholder="Ex. : la foncière refuse toute installation sur ses parkings"></label>
-      <p class="hint">Le dossier reste consultable et peut être rouvert. Le motif sert à comprendre où nous perdons des opportunités.</p>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn danger">Abandonner</button></div></form>`);
+      <p class="hint">Le dossier reste consultable et peut être relancé à tout moment. Le motif aide à mieux cibler les prochains emplacements.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn danger">Classer sans suite</button></div></form>`);
     $('#ab-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.abandonner(p, $('#ab-motif', m.el).value, $('#ab-prec', m.el).value))) { m.close(); await after(p, 'Dossier abandonné'); }
+      if (await run(() => GA.svc.abandonner(p, $('#ab-motif', m.el).value, $('#ab-prec', m.el).value))) { m.close(); await after(p, 'Dossier classé sans suite'); }
     });
   }
   function bloquer(p) {
     const s = GA.pipe.seuils();
-    const m = modal('Bloquer le dossier', `<form id="bl-form" novalidate>
+    const m = modal('Mettre en pause', `<form id="bl-form" novalidate>
       <label class="fld"><span>Raison *</span><select id="bl-r"><option value="">— Choisir —</option>${GA.RAISONS_BLOCAGE.map(x => `<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
       <label class="fld"><span>Précision</span><input id="bl-p" placeholder="Ex. : comité immobilier du groupe le 15 janvier"></label>
-      <label class="fld"><span>Date de réexamen *</span><input id="bl-d" type="date" value="${GA.pipe.plusJours(s.reexamen_jours)}"></label>
-      <p class="hint">Le dossier garde son étape et réapparaît dans les relances à la date de réexamen.</p>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Bloquer</button></div></form>`);
+      <label class="fld"><span>Reprendre le *</span><input id="bl-d" type="date" value="${GA.pipe.plusJours(s.reexamen_jours)}"></label>
+      <p class="hint">Le dossier garde son étape et revient dans « À faire » à cette date. D’ici là, il ne vous sollicite plus.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Mettre en pause</button></div></form>`);
     $('#bl-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.bloquer(p, $('#bl-r', m.el).value, $('#bl-p', m.el).value, $('#bl-d', m.el).value))) { m.close(); await after(p, 'Dossier bloqué'); }
+      if (await run(() => GA.svc.bloquer(p, $('#bl-r', m.el).value, $('#bl-p', m.el).value, $('#bl-d', m.el).value))) { m.close(); await after(p, 'Dossier en pause jusqu’au ' + fmtDate($('#bl-d', m.el).value)); }
     });
   }
   function debloquer(p) {
-    const m = modal('Débloquer le dossier', `<form id="db-form" novalidate>${champsAction(p.prochaine_action)}
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Débloquer</button></div></form>`);
+    const m = modal('Reprendre le dossier', `<form id="db-form" novalidate>${champsAction(p.prochaine_action)}
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Reprendre</button></div></form>`);
     bindQuick(m);
     $('#db-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.debloquer(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier débloqué'); }
+      if (await run(() => GA.svc.debloquer(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier repris'); }
     });
   }
   function rouvrir(p) {
     const retour = p.statut_avant_abandon && GA.pipe.etape(p.statut_avant_abandon).ouvert ? p.statut_avant_abandon : 'repere';
-    const m = modal('Rouvrir le dossier', `<form id="ro-form" novalidate><p>Le dossier reviendra à l’étape « ${esc(GA.pipe.etape(retour).label)} ».</p>${champsAction('Reprendre contact')}
-      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Rouvrir</button></div></form>`);
+    const m = modal('Relancer ce dossier', `<form id="ro-form" novalidate><p>Le dossier reviendra à l’étape « ${esc(GA.pipe.etape(retour).label)} ».</p>${champsAction('Reprendre contact')}
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Relancer le dossier</button></div></form>`);
     bindQuick(m);
     $('#ro-form', m.el).addEventListener('submit', async ev => {
       ev.preventDefault();
-      if (await run(() => GA.svc.rouvrir(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier rouvert'); }
+      if (await run(() => GA.svc.rouvrir(p, { prochaine_action: $('#pa-act', m.el).value, date_relance: $('#pa-date', m.el).value }))) { m.close(); await after(p, 'Dossier relancé'); }
     });
   }
   function transmettre(p) {
@@ -3305,7 +3616,7 @@ GA.pipeUI = (function () {
       ev.preventDefault();
       const r = await run(() => GA.svc.installer(p, { nom: $('#in-nom', m.el).value, date_installation: $('#in-date', m.el).value, commune: $('#in-com', m.el).value,
         infos: $('#in-inf', m.el).value, lat: p.lat, lon: p.lon }));
-      if (r) { m.close(); await after(p, 'Site installé et ajouté au réseau 🎉'); }
+      if (r) { m.close(); await after(p); GA.elan.celebrer('installe', p); }
     });
   }
 
@@ -3313,6 +3624,7 @@ GA.pipeUI = (function () {
     $$('[data-act]', root).forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.act;
       if (a === 'suivante') etape(p, b.dataset.cible);
+      else if (a === 'fait') GA.elan.fait(p);
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));
@@ -3566,7 +3878,7 @@ GA.panel = (function () {
   });
 
   return {
-    async open(id) { currentId = id; el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
+    async open(id) { currentId = id; try { GA.elan.suivre(id); } catch (e) {} el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
     close, markActive, zoneSummary,
     current: () => currentId,
   };
@@ -3803,10 +4115,11 @@ GA.adminView = (function () {
     const s = GA.pipe.seuils(), r = await GA.moteur.getReglages();
     $('#admin-tab').innerHTML = `<div class="bord-grid">
       <section class="card"><h2>Pipeline commercial</h2><form id="rg-seuils" class="reglages">
-        <label class="tfld"><span>Seuil de « potentiel élevé » (matrice de priorisation, sur 100)</span><input id="rs-pot" type="number" min="0" max="100" value="${s.potentiel_eleve}"></label>
+        <label class="tfld"><span>Seuil de « fort potentiel » (sur 100)</span><input id="rs-pot" type="number" min="0" max="100" value="${s.potentiel_eleve}"></label>
         <label class="tfld"><span>Dossier immobile après (jours sans activité)</span><input id="rs-imm" type="number" min="1" value="${s.immobile_jours}"></label>
         <label class="tfld"><span>Délai de relance proposé (jours)</span><input id="rs-rel" type="number" min="1" value="${s.relance_jours}"></label>
-        <label class="tfld"><span>Réexamen d’un blocage proposé après (jours)</span><input id="rs-ree" type="number" min="1" value="${s.reexamen_jours}"></label>
+        <label class="tfld"><span>Reprise d’un dossier en pause proposée après (jours)</span><input id="rs-ree" type="number" min="1" value="${s.reexamen_jours}"></label>
+        <label class="tfld"><span>Objectif hebdomadaire d’actions utiles (cockpit)</span><input id="rs-heb" type="number" min="1" value="${s.objectif_hebdo}"></label>
         <div class="modal-actions"><button class="btn primary">Enregistrer</button></div></form></section>
       <section class="card"><h2>Moteur de score</h2><form id="rg-moteur" class="reglages">
         <label class="tfld"><span>Malus si un distributeur du réseau est à moins de (km / points)</span><span><input id="rg-k1" type="number" step="0.5" style="width:70px" value="${r.proximite[0] ? r.proximite[0].km : 1.5}"> km → <input id="rg-p1" type="number" style="width:70px" value="${r.proximite[0] ? r.proximite[0].pts : -10}"> pts</span></label>
@@ -3815,7 +4128,7 @@ GA.adminView = (function () {
         <div class="modal-actions"><button class="btn primary">Enregistrer</button></div></form></section></div>`;
     $('#rg-seuils').addEventListener('submit', async e => {
       e.preventDefault();
-      const v = { potentiel_eleve: +$('#rs-pot').value || 60, immobile_jours: +$('#rs-imm').value || 21, relance_jours: +$('#rs-rel').value || 7, reexamen_jours: +$('#rs-ree').value || 30 };
+      const v = { potentiel_eleve: +$('#rs-pot').value || 60, immobile_jours: +$('#rs-imm').value || 21, relance_jours: +$('#rs-rel').value || 7, reexamen_jours: +$('#rs-ree').value || 30, objectif_hebdo: +$('#rs-heb').value || 5 };
       if (await run(() => GA.svc.saveSeuils(v).then(() => true), 'Réglages enregistrés')) render();
     });
     $('#rg-moteur').addEventListener('submit', async e => {
@@ -4009,15 +4322,15 @@ GA.relancesView = (function () {
 
   function row(p, kind) {
     const me = GA.auth.current(), ed = GA.perm.canEditProspect(me, p), u = userById(p.responsable_id);
-    const when = kind === 'retard' ? `<span class="late">${fmtDate(p.date_relance)} · ${late(p.date_relance)}</span>`
-      : kind === 'bloques' ? `<span class="late">Bloqué · réexamen ${fmtDate(p.reexamen_le)}</span> · ${esc((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || '')}`
+    const when = kind === 'retard' ? `<span class="late">Prévu ${late(p.date_relance)} (${fmtDate(p.date_relance)})</span>`
+      : kind === 'bloques' ? `<span class="late">Reprise prévue le ${fmtDate(p.reexamen_le)}</span> · ${esc((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || '')}`
       : (kind === 'sans' || kind === 'sansAction') ? '<span class="muted">Aucune date</span>' : fmtDate(p.date_relance);
     return `<div class="rel-row" data-id="${esc(p.id)}" tabindex="0">
       <div class="rel-main"><div class="rel-t"><b>${esc(p.nom)}</b> ${zoneChip(p.zone_id)} ${statutPill(p.statut)}</div>
-        <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine action non définie</span>'}</div>
+        <div class="rel-n">${p.prochaine_action ? esc(p.prochaine_action) : '<span class="muted">Prochaine étape à définir</span>'}</div>
         <div class="rel-m">${when} · ${avatar(u, 'sm')} ${u ? esc(u.nom) : '<span class="muted">Non attribuée</span>'}${p.commune ? ' · ' + esc(p.commune) : ''}</div></div>
-      ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Réexaminer</button>'
-        : `<button class="btn primary" data-done>Fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
+      ${ed ? `<div class="rel-a">${kind === 'bloques' ? '<button class="btn primary" data-debloquer>Reprendre</button>'
+        : `<button class="btn primary" data-done>C’est fait</button>${(kind !== 'sans' && kind !== 'sansAction') ? `<button class="btn" data-snooze="1">+1 j</button><button class="btn" data-snooze="7">+7 j</button>` : `<button class="btn" data-plan>Planifier</button>`}`}</div>` : ''}
     </div>`;
   }
 
@@ -4031,14 +4344,15 @@ GA.relancesView = (function () {
     if (!who) who = GA.store.prospects.some(p => p.responsable_id === GA.auth.current().id) ? 'me' : 'all';
     $$('#rel-who button').forEach(b => b.classList.toggle('on', b.dataset.who === who));
     const g = groups();
-    $('#rel-count').textContent = (g.retard.length + g.jour.length) ? `${g.retard.length} en retard · ${g.jour.length} aujourd’hui` : 'Rien d’urgent';
+    const n = g.retard.length + g.jour.length;
+    $('#rel-count').textContent = n ? `${n} action${n > 1 ? 's' : ''} à mener aujourd’hui` : 'Tout est à jour pour aujourd’hui 👌';
     $('#rel-body').innerHTML =
-      section('En retard', g.retard, 'retard', 'Aucune relance en retard.') +
-      section('Aujourd’hui', g.jour, 'jour', 'Aucune relance prévue aujourd’hui.') +
-      section('Blocages à réexaminer', g.bloques, 'bloques', '') +
-      section('Dossiers sans prochaine action', g.sansAction, 'sansAction', '') +
+      section('Aujourd’hui', g.jour, 'jour', 'Rien de prévu aujourd’hui : profitez-en pour prendre de l’avance.') +
+      section('À relancer', g.retard, 'retard', 'Toutes les relances sont à jour.') +
+      section('Dossiers en pause à reprendre', g.bloques, 'bloques', '') +
+      section('Prochaine étape à définir', g.sansAction, 'sansAction', '') +
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
-      section('Dossiers en cours sans date de relance', g.sans, 'sans', '');
+      section('En cours, sans date', g.sans, 'sans', '');
     bind();
   }
 
@@ -4047,7 +4361,7 @@ GA.relancesView = (function () {
       const p = GA.store.prospects.find(x => x.id === r.dataset.id);
       r.addEventListener('click', e => { if (!e.target.closest('button')) GA.app.openProspect(p.id); });
       r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) GA.app.openProspect(p.id); });
-      const done = $('[data-done]', r); if (done) done.addEventListener('click', () => doneDialog(p, true));
+      const done = $('[data-done]', r); if (done) done.addEventListener('click', () => GA.elan.fait(p));
       const plan = $('[data-plan]', r); if (plan) plan.addEventListener('click', () => doneDialog(p, false));
       const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => GA.app.openProspect(p.id));
       $$('[data-snooze]', r).forEach(b => b.addEventListener('click', async () => {
@@ -4079,8 +4393,8 @@ GA.relancesView = (function () {
     $('#rd-form', m.el).addEventListener('submit', async e => {
       e.preventDefault();
       const ok = await run(async () => {
-        if (withExchange) await GA.svc.addExchange(p.id, { type, date: GA.svc.today(), commentaire: $('#rd-text', m.el).value });
         if (!$('#rd-next', m.el).value.trim()) throw new Error('Indiquez la prochaine action.');
+        if (withExchange) await GA.svc.addExchange(p.id, { type, date: GA.svc.today(), commentaire: $('#rd-text', m.el).value });
         return GA.svc.updateProspect(p.id, { prochaine_action: $('#rd-next', m.el).value, date_relance: $('#rd-date', m.el).value });
       }, withExchange ? 'Relance enregistrée' : 'Relance planifiée');
       if (ok) { m.close(); await GA.app.reload(); }
@@ -4673,95 +4987,299 @@ GA.opportunitesView = (function () {
 
 </script>
 <script>
+/* js/ui/elan.js */
+/* Élan commercial : action du moment, progression, victoires, célébrations, reprise de la tâche interrompue.
+   Principes : récompenser les actions utiles et les résultats (pas le temps passé), ne jamais culpabiliser,
+   toujours proposer une action possible, ne pas transformer une mauvaise nouvelle en bonne. */
+window.GA = window.GA || {};
+
+GA.elan = (function () {
+  const { $, $$, esc, run, modal, fmtDate } = GA.ui;
+  const UTILES = ['appel', 'email', 'rdv', 'visite', 'proposition'];
+  const LS_REPRISE = 'ga.reprise.v1';
+  let cache = { ex: [], ev: [], t: 0 };
+
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const jourDe = s => String(s || '').slice(0, 10);
+  const lundi = () => { const d = new Date(); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d; };
+  const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const prenom = u => (u && u.nom ? u.nom.split(' ')[0] : '');
+
+  async function charger(force) {
+    if (!force && Date.now() - cache.t < 20000) return cache;
+    const [ex, ev] = await Promise.all([GA.svc.listExchanges().catch(() => []), GA.svc.listEvenements().catch(() => [])]);
+    cache = { ex, ev, t: Date.now() };
+    return cache;
+  }
+  const invalider = () => { cache.t = 0; };
+
+  // Actions utiles d'un utilisateur : échanges commerciaux, étapes franchies, interlocuteurs ajoutés.
+  function actions(uid, d) {
+    const out = [];
+    for (const e of d.ex) if (e.auteur_id === uid && UTILES.includes(e.type)) out.push({ date: jourDe(e.date), kind: e.type, pid: e.prospect_id });
+    for (const e of d.ev) {
+      if (e.auteur_id !== uid) continue;
+      if (e.type === 'statut' && e.apres && e.avant && e.apres.statut !== 'abandonne' && GA.pipe.ordre(e.apres.statut) > GA.pipe.ordre(e.avant.statut)) out.push({ date: jourDe(e.created_at), kind: 'etape', to: e.apres.statut, pid: e.prospect_id });
+      if (e.type === 'contact_ajout') out.push({ date: jourDe(e.created_at), kind: 'contact', pid: e.prospect_id });
+    }
+    return out;
+  }
+
+  function stats(uid, d) {
+    const a = actions(uid, d), l = lundi(), today = GA.svc.today();
+    const jours = [...Array(7)].map((_, i) => { const k = iso(plus(l, i)); return { k, n: a.filter(x => x.date === k).length, lab: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], today: k === today }; });
+    const debutSem = iso(l), depuis30 = iso(plus(new Date(), -30));
+    const sem = a.filter(x => x.date >= debutSem);
+    const m30 = a.filter(x => x.date >= depuis30);
+    const actifs30 = new Set(m30.map(x => x.date)).size;
+    return {
+      semaine: sem.length, jours, joursActifsSemaine: jours.filter(j => j.n).length, actifs30,
+      contacts30: m30.filter(x => x.kind === 'contact' || (x.kind === 'etape' && x.to === 'interlocuteur')).length,
+      rdv30: m30.filter(x => x.kind === 'rdv' || x.kind === 'visite').length,
+      propositions30: m30.filter(x => x.kind === 'proposition').length,
+      objectif: Math.max(1, +(GA.pipe.seuils().objectif_hebdo || 5)),
+    };
+  }
+
+  // Victoires récentes de l'équipe (21 jours) : uniquement des avancées réelles.
+  function victoires(d) {
+    const depuis = iso(plus(new Date(), -21)), out = [];
+    const nom = id => (GA.store.prospects.find(p => p.id === id) || {}).nom;
+    const qui = id => prenom(GA.store.users.find(u => u.id === id));
+    for (const e of d.ev) {
+      if (jourDe(e.created_at) < depuis || !nom(e.prospect_id)) continue;
+      if (e.type === 'statut' && e.apres && e.avant && GA.pipe.ordre(e.apres.statut) > GA.pipe.ordre(e.avant.statut) && GA.pipe.ordre(e.apres.statut) >= 3 && e.apres.statut !== 'abandonne') {
+        const s = e.apres.statut;
+        out.push({ t: e.created_at, pid: e.prospect_id, ic: s === 'signe' || s === 'installe' ? '★' : '↗', g: s === 'signe' || s === 'installe',
+          txt: { interlocuteur: 'Contact identifié', discussion: 'Échange engagé', negociation: 'Négociation ouverte', accord: 'Accord obtenu', signe: 'Emplacement signé', installe: 'Distributeur installé' }[s] || GA.pipe.etape(s).label, qui: qui(e.auteur_id) });
+      }
+      if (e.type === 'contact_modif' && e.apres && ['interesse', 'tres_interesse'].includes(e.apres.interet) && (!e.avant || e.avant.interet !== e.apres.interet))
+        out.push({ t: e.created_at, pid: e.prospect_id, ic: '♥', txt: (e.apres.nom || e.apres.entreprise || 'L’interlocuteur') + ' est intéressé', qui: qui(e.auteur_id) });
+      if (e.type === 'proposition') out.push({ t: e.created_at, pid: e.prospect_id, ic: '€', txt: 'Proposition envoyée', qui: qui(e.auteur_id) });
+    }
+    for (const x of d.ex) if ((x.type === 'rdv' || x.type === 'visite') && jourDe(x.date) >= depuis && nom(x.prospect_id))
+      out.push({ t: x.date + 'T12:00:00', pid: x.prospect_id, ic: '◷', txt: x.type === 'rdv' ? 'Rendez-vous réalisé' : 'Visite sur place', qui: qui(x.auteur_id) });
+    return out.sort((a, b) => String(b.t).localeCompare(String(a.t))).map(v => Object.assign(v, { nom: nom(v.pid) }));
+  }
+
+  /* ---------- Action du moment ---------- */
+  // Candidats classés : ce qui rapproche le plus vite d'une signature passe en premier.
+  function meilleuresActions() {
+    const me = GA.auth.current(), today = GA.svc.today();
+    const mine = GA.store.prospects.filter(p => GA.pipe.estOuvert(p) && (p.responsable_id === me.id || !p.responsable_id));
+    const out = [];
+    const add = (p, poids, titre, pourquoi, cta) => out.push({ p, poids: poids + GA.pipe.rangSignature(p) / 10000, titre, pourquoi, cta });
+    for (const p of mine) {
+      const o = GA.pipe.ordre(p.statut), pr = GA.pipe.principal(p), due = !p.bloque && p.date_relance && p.date_relance <= today;
+      const action = String(p.prochaine_action || '').trim();
+      if (p.statut === 'signe') { add(p, 95, 'Planifier l’installation', 'Le contrat est signé : l’installation fait entrer le site dans le réseau.', 'ouvrir'); continue; }
+      if (GA.pipe.aReexaminer(p)) { add(p, 60 + o, 'Reprendre le dossier mis en pause', 'La date de reprise prévue est arrivée.', 'ouvrir'); continue; }
+      if (p.bloque) continue;
+      if (due && o >= 5) { add(p, 90 + o, action || 'Relancer pour conclure', (o === 6 ? 'Accord obtenu' : 'Négociation ouverte') + ' : chaque relance rapproche de la signature.', 'fait'); continue; }
+      if (due) { add(p, 70 + o, action || 'Relancer ' + (pr ? pr.nom || pr.entreprise : 'le contact'), p.date_relance < today ? 'Relance prévue le ' + fmtDate(p.date_relance) + ' : c’est le bon moment.' : 'Relance prévue aujourd’hui.', 'fait'); continue; }
+      if (!action) { add(p, 50 + o * 2, 'Définir la prochaine étape', 'Une prochaine action claire, et le dossier avance tout seul dans les relances.', 'ouvrir'); continue; }
+      if (pr && o >= 3 && pr.interet === 'non_exprime') add(p, 40 + o, 'Recueillir l’avis de ' + (pr.nom || pr.entreprise), 'Savoir s’il est intéressé suffit pour en faire une belle opportunité.', 'ouvrir');
+      else if (o <= 2 && !GA.pipe.contactsDe(p).length) add(p, 20 + (GA.pipe.potentielInfo(p).niveau === 'fort' ? 10 : 0), 'Trouver qui décide', 'Propriétaire, exploitant ou gestionnaire : un nom suffit pour démarrer.', 'ouvrir');
+      else add(p, 30 + o, action, p.date_relance ? 'Prévu le ' + fmtDate(p.date_relance) + ' : vous pouvez prendre de l’avance.' : 'Prochaine étape du dossier.', 'fait');
+    }
+    return out.sort((a, b) => b.poids - a.poids);
+  }
+
+  /* ---------- « C'est fait » : compte rendu rapide + suite ---------- */
+  const SUITE = {
+    repere: 'Identifier le propriétaire ou l’exploitant', qualifie: 'Appeler le décideur pour présenter le concept', interlocuteur: 'Obtenir un premier échange',
+    discussion: 'Fixer un rendez-vous sur place', negociation: 'Envoyer ou ajuster la proposition', accord: 'Préparer la convention', signe: 'Planifier l’installation',
+  };
+  function fait(p, opts) {
+    opts = opts || {};
+    let type = 'appel';
+    const quick = [[1, 'Demain'], [3, '+3 j'], [7, '+1 sem.'], [14, '+2 sem.']];
+    const s = GA.pipe.seuils();
+    const suivante = GA.STATUTS.find(x => x.ordre === GA.pipe.ordre(p.statut) + 1 && x.ouvert);
+    const m = modal(opts.titre || 'C’est fait 👍', `
+      <p class="muted" style="margin-top:0"><b>${esc(p.nom)}</b>${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</p>
+      <form id="fa-form" novalidate>
+        <div class="ex-types" id="fa-types">${GA.TYPES_ECHANGE.filter(t => t.key !== 'note').map(t => `<button type="button" class="chip ${t.key === type ? 'on' : ''}" data-type="${t.key}">${t.icon} ${t.label}</button>`).join('')}</div>
+        <label class="fld"><span>En une phrase, ce qui s’est passé</span><textarea id="fa-text" rows="2" class="notes" placeholder="Ex. : le gérant est intéressé, il en parle à sa direction"></textarea></label>
+        <label class="fld"><span>Et ensuite ?</span><input id="fa-next" value="${esc(SUITE[p.statut] || '')}"></label>
+        <div class="two"><label class="fld"><span>Quand</span><input id="fa-date" type="date" value="${GA.pipe.plusJours(s.relance_jours)}"></label>
+          <div class="quick" style="align-self:end;margin:0 0 12px">${quick.map(([n, l]) => `<button type="button" class="chip" data-add="${n}">${l}</button>`).join('')}</div></div>
+        ${suivante && GA.perm.canEditProspect(GA.auth.current(), p) ? `<label class="chk"><input type="checkbox" id="fa-step"> Le dossier passe à « ${esc(suivante.label)} »</label>` : ''}
+        <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div>
+      </form>`);
+    $$('#fa-types .chip', m.el).forEach(c => c.addEventListener('click', () => { type = c.dataset.type; $$('#fa-types .chip', m.el).forEach(x => x.classList.toggle('on', x === c)); }));
+    $$('[data-add]', m.el).forEach(b => b.addEventListener('click', () => { $('#fa-date', m.el).value = GA.pipe.plusJours(+b.dataset.add); }));
+    $('#fa-text', m.el).focus();
+    $('#fa-form', m.el).addEventListener('submit', async e => {
+      e.preventDefault();
+      const texte = $('#fa-text', m.el).value.trim(), next = $('#fa-next', m.el).value.trim(), date = $('#fa-date', m.el).value;
+      if (!texte) { GA.ui.toast('Une phrase suffit pour garder la trace.', 'err'); return; }
+      if (!next) { GA.ui.toast('Indiquez la suite, même courte.', 'err'); return; }
+      const step = $('#fa-step', m.el) && $('#fa-step', m.el).checked;
+      const ok = await run(async () => {
+        await GA.svc.addExchange(p.id, { type, date: GA.svc.today(), commentaire: texte });
+        if (step) {
+          const manq = GA.pipe.manques(p, suivante.key);
+          if (manq.length) { await GA.svc.updateProspect(p.id, { prochaine_action: next, date_relance: date }); return { manq }; }
+          await GA.svc.changerEtape(p, suivante.key, { prochaine_action: next, date_relance: date, commentaire: '' });
+          return { etape: suivante.key };
+        }
+        await GA.svc.updateProspect(p.id, { prochaine_action: next, date_relance: date });
+        return {};
+      });
+      if (!ok) return;
+      m.close(); invalider();
+      await GA.app.reload({ keepPanel: true });
+      if (ok.etape) celebrer(ok.etape, p);
+      else {
+        const st = stats(GA.auth.current().id, await charger(true));
+        GA.ui.toast(ok.manq ? 'Action enregistrée. Pour changer d’étape : ' + ok.manq.join(' ; ') : (st.semaine >= st.objectif ? `Action enregistrée · ${st.semaine} cette semaine, objectif atteint` : `Action enregistrée · ${st.semaine}/${st.objectif} cette semaine`), ok.manq ? '' : 'win');
+      }
+      if (opts.apres) opts.apres();
+    });
+  }
+
+  /* ---------- Célébrations ---------- */
+  const MESSAGES = {
+    qualifie: 'Emplacement qualifié. Prochaine étape : trouver qui décide.',
+    interlocuteur: 'Contact identifié. Le plus dur est souvent de commencer.',
+    discussion: 'Échange engagé : c’est ici que tout se joue.',
+    negociation: 'Négociation ouverte. La signature se rapproche.',
+    accord: 'Accord obtenu ! Plus qu’une signature.',
+  };
+  function celebrer(cible, p) {
+    invalider();
+    if (cible === 'signe' || cible === 'installe') return fete(cible, p);
+    GA.ui.toast(MESSAGES[cible] || 'Étape : ' + GA.pipe.etape(cible).label, MESSAGES[cible] ? 'win' : '');
+  }
+  function fete(cible, p) {
+    const reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const signes = GA.store.prospects.filter(x => x.statut === 'signe' || x.statut === 'installe').length;
+    const el = document.createElement('div');
+    el.className = 'celebr';
+    const couleurs = ['#d79a1e', '#2f9e5b', '#263F1F', '#e8b64a', '#4a7a39'];
+    el.innerHTML = `${reduit ? '' : `<div class="confetti">${[...Array(70)].map(() => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * 5)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>`}
+      <div class="box"><div class="big">${cible === 'signe' ? '🎉' : '🍕'}</div>
+        <h2>${cible === 'signe' ? 'Emplacement signé !' : 'Distributeur installé !'}</h2>
+        <p><b>${esc(p.nom)}</b><br>${cible === 'signe' ? `${signes} signature${signes > 1 ? 's' : ''} au compteur. Prochaine étape : planifier l’installation.` : 'Le site rejoint le réseau GRAFFAGNINO.'}</p>
+        <button class="btn primary lg">Continuer</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.querySelector('button').addEventListener('click', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    setTimeout(close, 12000);
+  }
+
+  /* ---------- Reprise ---------- */
+  function suivre(id) { try { localStorage.setItem(LS_REPRISE, JSON.stringify({ id, t: Date.now() })); } catch (e) {} }
+  function reprise() {
+    try {
+      const r = JSON.parse(localStorage.getItem(LS_REPRISE) || 'null');
+      if (!r || Date.now() - r.t > 7 * 86400000) return null;
+      const p = GA.store.prospects.find(x => x.id === r.id);
+      return p && GA.pipe.estOuvert(p) ? { p, t: r.t } : null;
+    } catch (e) { return null; }
+  }
+
+  return { charger, invalider, actions, stats, victoires, meilleuresActions, fait, celebrer, suivre, reprise, prenom };
+})();
+
+</script>
+<script>
 /* js/ui/dashboard-view.js */
-/* Tableau de bord (cockpit) : où en est l'objectif, que faire aujourd'hui, où concentrer l'effort.
-   Aucune probabilité de signature : on montre des faits (étapes, intérêt, blocages, dates) et le potentiel géographique séparément. */
+/* Cockpit : mon objectif, mon action du moment, mes opportunités, mes victoires, ma progression.
+   Une seule action principale (l'action du moment). La vue d'équipe détaillée reste disponible, repliée.
+   Aucune probabilité de signature : des faits (étapes, intérêt, dates) et le potentiel géographique à part. */
 window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let exchanges = [];
+  let data = { ex: [], ev: [] }, idx = 0;
 
-  const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
   const plur = (n, s, p) => n + ' ' + (n > 1 ? (p || s + 's') : s);
+  const typoIc = p => (GA.TYPOLOGIES.find(t => t.key === p.typologie) || {}).icon || '';
+  const tel = c => c && c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ''))}">📞 ${esc(c.telephone)}</a>` : c && c.email ? `<a href="mailto:${esc(c.email)}">✉ Écrire</a>` : '';
 
-  function tile(label, value, sub, cls, act) {
-    return `<${act ? 'button' : 'div'} class="kpi ${cls || ''}${act ? ' kpi-btn' : ''}" ${act || ''}><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div>${sub ? `<div class="kpi-s">${sub}</div>` : ''}</${act ? 'button' : 'div'}>`;
+  /* A. Mon objectif */
+  function objectifHtml(P) {
+    const o = (GA.store.objectifs || []).find(x => x.statut === 'actif') || (GA.store.objectifs || []).find(x => x.statut === 'atteint');
+    const list = o ? P.filter(p => p.objectif_id === o.id || !p.objectif_id) : P;
+    const cible = o ? Math.max(1, o.cible || 1) : 1;
+    const signes = list.filter(gagne).length, pct = Math.min(100, Math.round(100 * signes / cible));
+    const ouverts = list.filter(GA.pipe.estOuvert);
+    const n = min => ouverts.filter(p => GA.pipe.ordre(p.statut) >= min).length;
+    const etapes = [['Opportunités en cours', ouverts.length], ['Échanges engagés', n(4)], ['Négociations ouvertes', n(5)], ['Accords obtenus', n(6)]];
+    const cle = ouverts.filter(p => p.prochaine_action).sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a))[0];
+    const j = o && joursAvant(o.date_cible);
+    if (!o) return `<section class="ck-goal"><div class="eyebrow">Mon objectif</div><h2>Fixez votre prochain objectif</h2>
+      <p class="foot">Un objectif de signatures donne le cap au cockpit. ${GA.perm.isAdmin(GA.auth.current()) ? '<button class="link" data-admin="objectifs">Définir un objectif →</button>' : 'Demandez-le à l’administrateur.'}</p></section>`;
+    return `<section class="ck-goal"><div class="eyebrow">Mon objectif${o.date_cible ? ' · repère ' + fmtDate(o.date_cible) + (j >= 0 ? ' (' + plur(j, 'jour') + ')' : '') : ''}</div>
+      <h2>${esc(o.nom)}</h2>
+      <div class="ck-goal-row"><div class="ring" style="--p:${Math.max(pct, signes ? pct : 3)}"><div><b>${signes}/${cible}</b><small>signé${cible > 1 ? 's' : ''}</small></div></div>
+        <div class="ck-path">${etapes.map(([l, v]) => `<div class="stp ${v ? 'ok' : ''}"><i>${v ? '✓' : '·'}</i>${l}<b>${v}</b></div>`).join('')}</div></div>
+      <div class="foot">${signes >= cible ? 'Objectif atteint 🎉 Bravo. La prospection continue : pensez au prochain objectif.'
+        : cle ? `Prochaine étape importante : <button class="link" data-open="${esc(cle.id)}">${esc(cle.prochaine_action)} · ${esc(cle.nom)}</button>${cle.date_relance ? ' · ' + fmtDate(cle.date_relance) : ''}`
+        : 'Chaque emplacement repéré est un point de départ.'}</div></section>`;
   }
 
-  // 1. L'objectif commercial (la date cible est un repère, la prospection continue après).
-  function objectifsHtml(P) {
-    const obs = (GA.store.objectifs || []).filter(o => o.statut === 'actif' || o.statut === 'atteint');
-    if (!obs.length) return `<section class="card"><h2>Objectif commercial</h2><p class="muted">Aucun objectif actif. ${GA.perm.isAdmin(GA.auth.current()) ? '<a href="#admin">Définir un objectif</a>' : ''}</p></section>`;
-    return obs.map(o => {
-      const list = P.filter(p => p.objectif_id === o.id);
-      const signes = list.filter(gagne).length, installes = list.filter(p => p.statut === 'installe').length;
-      const cible = Math.max(1, o.cible || 1), pct = Math.min(100, Math.round(100 * signes / cible));
-      const proches = list.filter(p => ['negociation', 'accord'].includes(p.statut));
-      const avances = list.filter(p => GA.pipe.estOuvert(p) && GA.pipe.avancement(p).avance);
-      const j = joursAvant(o.date_cible);
-      const sect = (GA.store.secteurs || []).find(s => s.id === o.secteur_id);
-      const echeance = o.date_cible ? (j >= 0 ? `repère au ${fmtDate(o.date_cible)} · ${plur(j, 'jour')}` : `repère du ${fmtDate(o.date_cible)} dépassé`) : 'sans date repère';
-      return `<section class="card obj-card"><h2>${esc(o.nom)} ${sect ? `<span class="muted small">· ${esc(sect.nom)}</span>` : ''}
-          ${o.statut === 'atteint' || signes >= cible ? '<span class="tag ok">atteint</span>' : ''}</h2>
-        <div class="obj-row"><div class="obj-big"><b>${signes}</b><span>/ ${cible} signé${cible > 1 ? 's' : ''}</span></div>
-          <div class="obj-bar"><span style="width:${pct}%"></span></div>
-          <div class="muted small">${plur(installes, 'installé')} · ${echeance}</div></div>
-        <div class="obj-facts">
-          <button class="link" data-goto='${JSON.stringify({ vue: 'ouverts' })}'>${plur(proches.length, 'dossier')} en négociation ou accord</button>
-          <span>·</span><span>${plur(avances.length, 'dossier avancé', 'dossiers avancés')} (intérêt exprimé, décideur, non bloqué)</span>
-        </div>
-        ${proches.length ? `<ul class="obj-list">${proches.sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a)).slice(0, 4).map(ligne).join('')}</ul>` : ''}
-        <p class="hint">La date repère sert à se fixer un rythme ; la prospection continue au-delà.</p></section>`;
-    }).join('');
+  /* B. Mon action du moment */
+  function maintenantHtml() {
+    const c = GA.elan.meilleuresActions();
+    if (!c.length) return `<section class="ck-now"><div class="eyebrow">Mon action du moment</div><h2>Trouver de nouveaux emplacements</h2>
+      <p class="why">Aucune action en attente sur vos dossiers. Une étude de sourcing propose en quelques minutes les meilleurs lieux autour du laboratoire.</p>
+      <div class="acts"><button class="btn primary lg" data-route="opp">Lancer une étude</button><button class="btn lg" data-new>Ajouter un emplacement</button></div></section>`;
+    const a = c[idx % c.length], p = a.p, pr = GA.pipe.principal(p), pot = GA.pipe.potentielInfo(p);
+    return `<section class="ck-now"><div class="eyebrow">Mon action du moment</div>
+      <h2>${esc(a.titre)}</h2>
+      <p class="why">${typoIc(p)} <b>${esc(p.nom)}</b> · ${esc(GA.pipe.etape(p.statut).label)}${pot.niveau === 'fort' ? ' · <span class="pot fort">★ Fort potentiel</span>' : ''}<br>${esc(a.pourquoi)}</p>
+      ${pr ? `<div class="who">${avatar({ nom: pr.nom || pr.entreprise })}<div><b>${esc(pr.nom || pr.entreprise)}</b>${pr.fonction || (pr.nom && pr.entreprise) ? `<div class="small muted">${esc(pr.fonction || pr.entreprise)}</div>` : ''}</div>${tel(pr)}</div>` : ''}
+      <div class="acts">${a.cta === 'fait' ? `<button class="btn primary lg" data-fait="${esc(p.id)}">C’est fait</button><button class="btn lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`
+        : `<button class="btn primary lg" data-open="${esc(p.id)}">Ouvrir le dossier</button>`}
+        ${c.length > 1 ? `<button class="btn ghost alt" data-autre>Autre idée ↻ <span class="muted small">${(idx % c.length) + 1}/${c.length}</span></button>` : ''}</div></section>`;
   }
 
-  function ligne(p) {
-    const pr = GA.pipe.principal(p), pot = GA.pipe.potentiel(p);
-    const int = pr ? GA.INTERETS.find(i => i.key === pr.interet) : null;
-    return `<li><button class="link" data-open="${esc(p.id)}">${esc(p.nom)}</button> ${GA.ui.statutPill(p.statut)}
-      ${pot ? `<span class="muted small">${pot.total}/100</span>` : ''} ${int ? `<span class="pill" style="--c:${int.color}">${esc(int.label)}</span>` : ''}
-      ${p.bloque ? '<span class="tag warn">bloqué</span>' : ''}
-      <span class="muted small">${p.prochaine_action ? '→ ' + esc(p.prochaine_action) : '<span class="danger-t">sans prochaine action</span>'}${p.date_relance ? ' · ' + fmtDate(p.date_relance) : ''}</span></li>`;
+  /* C. Mes opportunités */
+  function opportunitesHtml(P) {
+    const me = GA.auth.current();
+    const list = P.filter(p => GA.pipe.estOuvert(p) && !p.bloque).sort((a, b) => (b.responsable_id === me.id) - (a.responsable_id === me.id) || GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a)).slice(0, 5);
+    const pause = P.filter(p => GA.pipe.estOuvert(p) && p.bloque).length;
+    return `<section class="ck-sec"><header><h2>Mes opportunités</h2><span class="muted small">les plus proches de la signature</span><button class="link" data-route="crm">Tout le pipeline →</button></header>
+      ${list.length ? `<div class="opp-list">${list.map(p => {
+        const s = GA.pipe.etape(p.statut), k = GA.pipe.categorie(p), pot = GA.pipe.potentielInfo(p);
+        return `<button class="opp-it" data-open="${esc(p.id)}"><span class="stg" style="--c:${s.color}">${typoIc(p) || s.ordre}</span>
+          <span><span class="t">${esc(p.nom)}</span><span class="s">${esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span></span>
+          <span class="r">${k === 'belle' ? `<span class="focus" style="--c:${GA.pipe.CATEGORIES.belle.color}">Belle opportunité</span>` : `<span class="pot ${pot.niveau}">${pot.niveau === 'fort' ? '★ ' : ''}${esc(pot.label)}</span>`}
+          ${p.date_relance ? `<div>${fmtDate(p.date_relance)}</div>` : ''}</span></button>`; }).join('')}</div>`
+        : '<div class="wins-empty">Vos opportunités apparaîtront ici dès le premier emplacement repéré.</div>'}
+      ${pause ? `<p class="small muted" style="margin:10px 0 0">${plur(pause, 'dossier')} en pause, à reprendre à la date prévue (<button class="link" data-goto='${JSON.stringify({ vue: 'ouverts', etat: 'bloque' })}'>voir</button>).</p>` : ''}</section>`;
   }
 
-  // 2. Aujourd'hui.
-  function aujourdhuiHtml(P) {
-    const me = GA.auth.current(), today = GA.svc.today();
-    const mine = P.filter(p => p.responsable_id === me.id);
-    const ouverts = P.filter(GA.pipe.estOuvert);
-    const n = f => ouverts.filter(f).length, nm = f => mine.filter(f).length;
-    const auj = p => GA.pipe.estOuvert(p) && !p.bloque && p.date_relance === today;
-    const vide = p => GA.pipe.estOuvert(p) && !GA.pipe.contactsDe(p).length && GA.pipe.ordre(p.statut) >= 2;
-    const go = (o) => `data-goto='${JSON.stringify(o)}'`;
-    return `<div class="kpis">
-      ${tile('Relances en retard', n(GA.pipe.enRetard), `dont ${nm(GA.pipe.enRetard)} pour vous`, n(GA.pipe.enRetard) ? 'warn' : '', 'data-route="relances"')}
-      ${tile('À faire aujourd’hui', n(auj), `dont ${nm(auj)} pour vous`, '', 'data-route="relances"')}
-      ${tile('Blocages à réexaminer', n(GA.pipe.aReexaminer), 'date de réexamen atteinte', n(GA.pipe.aReexaminer) ? 'warn' : '', 'data-route="relances"')}
-      ${tile('Sans prochaine action', n(GA.pipe.sansAction), 'dossiers en cours', n(GA.pipe.sansAction) ? 'warn' : '', go({ vue: 'ouverts', etat: 'sans_action' }))}
-      ${tile('Immobiles', n(GA.pipe.immobile), `rien depuis ${GA.pipe.seuils().immobile_jours} jours`, '', go({ vue: 'ouverts', etat: 'immobile' }))}
-      ${tile('Sans interlocuteur', n(vide), 'qualifiés sans contact', '', go({ vue: 'ouverts', etat: 'sans_contact' }))}
-    </div>`;
+  /* D. Mes victoires */
+  function victoiresHtml() {
+    const v = GA.elan.victoires(data).slice(0, 6);
+    return `<section class="ck-sec"><header><h2>Mes victoires</h2><span class="muted small">3 dernières semaines</span></header>
+      ${v.length ? `<ul class="wins">${v.map(x => `<li><span class="ic ${x.g ? '' : 'g'}">${x.ic}</span><div><b>${esc(x.txt)}</b> · <button class="link" data-open="${esc(x.pid)}">${esc(x.nom)}</button>
+        <small>${fmtDate(String(x.t).slice(0, 10))}${x.qui ? ' · ' + esc(x.qui) : ''}</small></div></li>`).join('')}</ul>`
+        : '<div class="wins-empty">Vos avancées apparaîtront ici : contact identifié, rendez-vous, négociation ouverte, signature.</div>'}</section>`;
   }
 
-  // 3. Matrice potentiel × avancement.
-  function matriceHtml(P) {
-    const ouverts = P.filter(p => GA.pipe.categorie(p));
-    const by = k => ouverts.filter(p => GA.pipe.categorie(p) === k).sort((a, b) => GA.pipe.rangSignature(b) - GA.pipe.rangSignature(a));
-    const cell = k => { const c = GA.pipe.CATEGORIES[k], l = by(k); return `<div class="mx-cell" style="--c:${c.color}">
-      <button class="mx-h" data-goto='${JSON.stringify({ vue: 'ouverts', cat: k })}'><b>${l.length}</b> ${esc(c.label)}</button>
-      <div class="muted small">${esc(c.aide)}</div>
-      <ul>${l.slice(0, 3).map(p => `<li><button class="link" data-open="${esc(p.id)}">${esc(p.nom)}</button> <span class="muted small">${esc(GA.pipe.etape(p.statut).court || GA.pipe.etape(p.statut).label)}</span></li>`).join('')}${l.length > 3 ? `<li class="muted small">et ${l.length - 3} autre(s)</li>` : ''}</ul></div>`; };
-    const s = GA.pipe.seuils().potentiel_eleve;
-    return `<section class="card"><h2>Où concentrer l’effort <span class="muted small">potentiel de l’emplacement × avancement du dossier</span></h2>
-      <div class="matrice"><div class="mx-axe-y"><span>Potentiel ≥ ${s}</span><span>Potentiel &lt; ${s}</span></div>
-        <div class="mx-grid">${cell('debloquer')}${cell('signer')}${cell('reserve')}${cell('saisir')}</div>
-        <div class="mx-axe-x"><span>Dossier peu avancé</span><span>Dossier avancé</span></div></div>
-      <p class="hint">Deux mesures indépendantes, jamais additionnées. « Avancé » : en discussion ou au-delà, contact principal intéressé, avec pouvoir de décision, sans blocage. Seuil de potentiel réglable en administration.</p></section>`;
+  /* E. Ma progression */
+  function progressionHtml(P) {
+    const s = GA.elan.stats(GA.auth.current().id, data);
+    const max = Math.max(1, ...s.jours.map(j => j.n));
+    const signes = P.filter(gagne).length;
+    const pct = Math.min(100, Math.round(100 * s.semaine / s.objectif));
+    return `<section class="ck-sec"><header><h2>Ma progression</h2><span class="muted small">actions utiles : échanges, étapes franchies, contacts</span></header>
+      <div class="prog"><div class="m"><b>${s.semaine}</b><span>actions cette semaine</span></div><div class="m"><b>${s.contacts30}</b><span>contacts établis · 30 j</span></div>
+        <div class="m"><b>${s.rdv30}</b><span>rendez-vous et visites · 30 j</span></div><div class="m"><b>${signes}</b><span>signature${signes > 1 ? 's' : ''}</span></div></div>
+      <div class="week" aria-label="Actions par jour cette semaine">${s.jours.map(j => `<div class="d ${j.today ? 'today' : ''}" title="${j.n} action(s)"><div class="bar ${j.n ? 'on' : ''}" style="height:${j.n ? 12 + 50 * j.n / max : 6}px"></div>${j.lab}</div>`).join('')}</div>
+      <div class="goalbar"><span>${s.semaine >= s.objectif ? '<b>Objectif de la semaine atteint</b> 👏' : `<b>${s.semaine}/${s.objectif}</b> cette semaine`}</span><div class="tr"><span style="width:${pct}%"></span></div></div>
+      <div class="streak">${s.joursActifsSemaine ? `Actif ${plur(s.joursActifsSemaine, 'jour')} cette semaine` : 'Une action aujourd’hui lance la semaine'} · ${plur(s.actifs30, 'jour actif', 'jours actifs')} sur 30 jours</div></section>`;
   }
 
+  /* Vue d'équipe (repliée) */
   function entonnoirHtml(P) {
     const etapes = GA.STATUTS.filter(s => s.key !== 'abandonne');
     const max = Math.max(1, ...etapes.map(s => P.filter(p => p.statut === s.key).length));
@@ -4770,75 +5288,79 @@ GA.dashboardView = (function () {
     const ab = P.filter(p => p.statut === 'abandonne');
     const motifs = GA.MOTIFS_ABANDON.map(m => [m, ab.filter(p => p.motif_abandon === m.key).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     return `<section class="card"><h2>Pipeline par étape</h2><div class="bars">${bars}</div>
-      <div class="muted small" style="margin-top:10px"><button class="link" data-goto='${JSON.stringify({ statut: 'abandonne' })}'>${plur(ab.length, 'abandon')}</button>${motifs.length ? ' · ' + motifs.map(([m, n]) => esc(m.label.toLowerCase()) + ' : ' + n).join(' · ') : ''}</div></section>`;
+      <div class="muted small" style="margin-top:10px"><button class="link" data-goto='${JSON.stringify({ statut: 'abandonne' })}'>${plur(ab.length, 'dossier')} sans suite</button>${motifs.length ? ' · ' + motifs.map(([m, n]) => esc(m.label.toLowerCase()) + ' : ' + n).join(' · ') : ''}</div></section>`;
   }
-
-  function responsablesHtml(P, ex30) {
+  function equipeHtml(P) {
+    const since = (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().slice(0, 10); })();
+    const ex30 = data.ex.filter(e => e.date >= since);
     const users = GA.store.users.filter(u => u.actif || P.some(p => p.responsable_id === u.id));
     const rows = [...users.map(u => ({ u, list: P.filter(p => p.responsable_id === u.id), ex: ex30.filter(e => e.auteur_id === u.id).length })),
       { u: null, list: P.filter(p => !p.responsable_id), ex: null }].filter(r => r.u || r.list.length);
-    const body = rows.map(({ u, list, ex }) => { const o = list.filter(GA.pipe.estOuvert); const r = o.filter(GA.pipe.enRetard).length, sa = o.filter(GA.pipe.sansAction).length; return `<tr>
+    const body = rows.map(({ u, list, ex }) => { const o = list.filter(GA.pipe.estOuvert); return `<tr>
       <td class="t-user">${avatar(u)} ${u ? esc(u.nom) : '<span class="muted">Non attribués</span>'}</td>
-      <td>${o.length}</td><td>${o.filter(p => GA.pipe.avancement(p).avance).length}</td><td>${list.filter(gagne).length}</td>
-      <td class="${r ? 'late' : ''}">${r}</td><td class="${sa ? 'late' : ''}">${sa}</td><td>${ex == null ? '' : ex}</td></tr>`; }).join('');
-    return `<section class="card"><h2>Par responsable</h2><div class="table-wrap"><table class="crm-table stat-table"><thead><tr><th>Responsable</th><th>En cours</th><th>Avancés</th><th>Signés</th><th>En retard</th><th>Sans action</th><th>Échanges 30 j</th></tr></thead>
-      <tbody>${body || '<tr><td colspan="7" class="muted">Aucun dossier.</td></tr>'}</tbody></table></div></section>`;
-  }
-
-  function zonesHtml(P) {
+      <td>${o.length}</td><td>${o.filter(p => GA.pipe.categorie(p) === 'belle').length}</td><td>${list.filter(gagne).length}</td>
+      <td>${o.filter(GA.pipe.enRetard).length}</td><td>${o.filter(GA.pipe.sansAction).length}</td><td>${ex == null ? '' : ex}</td></tr>`; }).join('');
     const zones = {};
     P.forEach(p => { if (p.zone_id) (zones[p.zone_id] = zones[p.zone_id] || []).push(p); });
-    const rows = Object.entries(zones).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([id, list]) => {
-      const z = GA.svc.zone(id);
+    const zrows = Object.entries(zones).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([id, list]) => {
+      const z = GA.svc.zone(id), zs = GA.store.zonesV2 && GA.store.zonesV2[id];
       const best = list.filter(p => p.statut !== 'abandonne').sort((a, b) => GA.pipe.ordre(b.statut) - GA.pipe.ordre(a.statut))[0];
-      const zs = GA.store.zonesV2 && GA.store.zonesV2[id];
-      return `<tr data-zone="${esc(id)}" tabindex="0"><td>${zoneChip(id)}</td><td>${z ? esc(z.nom) : ''}</td><td class="muted">${z ? esc(z.com) : ''}</td>
-        <td>${zs ? zs.score : '—'}</td><td>${list.length}</td><td>${list.filter(GA.pipe.estOuvert).length}</td><td>${best ? GA.ui.statutPill(best.statut) : '<span class="muted">—</span>'}</td></tr>`;
+      return `<tr data-zone="${esc(id)}" tabindex="0"><td>${zoneChip(id)}</td><td>${z ? esc(z.nom) : ''}</td><td>${zs ? zs.score : '—'}</td><td>${list.length}</td><td>${best ? GA.ui.statutPill(best.statut) : '<span class="muted">—</span>'}</td></tr>`;
     }).join('');
-    return `<section class="card"><h2>Par zone de la carte <span class="muted small">${Object.keys(zones).length} zone(s) travaillée(s) sur ${GA.ZONES.length}</span></h2>
-      <div class="table-wrap"><table class="crm-table stat-table zone-table"><thead><tr><th>Zone</th><th>Nom</th><th>Commune</th><th>Score v2</th><th>Dossiers</th><th>En cours</th><th>Le plus avancé</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="7" class="muted">Aucun dossier rattaché à une zone.</td></tr>'}</tbody></table></div></section>`;
-  }
-
-  function reseauHtml() {
-    const s = GA.store.sites || [];
-    const dist = s.filter(x => x.type === 'distributeur'), labos = s.filter(x => x.type === 'laboratoire');
-    return `<section class="card"><h2>Réseau</h2><p class="small">${plur(dist.filter(x => x.statut === 'en_service').length, 'distributeur')} en service
-      ${dist.some(x => x.statut === 'hypothetique') ? ' · ' + plur(dist.filter(x => x.statut === 'hypothetique').length, 'projet') + ' testé(s)' : ''} · ${plur(labos.length, 'laboratoire')}</p>
-      <ul class="obj-list">${dist.filter(x => x.statut !== 'retire').map(x => `<li>${esc(x.nom)} <span class="muted small">${esc(x.commune || '')}${x.date_installation ? ' · installé le ' + fmtDate(x.date_installation) : ''} · ${esc(x.statut.replace('_', ' '))}</span></li>`).join('')}</ul>
-      <p class="hint">Chaque distributeur en service applique un malus de proximité aux emplacements voisins (cannibalisation).</p></section>`;
+    const dist = (GA.store.sites || []).filter(x => x.type === 'distributeur' && x.statut === 'en_service');
+    return `<details class="ck-team"><summary>Vue d’ensemble de l’équipe, des zones et du réseau</summary>
+      <div class="bord-grid">${entonnoirHtml(P)}
+        <section class="card"><h2>Par responsable</h2><div class="table-wrap"><table class="crm-table stat-table"><thead><tr><th>Responsable</th><th>En cours</th><th>Belles opp.</th><th>Signés</th><th>À relancer</th><th>Étape à définir</th><th>Échanges 30 j</th></tr></thead>
+          <tbody>${body || '<tr><td colspan="7" class="muted">Aucun dossier.</td></tr>'}</tbody></table></div>
+          <p class="small muted" style="margin:12px 0 0">Réseau : ${plur(dist.length, 'distributeur')} en service${dist.length ? ' (' + dist.map(d => esc(d.nom)).join(', ') + ')' : ''}.</p></section></div>
+      <section class="card"><h2>Par zone de la carte</h2><div class="table-wrap"><table class="crm-table stat-table zone-table"><thead><tr><th>Zone</th><th>Nom</th><th>Score v2</th><th>Dossiers</th><th>Le plus avancé</th></tr></thead>
+        <tbody>${zrows || '<tr><td colspan="5" class="muted">Aucun dossier rattaché à une zone.</td></tr>'}</tbody></table></div></section></details>`;
   }
 
   function render() {
-    const P = GA.store.prospects;
-    const since = daysAgo(30), ex30 = exchanges.filter(e => e.date >= since);
+    const P = GA.store.prospects, me = GA.auth.current();
+    const h = new Date().getHours();
+    $('#bord-title').textContent = (h < 18 ? 'Bonjour' : 'Bonsoir') + (GA.elan.prenom(me) ? ' ' + GA.elan.prenom(me) : '');
     const ouverts = P.filter(GA.pipe.estOuvert).length;
-    $('#bord-sub').textContent = `${plur(ouverts, 'dossier')} en cours · ${plur(ex30.length, 'échange')} sur 30 jours`;
-    $('#bord-body').innerHTML = `
-      <div class="bord-grid">${objectifsHtml(P)}${reseauHtml()}</div>
-      <h2 class="bord-q">Aujourd’hui</h2>${aujourdhuiHtml(P)}
-      ${matriceHtml(P)}
-      <div class="bord-grid">${entonnoirHtml(P)}${responsablesHtml(P, ex30)}</div>
-      ${zonesHtml(P)}`;
+    $('#bord-sub').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + plur(ouverts, 'opportunité') + ' en cours';
+    const r = GA.elan.reprise();
+    const team = $('#bord-body details.ck-team'), teamOpen = team && team.open;
+    $('#bord-body').innerHTML = `<div class="ck">
+      ${r ? `<div class="ck-resume">↩ Reprendre là où vous en étiez : <b>${esc(r.p.nom)}</b><button class="btn" data-open="${esc(r.p.id)}">Reprendre</button></div>` : ''}
+      <div class="ck-hero">${objectifHtml(P)}${maintenantHtml()}</div>
+      <div class="ck-grid">${opportunitesHtml(P)}<div class="ck" style="gap:18px">${progressionHtml(P)}${victoiresHtml()}</div></div>
+      ${equipeHtml(P)}</div>`;
+    if (teamOpen) $('#bord-body details.ck-team').open = true;
+    bind();
+  }
 
-    $$('#bord-body [data-goto]').forEach(b => b.addEventListener('click', () => { GA.crmView.setFilters(JSON.parse(b.dataset.goto)); GA.app.go('crm'); }));
-    $$('#bord-body [data-route]').forEach(b => b.addEventListener('click', () => GA.app.go(b.dataset.route)));
-    $$('#bord-body [data-open]').forEach(b => b.addEventListener('click', () => GA.app.openProspect(b.dataset.open)));
-    $$('#bord-body tr[data-zone]').forEach(r => {
+  function bind() {
+    const b = $('#bord-body');
+    $$('[data-goto]', b).forEach(x => x.addEventListener('click', () => { GA.crmView.setFilters(JSON.parse(x.dataset.goto)); GA.app.go('crm'); }));
+    $$('[data-route]', b).forEach(x => x.addEventListener('click', () => GA.app.go(x.dataset.route)));
+    $$('[data-open]', b).forEach(x => x.addEventListener('click', () => GA.app.openProspect(x.dataset.open)));
+    $$('[data-admin]', b).forEach(x => x.addEventListener('click', () => GA.adminView.ouvrir(x.dataset.admin)));
+    $$('[data-new]', b).forEach(x => x.addEventListener('click', () => { GA.app.go('crm'); GA.crmView.newProspect(); }));
+    const autre = $('[data-autre]', b); if (autre) autre.addEventListener('click', () => { idx++; render(); });
+    $$('[data-fait]', b).forEach(x => x.addEventListener('click', () => {
+      const p = GA.store.prospects.find(y => y.id === x.dataset.fait);
+      if (p) GA.elan.fait(p, { apres: () => { idx = 0; load(); } });
+    }));
+    $$('tr[data-zone]', b).forEach(r => {
       const go = () => { GA.crmView.setZoneFilter(r.dataset.zone); GA.app.go('crm'); };
       r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     });
   }
 
   async function load() {
-    try { exchanges = await GA.svc.listExchanges(); } catch (e) { exchanges = []; }
-    render();
+    data = await GA.elan.charger();
+    if (location.hash === '#bord' || !location.hash) render();
   }
 
   async function exportExcel(e) {
     const b = e && e.currentTarget; if (b) b.disabled = true;
     const n = await run(() => GA.exportCrm());
-    if (n != null) GA.ui.toast('Export Excel : ' + n + ' fiche(s)');
+    if (n != null) GA.ui.toast('Export Excel : ' + n + ' dossier(s)');
     if (b) b.disabled = false;
   }
 

@@ -10,7 +10,7 @@ GA.pipe = (function () {
   const estOuvert = p => etape(p.statut).ouvert;
   const contactsDe = p => (GA.store.contacts || []).filter(c => c.prospect_id === p.id);
   const principal = p => contactsDe(p).find(c => c.principal) || null;
-  const seuils = () => Object.assign({ potentiel_eleve: 60, immobile_jours: 21, relance_jours: 7, reexamen_jours: 30 }, GA.store.seuils || {});
+  const seuils = () => Object.assign({ potentiel_eleve: 60, immobile_jours: 21, relance_jours: 7, reexamen_jours: 30, objectif_hebdo: 5 }, GA.store.seuils || {});
   const jours = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null;
 
   // Ce qu'il manque pour entrer dans une étape (vide = possible).
@@ -33,32 +33,39 @@ GA.pipe = (function () {
     return f ? Object.assign(f, { source: p.analyse ? 'fiche' : 'zone ' + p.zone_id }) : null;
   }
 
-  // Dossier « avancé » : en discussion ou au-delà, intérêt exprimé, interlocuteur avec pouvoir, non bloqué.
+  // Dossier « avancé » : échange en cours ou au-delà, intérêt exprimé, interlocuteur avec pouvoir, pas en pause.
+  // Les raisons sont formulées comme la prochaine chose à obtenir.
   function avancement(p) {
     const raisons = [];
     const pr = principal(p);
-    if (ordre(p.statut) < 4) raisons.push('pas encore en discussion');
-    if (!pr) raisons.push('aucun contact principal');
+    if (ordre(p.statut) < 4) raisons.push('obtenir un premier échange');
+    if (!pr) raisons.push('désigner le contact principal');
     else {
-      if (!['interesse', 'tres_interesse'].includes(pr.interet)) raisons.push('intérêt ' + (GA.INTERETS.find(i => i.key === pr.interet) || {}).label.toLowerCase());
-      if (pr.pouvoir === 'sans_pouvoir') raisons.push('interlocuteur sans pouvoir de décision');
+      if (!['interesse', 'tres_interesse'].includes(pr.interet)) raisons.push('faire exprimer l’intérêt de ' + (pr.nom || pr.entreprise || 'l’interlocuteur'));
+      if (pr.pouvoir === 'sans_pouvoir') raisons.push('atteindre le décideur');
     }
-    if (p.bloque) raisons.push('bloqué : ' + ((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || 'raison non précisée').toLowerCase());
+    if (p.bloque) raisons.push('reprendre après la pause (' + ((GA.RAISONS_BLOCAGE.find(r => r.key === p.blocage_raison) || {}).label || 'raison non précisée').toLowerCase() + ')');
     return { avance: raisons.length === 0, raisons };
   }
 
+  // Repère d'action (aide à la décision, pas un jugement) : où en est la relation commerciale.
+  // Le potentiel géographique est affiché à part (potentielInfo) et n'entre pas dans ce repère.
   const CATEGORIES = {
-    signer:    { label: 'À signer en priorité', color: '#2b8a3e', aide: 'Potentiel élevé et dossier avancé : tout faire pour conclure.' },
-    saisir:    { label: 'Opportunité à saisir', color: '#1f6fd1', aide: 'Dossier avancé sur un potentiel moindre : arbitrer vite, signer si les conditions sont bonnes.' },
-    debloquer: { label: 'À débloquer',          color: '#c77700', aide: 'Potentiel élevé, dossier peu avancé : trouver le décideur, obtenir l’intérêt, lever le blocage.' },
-    reserve:   { label: 'En réserve',           color: '#8a8f98', aide: 'Potentiel moindre et dossier peu avancé.' },
+    belle:      { label: 'Belle opportunité', color: '#2f9e5b', aide: 'Interlocuteur intéressé, qui décide ou influence la décision, et aucune pause : le dossier peut aboutir.' },
+    developper: { label: 'À développer',      color: '#2f7dd1', aide: 'La relation est engagée : prochaine étape, obtenir l’intérêt et le bon décideur.' },
+    decouvrir:  { label: 'À découvrir',       color: '#8b7fd1', aide: 'Emplacement repéré : trouver qui décide et prendre contact.' },
   };
-  // Hors matrice : Signé, Installé, Abandonné.
+  // Hors repère : Signé, Installé, Sans suite.
   function categorie(p) {
     if (!['repere', 'qualifie', 'interlocuteur', 'discussion', 'negociation', 'accord'].includes(p.statut)) return null;
-    const pot = potentiel(p), av = avancement(p).avance;
-    const eleve = pot != null && pot.total >= seuils().potentiel_eleve;
-    return eleve ? (av ? 'signer' : 'debloquer') : (av ? 'saisir' : 'reserve');
+    if (avancement(p).avance) return 'belle';
+    return ordre(p.statut) >= 3 || contactsDe(p).length ? 'developper' : 'decouvrir';
+  }
+  // Potentiel géographique, présenté sans jugement : un potentiel non mesuré n'est jamais « faible ».
+  function potentielInfo(p) {
+    const f = potentiel(p);
+    if (!f) return { niveau: 'inconnu', label: 'Potentiel à mesurer', total: null };
+    return f.total >= seuils().potentiel_eleve ? { niveau: 'fort', label: 'Fort potentiel', total: f.total, source: f.source } : { niveau: 'moyen', label: 'Potentiel ' + f.total + '/100', total: f.total, source: f.source };
   }
 
   const sansAction = p => estOuvert(p) && !String(p.prochaine_action || '').trim();
@@ -74,6 +81,6 @@ GA.pipe = (function () {
     return ordre(p.statut) * 1000 + (p.bloque ? 0 : 200) + interet * 50 + (pot ? pot.total : 0) / 2;
   }
 
-  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, avancement, categorie, CATEGORIES, seuils,
+  return { etape, ordre, estOuvert, contactsDe, principal, manques, potentiel, potentielInfo, avancement, categorie, CATEGORIES, seuils,
     sansAction, enRetard, aReexaminer, immobile, jours, plusJours, rangSignature };
 })();

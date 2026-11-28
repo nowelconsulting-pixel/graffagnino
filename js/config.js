@@ -15,15 +15,15 @@ GA.config = {
 
 // Pipeline commercial V2 : 7 étapes ouvertes, puis Installé (gagné) ou Abandonné (perdu, motif obligatoire).
 GA.STATUTS = [
-  { key: 'repere',        label: 'Repéré',                  court: 'Repéré',        color: '#8a8f98', ordre: 1, ouvert: true },
-  { key: 'qualifie',      label: 'Qualifié',                court: 'Qualifié',      color: '#7c5cc4', ordre: 2, ouvert: true },
-  { key: 'interlocuteur', label: 'Interlocuteur identifié', court: 'Interlocuteur', color: '#3d7ea6', ordre: 3, ouvert: true },
-  { key: 'discussion',    label: 'En discussion',           court: 'Discussion',    color: '#1f6fd1', ordre: 4, ouvert: true },
-  { key: 'negociation',   label: 'Négociation',             court: 'Négociation',   color: '#d9480f', ordre: 5, ouvert: true },
-  { key: 'accord',        label: 'Accord',                  court: 'Accord',        color: '#c77700', ordre: 6, ouvert: true },
-  { key: 'signe',         label: 'Signé',                   court: 'Signé',         color: '#2b8a3e', ordre: 7, ouvert: true },
-  { key: 'installe',      label: 'Installé',                court: 'Installé',      color: '#1e6b34', ordre: 8, ouvert: false },
-  { key: 'abandonne',     label: 'Abandonné',               court: 'Abandonné',     color: '#c92a2a', ordre: 9, ouvert: false },
+  { key: 'repere',        label: 'À découvrir',          court: 'À découvrir', color: '#94a3b8', ordre: 1, ouvert: true },
+  { key: 'qualifie',      label: 'Qualifié',             court: 'Qualifié',    color: '#8b7fd1', ordre: 2, ouvert: true },
+  { key: 'interlocuteur', label: 'Contact identifié',    court: 'Contact',     color: '#4b8bbe', ordre: 3, ouvert: true },
+  { key: 'discussion',    label: 'Échange en cours',     court: 'Échange',     color: '#2f7dd1', ordre: 4, ouvert: true },
+  { key: 'negociation',   label: 'Négociation ouverte',  court: 'Négociation', color: '#e08a2e', ordre: 5, ouvert: true },
+  { key: 'accord',        label: 'Accord obtenu',        court: 'Accord',      color: '#c99512', ordre: 6, ouvert: true },
+  { key: 'signe',         label: 'Signé',                court: 'Signé',       color: '#2f9e5b', ordre: 7, ouvert: true },
+  { key: 'installe',      label: 'Installé',             court: 'Installé',    color: '#1f7a43', ordre: 8, ouvert: false },
+  { key: 'abandonne',     label: 'Sans suite',           court: 'Sans suite',  color: '#9aa0a6', ordre: 9, ouvert: false },
 ];
 GA.STATUTS_OUVERTS = GA.STATUTS.filter(s => s.ouvert).map(s => s.key);
 
