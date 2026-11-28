@@ -22,6 +22,7 @@ Puis exécuter de la même façon `supabase/002_documents_visites.sql` (photos, 
 puis `supabase/006_v2_crm_sourcing.sql` (V2 : pipeline commercial, interlocuteurs, journal, réseau, objectifs, sourcing).
 006 sauvegarde d'abord les tables existantes dans le schéma `sauvegarde_v1`, convertit les anciens statuts sans perte et vérifie le résultat ;
 il peut être relancé sans risque. Retour arrière : `supabase/006_retour_arriere.sql` (les nouvelles tables sont conservées).
+Puis `supabase/007_etudes_serveur.sql` (exécution des études d'implantation sur le serveur ; voir « Études exécutées sur le serveur »).
 Tant que 006 n'est pas exécuté, l'application affiche un écran « Mise à jour de la base nécessaire ».
 Nommer ensuite le premier administrateur :
 
@@ -183,6 +184,33 @@ Chaque lieu peut être retenu, mis en attente ou écarté (motif), comparé à d
 l'exploitant (SIRENE), le propriétaire de la parcelle (cadastre + DGFiP personnes morales) et la commune, avec un niveau de certitude.
 « Retenir et créer le dossier CRM » crée le dossier positionné, avec son analyse d'entrée et les acteurs comme interlocuteurs « à confirmer ».
 Les études sont conservées : une nouvelle étude du même territoire signale les lieux nouveaux.
+
+### Études exécutées sur le serveur
+
+Une étude ne tourne plus dans le navigateur : « Lancer l'étude » l'enregistre **en attente**, et un worker serveur
+(`worker/etudes.mjs`, exécuté par GitHub Actions, workflow `.github/workflows/etudes.yml`) la prend en charge. On peut fermer la page,
+le navigateur ou le téléphone : l'étude continue jusqu'à son terme.
+
+- **Statuts :** En attente, En cours, Terminée, En pause, Échec. La liste affiche le pourcentage réel, l'étape, les zones analysées (x / y),
+  les emplacements détectés, l'heure de lancement et la dernière activité. Elle se rafraîchit toute seule toutes les 5 s, et au retour sur la page.
+- **Étapes reprenables** (`js/services/etude-moteur.js`, même code de calcul que l'application) : recherche OpenStreetMap par carrés de 5 km,
+  sources officielles, fusion des doublons, pré-score par lots de 50, puis analyse complète d'un emplacement à la fois.
+  Après chaque étape, l'état de reprise, la progression et les résultats sont enregistrés en base.
+- **Reprise :** un worker interrompu perd son bail au bout de 5 minutes, et le passage suivant reprend à l'étape suivante, sans doublon
+  (clés uniques `lieux.cle` et `etude_lieux (etude_id, lieu_id)`).
+- **Fiabilité :** une étude identique ne peut pas être lancée deux fois en même temps. Un carré OpenStreetMap indisponible est noté
+  « indisponible » sans arrêter l'étude ; c'est distinct d'un carré interrogé sans résultat. Une erreur technique est réessayée 3 fois
+  avant le statut Échec. Les résultats déjà obtenus sont toujours conservés, et « Reprendre » relance depuis le point d'arrêt.
+- **Pause :** prise en compte à la fin de l'étape en cours.
+
+Configuration (une seule fois, par le propriétaire du dépôt) :
+1. Exécuter `supabase/007_etudes_serveur.sql`.
+2. GitHub › Settings › Secrets and variables › Actions › **New repository secret** `SUPABASE_DB_URL` : la chaîne de connexion
+   Supabase « Session pooler » (Connect › Session pooler), mot de passe de la base inclus. Elle n'est jamais écrite dans le dépôt.
+3. Facultatif, pour un démarrage immédiat : Netlify › Site configuration › Environment variables › `GITHUB_DISPATCH_TOKEN`,
+   un jeton GitHub à portée fine (dépôt graffagnino uniquement, permission « Actions : Read and write »).
+   La fonction `netlify/functions/etudes-demarrer.mjs` (`/api/etudes/demarrer`) vérifie que l'appelant est connecté,
+   puis déclenche le worker. Sans ce jeton, l'étude démarre au prochain passage planifié (toutes les 5 min ; GitHub peut le retarder de 5 à 15 min).
 
 ## Administration
 

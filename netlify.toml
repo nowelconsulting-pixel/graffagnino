@@ -4,3 +4,7 @@
 [build]
   publish = "."
   command = "sha256sum -c carte/carte.sha256"
+
+# Fonctions serveur (démarrage immédiat des études d'implantation).
+[functions]
+  directory = "netlify/functions"

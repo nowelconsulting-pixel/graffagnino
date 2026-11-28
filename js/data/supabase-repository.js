@@ -116,6 +116,7 @@ GA.createSupabaseRepository = function (client) {
     },
 
     /* ---- Tables V2 (contacts, journal, réseau, secteurs, objectifs, sourcing) : accès générique ---- */
+    async jeton() { const { data } = await client.auth.getSession(); return data && data.session ? data.session.access_token : null; },
     async schemaVersion() {
       const { data, error } = await client.from('parametres').select('valeur').eq('cle', 'schema_version').maybeSingle();
       if (error) return 0;

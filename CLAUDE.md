@@ -13,3 +13,8 @@
 ## Travail
 - Push direct sur `main`, un commit par correction, après `node --check` sur les fichiers JS modifiés.
 - Aucune clé `service_role`, aucun mot de passe, aucun fichier `.env` dans le dépôt.
+
+## Études d'implantation
+- Elles s'exécutent sur le serveur (`worker/etudes.mjs` via `.github/workflows/etudes.yml`) avec le moteur partagé `js/services/etude-moteur.js` :
+  toute évolution du calcul passe par ces fichiers, jamais par une boucle dans le navigateur.
+- Le worker lit la base via le secret GitHub `SUPABASE_DB_URL` ; la fonction Netlify utilise `GITHUB_DISPATCH_TOKEN`. Ni l'un ni l'autre dans le dépôt.

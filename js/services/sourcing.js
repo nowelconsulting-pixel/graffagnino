@@ -250,64 +250,37 @@ GA.sourcing = (function () {
     return [forts.length ? 'Atouts : ' + forts.join(' ; ') : '', faibles.length ? 'Points faibles : ' + faibles.join(', ') : '', ev.pre.malus.map(m => m.lab).join(' ; ')].filter(Boolean).join('. ');
   }
 
-  /* ---------------- Étude ---------------- */
-  async function lancer(params, onStep, stop) {
-    const { centre, rayon_km, typologies, profondeur } = params;
-    const rayon = Math.round(rayon_km * 1000);
-    await M().getReglages();
-    const etude = await GA.repo.inserer('etudes', { nom: params.nom, params: { ...params, version: VERSION, moteur: M().VERSION }, statut: 'en_cours', synthese: {} });
+  /* ---------------- Étude : demandée ici, exécutée sur le serveur ---------------- */
+  // Le navigateur n'exécute plus l'étude : il l'enregistre « en attente ». Le worker serveur (worker/etudes.mjs, étapes dans
+  // js/services/etude-moteur.js) la prend en charge, l'exécute par étapes et enregistre au fur et à mesure ; fermer la page
+  // ne l'interrompt pas. Une demande de démarrage immédiat est envoyée au serveur ; sans réponse, le serveur la prend à son
+  // prochain passage planifié.
+  function cleLancement(params) {
+    return [params.centre.lat.toFixed(4), params.centre.lon.toFixed(4), params.rayon_km, (params.typologies || []).slice().sort().join('+'), params.profondeur || 0].join('|');
+  }
+  async function demander(params) {
+    if (GA.repo.schemaVersion && (await GA.repo.schemaVersion()) < 7) throw new Error('La base doit d’abord être mise à jour : exécutez supabase/007_etudes_serveur.sql dans Supabase (SQL Editor) pour activer les études sur le serveur.');
+    const p = { ...params, version: VERSION, moteur: M().VERSION, cle: cleLancement(params) };
     try {
-      onStep('Emplacements OpenStreetMap…');
-      const osm = await detecterOsm(centre, rayon, typologies);
-      let carbu = [];
-      if (typologies.includes('station')) { onStep('Stations-service (source officielle)…'); try { carbu = await detecterCarburants(centre, rayon); } catch (e) { carbu = []; } }
-      const locaux = await detecterLocaux(centre, rayon, typologies);
-      let lieux = fusionner([...carbu, ...locaux, ...osm.lieux]).filter(l => dist(centre.lat, centre.lon, l.lat, l.lon) <= rayon);
-      onStep(lieux.length + ' emplacements identifiés · contexte local…');
-      const ctx = await contexte(centre, rayon, onStep);
-      onStep('Pré-score de ' + lieux.length + ' emplacements…');
-      for (const l of lieux) { l.ev = { pre: prescore(l, ctx, osm.pizzas) }; }
-      // Enregistrement des lieux (référentiel durable, dédoublonné par clé).
-      onStep('Enregistrement des emplacements…');
-      const saved = [];
-      for (let i = 0; i < lieux.length; i += 200) {
-        const rows = lieux.slice(i, i + 200).map(l => ({ cle: l.cle, nom: l.nom.slice(0, 200), typologie: l.typologie, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, niveau_preuve: l.preuve, sources: l.sources, infos: l.infos, updated_at: new Date().toISOString() }));
-        saved.push(...await GA.repo.upserter('lieux', rows, 'cle'));
-      }
-      const idByCle = Object.fromEntries(saved.map(r => [r.cle, r.id]));
-      lieux.forEach(l => { l.id = idByCle[l.cle]; });
-      lieux = lieux.filter(l => l.id);
-      const precedentes = await anterieures(etude.id, centre, rayon);
-      const ecrire = async (ls) => {
-        for (let i = 0; i < ls.length; i += 200) await GA.repo.upserter('etude_lieux', ls.slice(i, i + 200).map(l => ({ etude_id: etude.id, lieu_id: l.id,
-          prescore: l.ev.pre.total, raison: raison(l, l.ev),
-          evaluation: { lieu: { nom: l.nom, typologie: l.typologie, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, preuve: l.preuve, sources: l.sources, infos: l.infos },
-            pre: l.ev.pre, analyse: l.ev.analyse || null, dims: dimensions(l, l.ev), nouveau: precedentes.size > 0 && !precedentes.has(l.id) } })), 'etude_id,lieu_id');
-      };
-      await ecrire(lieux);
-      // Analyse complète des N meilleurs lieux livrables.
-      const top = lieux.filter(l => logistique(l).niveau !== 'hors').sort((a, b) => b.ev.pre.total - a.ev.pre.total).slice(0, profondeur || 0);
-      let n = 0;
-      for (const l of top) {
-        if (stop && stop()) break;
-        n++;
-        try {
-          l.ev.analyse = await M().analyser(l.lat, l.lon, t => onStep(`Analyse complète ${n}/${top.length} · ${l.nom} · ${t}`));
-          if (!l.adresse || !l.commune) { try { const r = await M().getJson(`${REVERSE}?limit=1&lat=${l.lat}&lon=${l.lon}`, 2); const p = r.features && r.features[0] && r.features[0].properties; if (p) { l.adresse = l.adresse || p.name || ''; l.commune = l.commune || p.city || ''; } } catch (e) {} }
-          await ecrire([l]);
-        } catch (e) { /* lieu suivant */ }
-      }
-      const synthese = { nb: lieux.length, analyses: top.filter(l => l.ev.analyse).length, par_typo: {}, livrables: lieux.filter(l => logistique(l, l.ev.analyse).niveau === 'ok').length,
-        nouveaux: precedentes.size ? lieux.filter(l => !precedentes.has(l.id)).length : null, sources: { osm: osm.lieux.length, carburants: carbu.length, locales: locaux.length }, pizzas: osm.pizzas.length,
-        population: ctx.couverts.length ? 'carreaux ' + ctx.couverts.join(', ') : 'non disponible' };
-      lieux.forEach(l => { synthese.par_typo[l.typologie] = (synthese.par_typo[l.typologie] || 0) + 1; });
-      await GA.repo.modifier('etudes', etude.id, { statut: 'terminee', synthese, updated_at: new Date().toISOString() });
-      return etude.id;
-    } catch (e) {
-      try { await GA.repo.modifier('etudes', etude.id, { statut: 'erreur', synthese: { erreur: String(e.message || e) } }); } catch (x) {}
-      throw e;
+      const e = await GA.repo.inserer('etudes', { nom: params.nom, params: p, statut: 'en_attente', synthese: {}, progression: { pct: 0, etape: 'En attente de prise en charge par le serveur' }, etat: {}, lance_le: new Date().toISOString() });
+      reveiller();
+      return e;
+    } catch (err) {
+      if (/etudes_une_active|duplicate/i.test(String(err.message || err))) throw new Error('Une étude identique (même centre, rayon et typologies) est déjà en cours. Suivez-la dans la liste.');
+      throw err;
     }
   }
+  // Demande au serveur de démarrer tout de suite (fonction Netlify → worker). Sans effet si le déclencheur n'est pas configuré.
+  async function reveiller() {
+    try {
+      const jeton = GA.repo.jeton ? await GA.repo.jeton() : null;
+      const r = await fetch('/api/etudes/demarrer', { method: 'POST', headers: jeton ? { authorization: 'Bearer ' + jeton } : {} });
+      return r.ok ? await r.json() : { ok: false, statut: r.status };
+    } catch (e) { return { ok: false }; }
+  }
+  const pause = id => GA.repo.modifier('etudes', id, { statut: 'pause' });
+  async function reprendre(id) { const e = await GA.repo.modifier('etudes', id, { statut: 'en_attente', erreur: '', tentatives: 0, verrou_jusqu: null }); reveiller(); return e; }
+  const etudeParId = async id => (await GA.repo.lister('etudes', { eq: { id } }))[0] || null;
 
   // Lieux vus par les études antérieures qui couvrent le même territoire (centre à moins de la moitié du rayon).
   async function anterieures(id, c, rayon) {
@@ -419,6 +392,8 @@ GA.sourcing = (function () {
     return p;
   }
 
-  return { lancer, listeEtudes, chargerEtude, decider, analyserLieu, supprimerEtude, acteursDe, identifierActeurs, creerDossier, dimensions,
-    fusionner, prescore, fluxPropre, OSM, VERSION };
+  return { demander, reveiller, pause, reprendre, etudeParId, listeEtudes, chargerEtude, decider, analyserLieu, supprimerEtude, acteursDe, identifierActeurs, creerDossier,
+    // Briques utilisées par le moteur d'exécution serveur (etude-moteur.js)
+    dimensions, raison, logistique, labos, fusionner, prescore, fluxPropre, typoDe, nomOsm, adresseOsm, detecterCarburants, detecterLocaux, anterieures,
+    dist, OSM, VERSION, REVERSE };
 })();

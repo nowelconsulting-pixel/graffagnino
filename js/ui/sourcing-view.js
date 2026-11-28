@@ -20,29 +20,78 @@ GA.sourcingView = (function () {
   const decPill = d => { const [l, c] = DEC[d || '']; return `<span class="pill" style="--c:${c}">${esc(l)}</span>`; };
   const potHtml = x => { const p = x.dims.potentiel || { note: x.prescore }; return `<b>${p.note != null ? Math.round(p.note) : '—'}</b><span class="muted small">/100 ${p.complet ? 'complet' : 'pré-score'}</span>`; };
 
-  /* ---------- Liste des études ---------- */
+  /* ---------- Liste des études et suivi de l'exécution serveur ---------- */
+  const STATUT = {
+    en_attente: ['En attente', 'warn', 'Enregistrée, en attente de prise en charge par le serveur.'],
+    en_cours: ['En cours', 'ok', 'Exécutée sur le serveur : vous pouvez quitter la page ou fermer l’application.'],
+    terminee: ['Terminée', '', ''],
+    pause: ['En pause', 'warn', 'Suspendue à votre demande. Les résultats déjà obtenus sont conservés.'],
+    echec: ['Échec', 'out', ''],
+  };
+  const heure = d => d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
+  const ilya = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d).getTime()) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : 'il y a ' + Math.round(m / 60) + ' h'; };
+  const actives = () => st.etudes.some(e => e.statut === 'en_attente' || e.statut === 'en_cours');
+  let minuterie = null;
+  function suivre() {   // actualise l'état réel depuis la base tant qu'une étude est active et que l'écran est affiché
+    clearTimeout(minuterie);
+    if (!actives()) return;
+    minuterie = setTimeout(async () => {
+      if (!root || !root.isConnected || root.closest('[hidden]') || st.etude) return;
+      if (document.visibilityState === 'visible') await renderListe(true);
+      else suivre();
+    }, 5000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && root && !st.etude && actives()) renderListe(true); });
+
+  function carte(e, me) {
+    const s = e.synthese || {}, p = e.params || {}, g = e.progression || {}, [lab, cls, aide] = STATUT[e.statut] || [e.statut, '', ''];
+    const encours = e.statut === 'en_cours' || e.statut === 'en_attente';
+    const oubliee = e.statut === 'en_attente' && Date.now() - new Date(e.lance_le || e.created_at).getTime() > 12 * 60000;
+    const muet = e.statut === 'en_cours' && e.activite_le && Date.now() - new Date(e.activite_le).getTime() > 6 * 60000;
+    const resultats = e.statut === 'terminee'
+      ? `<b>${s.nb != null ? s.nb : '—'}</b> emplacements identifiés · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}`
+      : '';
+    const indispo = s.sources && s.sources.osm && s.sources.osm.zones_indispo && s.sources.osm.zones_indispo.length;
+    return `<div class="etude-card" data-id="${esc(e.id)}">
+      <div class="ec-h"><b>${esc(e.nom)}</b> <span class="tag ${cls}">${esc(lab)}</span></div>
+      <div class="muted small">rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
+      ${encours || e.statut === 'pause' ? `<div class="ec-prog"><div class="row"><b>${g.pct || 0} %</b><span class="muted small">${esc(g.etape || (e.statut === 'en_attente' ? 'En attente de prise en charge par le serveur' : ''))}</span></div>
+          <div class="gauge"><span style="width:${g.pct || 0}%"></span></div>
+          <div class="ec-kv"><span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
+            <span>Dernière activité <b>${heure(e.activite_le)}</b> ${e.activite_le ? '(' + ilya(e.activite_le) + ')' : ''}</span></div>
+          ${g.zones_indisponibles ? `<p class="small muted">${g.zones_indisponibles} zone(s) momentanément indisponible(s) chez OpenStreetMap : l’étude continue avec les autres.</p>` : ''}
+          <p class="small muted">${oubliee ? 'Le serveur n’a pas encore pris l’étude en charge après 12 minutes : vérifiez que le worker est configuré (voir Administration › README, « Études sur le serveur »). L’étude démarrera dès son prochain passage.' : muet ? 'Le serveur ne donne plus de nouvelles depuis plus de 6 minutes : l’étude sera reprise automatiquement là où elle s’est arrêtée.' : esc(aide)}</p></div>` : ''}
+      ${e.statut === 'echec' ? `<div class="bandeau warn small">${esc(e.erreur || 'Erreur pendant l’étude.')} Les résultats déjà obtenus sont conservés.</div>` : ''}
+      ${resultats ? `<div class="small">${resultats}</div>` : ''}
+      ${e.statut === 'terminee' && indispo ? `<div class="small muted">${indispo} zone(s) n’ont pas pu être interrogées (source indisponible) : relancez l’étude pour les compléter.</div>` : ''}
+      ${e.statut === 'terminee' && e.termine_le ? `<div class="small muted">Terminée à ${heure(e.termine_le)}${e.demarre_le ? ' · durée ' + Math.max(1, Math.round((new Date(e.termine_le) - new Date(e.demarre_le)) / 60000)) + ' min' : ''}</div>` : ''}
+      <div class="ec-a"><button class="btn" data-open>${e.statut === 'terminee' ? 'Ouvrir' : 'Voir les résultats déjà obtenus'}</button>
+        ${encours ? '<button class="btn ghost" data-pause>Mettre en pause</button>' : ''}${e.statut === 'pause' || e.statut === 'echec' ? '<button class="btn" data-reprendre>Reprendre</button>' : ''}
+        ${GA.perm.isAdmin(me) || e.created_by === me.id ? '<button class="btn ghost" data-del>Supprimer</button>' : ''}</div></div>`;
+  }
+
   let seq = 0;   // évite qu'un chargement lent écrase un écran ouvert entre-temps
-  async function renderListe() {
+  async function renderListe(silencieux) {
     st.etude = null; const s = ++seq;
-    st.etudes = await GA.sourcing.listeEtudes().catch(() => []);
-    if (s !== seq) return;
+    st.etudes = await GA.sourcing.listeEtudes().catch(() => st.etudes || []);
+    if (s !== seq || !root) return;
     const me = GA.auth.current();
-    root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude d’implantation identifie les emplacements susceptibles d’accueillir un distributeur sur un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs.</span>
+    root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude d’implantation identifie les emplacements susceptibles d’accueillir un distributeur sur un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs. Elle s’exécute sur le serveur : vous pouvez fermer l’application pendant le calcul.</span>
         <span class="grow"></span><button class="btn primary" id="et-new">Nouvelle étude</button></div>
-      ${st.etudes.length ? `<div class="etudes">${st.etudes.map(e => { const s = e.synthese || {}, p = e.params || {}; return `<div class="etude-card" data-id="${esc(e.id)}">
-        <div class="ec-h"><b>${esc(e.nom)}</b>${e.statut === 'en_cours' ? ' <span class="tag warn">en cours ou interrompue</span>' : e.statut === 'erreur' ? ' <span class="tag out">erreur</span>' : ''}</div>
-        <div class="muted small">${fmtDate(e.created_at)} · rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}</div>
-        <div class="small">${s.nb != null ? `<b>${s.nb}</b> emplacements identifiés · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}` : esc(s.erreur || '')}</div>
-        <div class="ec-a"><button class="btn" data-open>Ouvrir</button>${GA.perm.isAdmin(me) || e.created_by === me.id ? '<button class="btn ghost" data-del>Supprimer</button>' : ''}</div></div>`; }).join('')}</div>`
-        : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire : une à deux minutes pour l’identification, environ une minute par emplacement analysé en détail.</p></div>'}`;
+      ${st.etudes.length ? `<div class="etudes">${st.etudes.map(e => carte(e, me)).join('')}</div>`
+        : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire. Elle s’exécute sur le serveur, en quelques minutes, puis environ une minute par emplacement analysé en détail.</p></div>'}`;
     $('#et-new', root).addEventListener('click', assistant);
     $$('.etude-card', root).forEach(c => {
-      $('[data-open]', c).addEventListener('click', () => ouvrir(c.dataset.id));
+      const id = c.dataset.id;
+      $('[data-open]', c).addEventListener('click', () => ouvrir(id));
+      const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
+      const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {
         if (!await GA.ui.confirmBox('Supprimer l’étude', 'Supprimer cette étude et ses décisions ? Les emplacements restent dans le référentiel et les opportunités CRM déjà créées ne sont pas touchées.', 'Supprimer', true)) return;
-        if (await run(() => GA.sourcing.supprimerEtude(c.dataset.id).then(() => true), 'Étude supprimée')) renderListe();
+        if (await run(() => GA.sourcing.supprimerEtude(id).then(() => true), 'Étude supprimée')) renderListe();
       });
     });
+    suivre();
   }
 
   /* ---------- Assistant de nouvelle étude ---------- */
@@ -57,9 +106,8 @@ GA.sourcingView = (function () {
       <label class="fld"><span>Analyse complète (moteur v2, distance par la route) des meilleurs emplacements à analyser</span>
         <select id="ws-n"><option value="0">Aucune (pré-score seulement)</option><option value="5">5 emplacements (≈ 5 min)</option><option value="10" selected>10 emplacements (≈ 10 min)</option><option value="20">20 emplacements (≈ 20 min)</option></select></label>
       <label class="fld"><span>Nom</span><input id="ws-nom" value=""></label>
-      <p class="hint">Gardez l’onglet ouvert pendant l’analyse. Vous pouvez l’arrêter à tout moment : les emplacements déjà analysés sont enregistrés.</p>
-      <div id="ws-prog" class="ws-prog" hidden></div>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Fermer</button><button type="button" class="btn" id="ws-stop" hidden>Arrêter les analyses</button><button class="btn primary" id="ws-go">Lancer l’étude</button></div></form>`, { wide: true });
+      <p class="hint">L’étude s’exécute sur le serveur : vous pouvez quitter la page, changer d’écran ou fermer l’application. Les emplacements sont enregistrés au fur et à mesure ; vous retrouverez l’état réel de l’étude dans cette liste.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Fermer</button><button class="btn primary" id="ws-go">Lancer l’étude</button></div></form>`, { wide: true });
     const nomAuto = () => { const v = $('#ws-centre', m.el).value; return `Étude ${v === 'adr' ? ($('#ws-adr', m.el).value || 'adresse') : labos[+v].nom} · ${$('#ws-r', m.el).value} km · ${today}`; };
     const syncNom = () => { const n = $('#ws-nom', m.el); if (!n.dataset.touched) n.value = nomAuto(); };
     $('#ws-nom', m.el).addEventListener('input', e => { e.target.dataset.touched = '1'; });
@@ -67,16 +115,13 @@ GA.sourcingView = (function () {
     ['#ws-r', '#ws-adr'].forEach(s => $(s, m.el).addEventListener('input', syncNom));
     if (!labos.length) $('#ws-centre', m.el).value = 'adr';
     syncNom();
-    let stop = false;
-    $('#ws-stop', m.el).addEventListener('click', () => { stop = true; $('#ws-stop', m.el).disabled = true; $('#ws-stop', m.el).textContent = 'Arrêt après l’emplacement en cours…'; });
     $('#ws-form', m.el).addEventListener('submit', async e => {
       e.preventDefault();
       const typologies = $$('.ws-typos input:checked', m.el).map(x => x.value);
       if (!typologies.length) { GA.ui.toast('Choisissez au moins une typologie.', 'err'); return; }
       const rayon_km = Math.min(25, Math.max(1, +$('#ws-r', m.el).value || 10));
-      const go = $('#ws-go', m.el), prog = $('#ws-prog', m.el);
-      go.disabled = true; prog.hidden = false; $('#ws-stop', m.el).hidden = false;
-      const id = await run(async () => {
+      const go = $('#ws-go', m.el); go.disabled = true; go.textContent = 'Enregistrement…';
+      const etude = await run(async () => {
         let centre;
         const v = $('#ws-centre', m.el).value;
         if (v === 'adr') {
@@ -85,14 +130,10 @@ GA.sourcingView = (function () {
           const f = d.features && d.features[0]; if (!f) throw new Error('Adresse introuvable.');
           centre = { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: f.properties.label };
         } else { const s = labos[+v]; centre = { lat: s.lat, lon: s.lon, label: s.nom, site_id: s.id }; }
-        return GA.sourcing.lancer({ nom: $('#ws-nom', m.el).value.trim() || nomAuto(), centre, rayon_km, typologies, profondeur: +$('#ws-n', m.el).value },
-          t => { prog.textContent = t; }, () => stop);
-      }, 'Étude terminée');
-      if (id) {
-        m.close(); await ouvrir(id);
-        const n = st.lieux.length, liv = st.lieux.filter(x => !x.dims.logistique || x.dims.logistique.niveau !== 'hors').length;
-        GA.elan.levelup(n + ' emplacements identifiés', liv + ' livrables depuis le laboratoire · les meilleurs sont en haut de la liste');
-      } else { go.disabled = false; $('#ws-stop', m.el).hidden = true; prog.textContent = ''; }
+        return GA.sourcing.demander({ nom: $('#ws-nom', m.el).value.trim() || nomAuto(), centre, rayon_km, typologies, profondeur: +$('#ws-n', m.el).value });
+      });
+      if (etude) { m.close(); GA.ui.toast('Étude lancée sur le serveur : vous pouvez fermer l’application, elle continue.', 'win'); renderListe(); }
+      else { go.disabled = false; go.textContent = 'Lancer l’étude'; }
     });
   }
 
@@ -131,6 +172,7 @@ GA.sourcingView = (function () {
       <div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
         <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} emplacements · ${nDec('retenu')} sélectionnés · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
         <span class="grow"></span>${st.lieux.some(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')) ? `<button class="btn primary" id="et-radar">Explorer en mode radar (${st.lieux.filter(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')).length})</button>` : ''}<button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
+      ${e.statut && e.statut !== 'terminee' ? `<div class="bandeau warn small">Étude ${({ en_attente: 'en attente', en_cours: 'en cours', pause: 'en pause', echec: 'en échec' })[e.statut] || ''} : ${st.lieux.length ? 'voici les emplacements déjà enregistrés, ' : 'aucun emplacement enregistré pour l’instant, '}les scores et analyses se complètent au fil de l’exécution sur le serveur.</div>` : ''}
       <div class="opp-tools">
         <input id="et-q" type="search" placeholder="Rechercher un emplacement, une commune…" value="${esc(st.q)}">
         <select id="et-typo"><option value="">Toutes typologies</option>${GA.TYPOLOGIES.filter(t => st.lieux.some(x => x.typologie === t.key)).map(t => `<option value="${t.key}" ${st.typo === t.key ? 'selected' : ''}>${t.icon} ${esc(t.label)} (${st.lieux.filter(x => x.typologie === t.key).length})</option>`).join('')}</select>
