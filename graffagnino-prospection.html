@@ -980,6 +980,70 @@ body.ap-open{overflow:hidden}
   .rel-serie .btn{flex:1}
 }
 
+
+/* Radar de territoire */
+.rd-in{width:min(560px,100%)}
+.rd-count{font-size:12.5px;color:var(--mute);font-weight:600}
+.rd-card{margin:16px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sh-2);touch-action:pan-y;transition:transform .2s var(--ease),box-shadow .2s;animation:rise .3s var(--ease);flex:1;min-height:0;display:flex;flex-direction:column}
+.rd-card.rd-yes{box-shadow:0 0 0 3px #2f8a3b66,var(--sh-2)}
+.rd-card.rd-no{box-shadow:0 0 0 3px #c8372a55,var(--sh-2)}
+.rd-photo{position:relative;height:220px;background:#ddd center/cover no-repeat;flex:none}
+.rd-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0009)}
+.rd-src{position:absolute;top:10px;right:10px;z-index:1;font-size:11px;font-weight:600;background:#fffe;color:var(--ink);border-radius:999px;padding:3px 9px}
+.rd-src a{color:var(--lime)}
+.rd-name{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;color:#fff}
+.rd-name .chip{background:#fffffff0;color:var(--ink);border-color:transparent;margin-right:6px}
+.rd-name .chip.l{background:var(--lime);color:#fff}
+.rd-name h2{font:600 26px/1.1 var(--display);margin:8px 0 2px;color:#fff;text-shadow:0 1px 6px #0006}
+.rd-name p{margin:0;font-size:13px;opacity:.9}
+.rd-body{padding:16px;display:grid;gap:12px;overflow:auto}
+.rd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.rd-facts div{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid}
+.rd-facts b{font:600 15px var(--display)}
+.rd-facts span{font-size:11.5px;color:var(--faint)}
+.rd-pot .row{display:flex;justify-content:space-between;align-items:baseline}
+.rd-pot b{font:600 24px var(--display);color:var(--lime)}
+.rd-pot b small{font-size:12px;color:var(--faint)}
+.rd-pot p{margin:6px 0 0}
+.gauge{height:7px;border-radius:6px;background:#1d2a1c10;overflow:hidden;margin-top:4px}
+.gauge span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--lime-2),var(--lime));transition:width .8s var(--ease)}
+.rd-search{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:13.5px;background:var(--card-2);border:1px dashed var(--line);border-radius:14px;padding:12px}
+.rd-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rd-acts{display:flex;gap:10px;padding:14px 18px 6px;flex-wrap:wrap;align-items:center}
+.rd-acts .btn{flex:1}
+.rd-3{display:grid;grid-template-columns:1fr 1fr 1fr}
+.rd-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:600 13px var(--font);color:var(--ink);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.rd-b span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:900;background:var(--soft)}
+.rd-b:hover{border-color:#d4ccbd}
+.rd-b:active{transform:scale(.96)}
+.rd-keep span{background:var(--lime);color:#fff}
+.rd-pass span{background:#f6e3df;color:var(--danger)}
+.rd-motifs{gap:6px}
+.rd-hint{text-align:center;font-size:11.5px;color:var(--faint);margin:0 0 12px}
+/* Prochaine marche */
+.mission{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-soft);border:1px solid #efd29a;border-radius:16px;padding:12px 14px;margin:2px 0 12px}
+.mission .eyebrow{color:var(--gold-ink)}
+.mission p{margin:3px 0 0;font-size:14px}
+.mission>div{flex:1 1 240px}
+/* Carnet de route */
+.carnet{list-style:none;margin:0;padding:0 0 0 6px;display:grid;gap:12px;border-left:2px solid var(--line)}
+.carnet li{display:flex;gap:12px;align-items:flex-start;margin-left:-17px}
+.carnet .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid #efd29a;color:var(--gold-ink);font-size:13px;flex:none}
+.carnet b{display:block;font-size:13.5px}
+.carnet small{color:var(--faint);font-size:11.5px}
+/* Mini-carte du réseau */
+.net{width:100%;max-width:300px;height:auto;display:block;margin:4px auto 0}
+@media (prefers-reduced-motion:no-preference){.net-new{animation:netp 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes netp{50%{transform:scale(1.35)}}}
+@media (max-width:760px){
+  .rd-card{margin:12px 12px 0}
+  .rd-count,.rd-hint{display:none}
+  .rd-acts.rd-3{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .rd-photo{height:200px}
+  .rd-acts{padding:12px 12px calc(10px + env(safe-area-inset-bottom))}
+  .mission .btn{flex:1 1 100%}
+}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -3724,7 +3788,26 @@ GA.pipeUI = (function () {
       `<button type="button" class="st ${s.ordre < cur && !ab ? 'done' : ''} ${s.key === p.statut ? 'on' : ''}" data-etape="${s.key}" ${ed && !ab && s.key !== p.statut ? '' : 'disabled'} style="--c:${s.color}" title="${esc(s.label)}">
         <span class="dot"></span><span class="lb">${esc(s.court)}</span></button>`).join('')}
       ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>
-      ${ab ? '' : GA.elan.progHtml(p, true)}`;
+      ${ab ? '' : GA.elan.progHtml(p, true)}${ab || !ed ? '' : missionHtml(p)}`;
+  }
+
+  // Mission de la prochaine marche : ce qu'il faut obtenir, et le bouton pour le faire.
+  function missionHtml(p) {
+    if (!GA.pipe.estOuvert(p) || p.bloque) return '';
+    const g = GA.pipe.progression(p), pr = GA.pipe.principal(p), qui = pr ? (pr.nom || pr.entreprise) : 'l’interlocuteur';
+    const joignable = GA.pipe.contactsDe(p).some(c => c.telephone || c.email);
+    const appel = joignable ? '<button class="btn primary" data-act="appel">📞 Appeler</button>' : '<button class="btn primary" data-cadd>+ Ajouter le contact</button>';
+    const M = {
+      'Décideur trouvé': ['Trouver qui décide : propriétaire du terrain, exploitant ou gestionnaire.', '<button class="btn primary" data-foncier>Chercher le propriétaire</button>'],
+      'Premier échange': [`Présenter le projet à ${esc(qui)} et obtenir un premier échange.`, appel],
+      'Intérêt exprimé': [`Savoir si ${esc(qui)} est intéressé : c’est ce qui fait d’un dossier une belle opportunité.`, appel],
+      'Négociation': ['Ouvrir la négociation : envoyer une proposition et noter la date d’envoi.', '<button class="btn primary" data-act="proposition">Noter la proposition envoyée</button>'],
+      'Accord': ['Obtenir l’accord sur les conditions (modèle, montant, durée, électricité).', joignable ? appel : '<button class="btn primary" data-act="fait">C’est fait</button>'],
+      'Signé': ['Faire signer la convention.', '<button class="btn primary" data-act="suivante" data-cible="signe">→ Signé</button>'],
+      'Installé': ['Planifier l’installation : le site rejoindra le réseau.', '<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>'],
+    };
+    const m = g.next && M[g.next]; if (!m) return '';
+    return `<div class="mission"><div><span class="eyebrow">Prochaine marche · ${esc(g.next)}</span><p>${m[0]}</p></div>${m[1]}</div>`;
   }
 
   function barreActions(p, ed) {
@@ -3966,10 +4049,12 @@ GA.pipeUI = (function () {
       if (a === 'suivante') etape(p, b.dataset.cible);
       else if (a === 'fait') GA.elan.fait(p);
       else if (a === 'appel') GA.appel.ouvrir(p);
+      else if (a === 'proposition') GA.elan.fait(p, { type: 'proposition', titre: 'Proposition envoyée' });
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));
-    const add = $('[data-cadd]', root); if (add) add.addEventListener('click', () => contactModal(p));
+    $$('[data-cadd]', root).forEach(add => add.addEventListener('click', () => contactModal(p)));
+    $$('.mission [data-foncier]', root).forEach(b => b.addEventListener('click', () => GA.foncierView.open(p.id)));
     $$('[data-cedit]', root).forEach(b => b.addEventListener('click', () => contactModal(p, GA.pipe.contactsDe(p).find(c => c.id === b.closest('[data-contact]').dataset.contact))));
   }
 
@@ -5582,6 +5667,7 @@ GA.elan = (function () {
     el.innerHTML = `${reduit ? '' : `<div class="confetti">${[...Array(70)].map(() => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * 5)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>`}
       <div class="box"><div class="big">${cible === 'signe' ? '🎉' : '🍕'}</div>
         <h2>${cible === 'signe' ? 'Emplacement signé !' : 'Distributeur installé !'}</h2>
+        ${reseauSvg(p)}
         <p><b>${esc(p.nom)}</b><br>${cible === 'signe' ? `${signes} signature${signes > 1 ? 's' : ''} au compteur. Prochaine étape : planifier l’installation.` : 'Le site rejoint le réseau GRAFFAGNINO.'}</p>
         <button class="btn primary lg">Continuer</button></div>`;
     document.body.appendChild(el);
@@ -5589,6 +5675,21 @@ GA.elan = (function () {
     el.querySelector('button').addEventListener('click', close);
     el.addEventListener('click', e => { if (e.target === el) close(); });
     setTimeout(close, 12000);
+  }
+
+  // Mini-carte du réseau : sites en service + le nouvel emplacement, à leurs positions réelles (projection simple).
+  function reseauSvg(p) {
+    const sites = (GA.store.sites || []).filter(s => s.lat != null && s.statut !== 'retire' && s.statut !== 'hypothetique' && !(s.prospect_id && s.prospect_id === p.id));
+    if (p.lat == null || !sites.length) return '';
+    const pts = [...sites.map(s => ({ lat: s.lat, lon: s.lon, nom: s.nom, labo: s.type === 'laboratoire' })), { lat: p.lat, lon: p.lon, nom: p.nom, neuf: true }];
+    const la = pts.map(x => x.lat), lo = pts.map(x => x.lon);
+    const pad = 0.01, x0 = Math.min(...lo) - pad, x1 = Math.max(...lo) + pad, y0 = Math.min(...la) - pad, y1 = Math.max(...la) + pad;
+    const W = 300, H = 140, sx = v => 20 + (W - 40) * (v - x0) / ((x1 - x0) || 1), sy = v => 16 + (H - 32) * (1 - (v - y0) / ((y1 - y0) || 1));
+    const dist = (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.statut === 'en_service').length;
+    return `<svg class="net" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte du réseau GRAFFAGNINO"><rect width="${W}" height="${H}" rx="16" fill="#f6f2ea"/>
+      ${pts.filter(x => !x.neuf).map(x => `<circle cx="${sx(x.lon)}" cy="${sy(x.lat)}" r="${x.labo ? 6 : 7}" fill="${x.labo ? '#263F1F' : '#2f8a3b'}"/>`).join('')}
+      <circle class="net-new" cx="${sx(p.lon)}" cy="${sy(p.lat)}" r="9" fill="#d9962b"/><circle cx="${sx(p.lon)}" cy="${sy(p.lat)}" r="16" fill="none" stroke="#d9962b" stroke-width="2" opacity=".5"/></svg>
+      <p class="small muted" style="margin:6px 0 0">Réseau : ${dist} distributeur${dist > 1 ? 's' : ''} en service · le nouveau point en doré</p>`;
   }
 
   /* ---------- Reprise ---------- */
@@ -6140,6 +6241,200 @@ GA.briefing = (function () {
 
 </script>
 <script>
+/* js/ui/radar.js */
+/* Radar de territoire : les lieux d'une étude, un par un, pour décider vite et découvrir qui décide.
+   Données réelles uniquement : photo de rue Panoramax (ou vue aérienne IGN, toujours signalée comme telle), faits du pré-score,
+   niveau de preuve, « absent de l'étude précédente » seulement si c'est vrai. Les acteurs révélés portent leur niveau de certitude.
+   Décisions enregistrées dans l'étude (retenu / à voir sur place / écarté) ; « Créer le dossier » passe par le sourcing (pas de double saisie).
+   Gestes : → garder, ← passer, ↑ à voir sur place ; glisser la carte sur téléphone. */
+window.GA = window.GA || {};
+
+GA.radar = (function () {
+  const { esc, run, fmtDate } = GA.ui;
+  const PANORAMAX = 'https://api.panoramax.xyz/api';
+  let ov = null, st = null;
+  const T = k => GA.TYPOLOGIES.find(t => t.key === k) || { icon: '📍', label: 'Lieu' };
+  const PREUVE = { A: 'source officielle', B: 'OpenStreetMap, lieu nommé', C: 'OpenStreetMap, sans nom', D: 'hypothèse' };
+  const CERT = { verifie: ['vérifié', 'ok'], probable: ['probable', ''], hypothese: ['hypothèse', 'warn'] };
+  const ROLE = { proprietaire: 'Propriétaire', exploitant: 'Exploitant', gestionnaire: 'Gestionnaire', collectivite: 'Collectivité', enseigne: 'Enseigne' };
+
+  function tuileIgn(lat, lon, z) {
+    const n = 2 ** z, x = Math.floor((lon + 180) / 360 * n), r = lat * Math.PI / 180;
+    const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+    return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
+  }
+  const photos = {};
+  async function photo(x) {
+    if (x.id in photos) return photos[x.id];
+    photos[x.id] = null;
+    try {
+      const r = await fetch(`${PANORAMAX}/search?limit=1&place_position=${x.lon},${x.lat}&place_distance=0-120`);
+      const d = r.ok ? await r.json() : {};
+      const f = d.features && d.features[0];
+      if (f && f.assets && (f.assets.sd || f.assets.thumb)) photos[x.id] = { src: (f.assets.sd || f.assets.thumb).href, date: (f.properties && f.properties.datetime || '').slice(0, 10), lien: `https://api.panoramax.xyz/#focus=pic&pic=${f.id}` };
+    } catch (e) { /* Panoramax indisponible : vue aérienne */ }
+    return photos[x.id];
+  }
+
+  /* ---------- Ouverture ---------- */
+  function ouvrir(etude, lieux) {
+    const file = lieux.filter(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'))
+      .sort((a, b) => ((b.dims.logistique && b.dims.logistique.niveau !== 'hors') - (a.dims.logistique && a.dims.logistique.niveau !== 'hors')) || (b.nouveau - a.nouveau) || (b.note || 0) - (a.note || 0));
+    if (!file.length) { GA.ui.toast('Tous les lieux de cette étude ont déjà été examinés.'); return; }
+    const parCommune = {};
+    lieux.forEach(x => { const c = x.commune || 'Sans commune'; (parCommune[c] = parCommune[c] || { total: 0, vus: 0 }).total++; if (x.decision) parCommune[c].vus++; });
+    st = { etude, lieux, file, i: 0, parCommune, garde: [], place: [], passe: [], acteurs: {} };
+    if (!ov) {
+      ov = document.createElement('div'); ov.className = 'br-ov rd-ov'; document.body.appendChild(ov);
+      document.addEventListener('keydown', clavier);
+    }
+    ov.hidden = false; document.body.classList.add('ap-open');
+    rendre();
+  }
+  function fermer() {
+    if (ov) { ov.hidden = true; ov.innerHTML = ''; }
+    document.body.classList.remove('ap-open');
+    const e = st && st.etude; st = null;
+    if (e && location.hash === '#opp') GA.sourcingView.ouvrir(e.id);
+  }
+  function clavier(e) {
+    if (!ov || ov.hidden || !st || document.querySelector('.modal-wrap')) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target.tagName || ''))) return;
+    if (e.key === 'Escape') return fermer();
+    const x = st.file[st.i]; if (!x || st.revele) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); garder(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); passer(''); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); surPlace(); }
+  }
+
+  /* ---------- Rendu ---------- */
+  function entete() {
+    const x = st.file[st.i], c = x ? (x.commune || 'Sans commune') : null, pc = c && st.parCommune[c];
+    return `<header class="ap-top"><button class="icon-btn" data-fermer aria-label="Fermer">✕</button><span class="ap-ctx">Radar · ${esc(st.etude.nom || 'Étude')}</span><span class="grow"></span>
+      <span class="rd-count">${pc ? `${esc(c)} · ${pc.vus} examiné${pc.vus > 1 ? 's' : ''} sur ${pc.total}` : ''}</span><span class="chip">${st.file.length - st.i} à voir</span></header>`;
+  }
+  function carteHtml(x) {
+    const crit = ((x.ev && x.ev.pre && x.ev.pre.criteres) || []).filter(k => k.pts != null).sort((a, b) => b.s - a.s).slice(0, 3);
+    const pot = x.dims.potentiel || { note: x.prescore };
+    const t = T(x.typologie);
+    return `<article class="rd-card" id="rd-card">
+      <div class="rd-photo" id="rd-photo" style="background-image:url('${tuileIgn(x.lat, x.lon, 18)}')"><span class="rd-src" id="rd-src">Vue aérienne IGN</span>
+        <div class="rd-name"><span class="chip">${t.icon} ${esc(t.label)}</span>${x.nouveau ? '<span class="chip l">absent de l’étude précédente</span>' : ''}<h2>${esc(x.nom)}</h2><p>${esc([x.adresse, x.commune].filter(Boolean).join(', '))}</p></div></div>
+      <div class="rd-body">
+        <div class="rd-facts">${crit.map(k => `<div><b>${esc(k.val)}</b><span>${esc(k.lab)}</span></div>`).join('') || '<p class="muted">Pas de détail de pré-score pour ce lieu.</p>'}</div>
+        <div class="rd-pot"><div class="row"><span class="eyebrow">Potentiel</span><b>${pot.note != null ? Math.round(pot.note) : '—'}<small>/100</small></b></div>
+          <div class="gauge"><span style="width:${Math.max(0, Math.min(100, pot.note || 0))}%"></span></div>
+          <p class="small muted">${pot.complet ? 'Analyse complète (8 critères).' : 'Pré-score local, à confirmer par l’analyse complète.'}${x.dims.logistique ? ' · ' + esc(x.dims.logistique.texte) : ''}</p>
+          <p class="small muted">Qualité de l’information : ${esc(PREUVE[x.preuve] || '—')}${(x.sources || []).length ? ' · ' + (x.sources || []).map(s => esc(s.src)).join(', ') : ''}</p></div>
+        <div id="rd-reveal"></div>
+      </div></article>`;
+  }
+  function actionsHtml() {
+    if (st.revele) return `<div class="rd-acts"><button class="btn lg" data-a="suivant">Carte suivante</button><button class="btn primary lg" data-a="creer">Créer le dossier</button></div>`;
+    return `<div class="rd-acts rd-3"><button class="rd-b rd-pass" data-a="passer" title="Passer (←)"><span>✕</span>Passer</button>
+      <button class="rd-b" data-a="place" title="À voir sur place (↑)"><span>◎</span>Sur place</button>
+      <button class="rd-b rd-keep" data-a="garder" title="Garder (→)"><span>✓</span>Garder</button></div>
+      <p class="rd-hint">Clavier : ← passer · ↑ sur place · → garder${'ontouchstart' in window ? ' · ou glissez la carte' : ''}</p>`;
+  }
+  function finHtml() {
+    const lien = x => `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
+    return `<div class="br-card"><div class="br-head"><span class="br-k br-fin">Territoire parcouru</span></div>
+      <h2 class="br-t">${st.garde.length ? 'Belle exploration.' : 'Exploration terminée.'}</h2>
+      <p class="br-s">${st.garde.length} gardé${st.garde.length > 1 ? 's' : ''} · ${st.place.length} à voir sur place · ${st.passe.length} passé${st.passe.length > 1 ? 's' : ''}.</p>
+      ${st.garde.length ? `<h3 class="ap-h">Gardés</h3><div class="opp-list">${st.garde.map(x => `<div class="opp-it"><span class="stg" style="--c:#2f8a3b">${T(x.typologie).icon}</span><span><span class="t">${esc(x.nom)}</span><span class="s">${esc(x.commune || '')}${x.dossier ? ' · dossier créé' : st.acteurs[x.id] && st.acteurs[x.id].length ? ' · ' + st.acteurs[x.id].length + ' acteur(s) identifié(s)' : ''}</span></span></div>`).join('')}</div>` : ''}
+      ${st.place.length ? `<h3 class="ap-h">Ma tournée sur place</h3><div class="opp-list">${st.place.map(x => `<a class="opp-it" href="${lien(x)}" target="_blank" rel="noopener"><span class="stg" style="--c:#c79100">◎</span><span><span class="t">${esc(x.nom)}</span><span class="s">${esc([x.adresse, x.commune].filter(Boolean).join(', '))}</span></span><span class="r">Itinéraire ↗</span></a>`).join('')}</div>` : ''}
+      <div class="br-acts"><button class="btn primary lg" data-a="fermer">Revenir à l’étude</button></div></div>`;
+  }
+  function rendre() {
+    const x = st.file[st.i];
+    ov.innerHTML = `<div class="br-in rd-in">${entete()}${x ? carteHtml(x) + actionsHtml() : finHtml()}</div>`;
+    ov.querySelector('[data-fermer]').onclick = fermer;
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => agir(b.dataset.a, b));
+    if (x) { chargerPhoto(x); glisser(); }
+  }
+  async function chargerPhoto(x) {
+    const p = await photo(x);
+    if (!p || !st || st.file[st.i] !== x) return;
+    const el = ov.querySelector('#rd-photo'); if (!el) return;
+    const img = new Image();
+    img.onload = () => { el.style.backgroundImage = `url('${p.src}')`; const s = ov.querySelector('#rd-src'); if (s) s.innerHTML = `Photo de rue Panoramax${p.date ? ' · ' + esc(fmtDate(p.date)) : ''} · <a href="${esc(p.lien)}" target="_blank" rel="noopener">voir ↗</a>`; };
+    img.src = p.src;
+  }
+  // Glisser la carte (téléphone) : au-delà de 90 px, garder ou passer.
+  function glisser() {
+    const c = ov.querySelector('#rd-card'); if (!c) return;
+    let x0 = null, dx = 0;
+    c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || st.revele) return; x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => { if (x0 == null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`; c.classList.toggle('rd-yes', dx > 60); c.classList.toggle('rd-no', dx < -60); });
+    const fin = () => { if (x0 == null) return; x0 = null; c.style.transform = ''; c.classList.remove('rd-yes', 'rd-no'); if (dx > 90) garder(); else if (dx < -90) passer(''); };
+    c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+  }
+
+  /* ---------- Décisions ---------- */
+  function avancer() {
+    const x = st.file[st.i]; if (x) { const pc = st.parCommune[x.commune || 'Sans commune']; if (pc) pc.vus++; }
+    const c0 = x && (x.commune || 'Sans commune');
+    st.i++; st.revele = false;
+    const n = st.file[st.i];
+    if (x && c0 && st.parCommune[c0] && st.parCommune[c0].vus >= st.parCommune[c0].total) GA.elan.levelup(c0 + ' exploré', n && n.commune && n.commune !== c0 ? 'Prochaine commune : ' + n.commune : 'Toutes ses opportunités ont été examinées');
+    rendre();
+  }
+  async function decider(x, d, motif) { return run(() => GA.sourcing.decider(st.etude.id, x.id, d, motif)); }
+  async function passer(motif) {
+    const x = st.file[st.i];
+    if (motif === '') {   // motif facultatif, proposé en un geste
+      const r = ov.querySelector('.rd-acts');
+      r.outerHTML = `<div class="rd-acts rd-motifs"><span class="muted small">Pourquoi ? (facultatif)</span>${['Potentiel insuffisant', 'Emplacement inadapté', 'Doublon ou lieu inexistant', 'Déjà connu'].map(m => `<button class="chip" data-m="${esc(m)}">${esc(m)}</button>`).join('')}<button class="btn" data-m="-">Passer sans motif</button></div>`;
+      ov.querySelectorAll('[data-m]').forEach(b => b.onclick = () => passer(b.dataset.m === '-' ? null : b.dataset.m));
+      return;
+    }
+    if (await decider(x, 'ecarte', motif || 'Passé dans le radar')) { st.passe.push(x); x.decision = 'ecarte'; avancer(); }
+  }
+  async function surPlace() {
+    const x = st.file[st.i];
+    if (await decider(x, 'attente', 'À voir sur place')) { st.place.push(x); x.decision = 'attente'; GA.ui.toast('Ajouté à la tournée sur place'); avancer(); }
+  }
+  async function garder() {
+    const x = st.file[st.i];
+    if (!(await decider(x, 'retenu', 'Gardé dans le radar'))) return;
+    x.decision = 'retenu'; st.garde.push(x); st.revele = true;
+    const acts = ov.querySelector('.rd-acts, .rd-motifs'); if (acts) acts.outerHTML = actionsHtml();
+    const hint = ov.querySelector('.rd-hint'); if (hint) hint.remove();
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => agir(b.dataset.a, b));
+    const box = ov.querySelector('#rd-reveal');
+    box.innerHTML = '<div class="rd-search"><span class="rd-spin"></span> Qui décide ? Recherche dans SIRENE, le cadastre et les fichiers de la DGFiP…</div>';
+    const a = await GA.sourcing.identifierActeurs(Object.assign({ etude_id: st.etude.id, sources: x.sources || [], infos: x.infos || {} }, x)).catch(() => null);
+    if (!st || st.file[st.i] !== x) return;
+    st.acteurs[x.id] = a || [];
+    box.innerHTML = a == null ? '<p class="muted">Les sources publiques ne répondent pas pour l’instant. Vous pourrez relancer la recherche depuis le détail du lieu.</p>'
+      : !a.length ? '<p class="muted">Aucun acteur trouvé dans les sources publiques pour ce lieu. Le repérage sur place reste la meilleure piste.</p>'
+      : `<h3 class="ap-h">Qui décide ?</h3><div class="br-acteurs">${a.map((y, k) => `<div class="br-act" style="animation-delay:${k * 0.22}s"><b>${esc(ROLE[y.role] || y.role)} : ${esc(y.nom)}</b>
+          <span class="tag ${(CERT[y.certitude] || [])[1] || ''}">${esc((CERT[y.certitude] || [y.certitude])[0])}</span><small>${esc(y.source || '')}${y.infos && y.infos.dirigeants && y.infos.dirigeants.length ? ' · dirigeant public : ' + esc(y.infos.dirigeants[0].nom) : ''}</small></div>`).join('')}</div>`;
+    if (a && a.length) GA.elan.levelup(a.length + ' acteur' + (a.length > 1 ? 's' : '') + ' trouvé' + (a.length > 1 ? 's' : ''), x.nom + ' · créez le dossier pour les appeler');
+  }
+  async function agir(a, b) {
+    const x = st && st.file[st.i];
+    if (a === 'fermer') return fermer();
+    if (a === 'passer') return passer('');
+    if (a === 'place') return surPlace();
+    if (a === 'garder') return garder();
+    if (a === 'suivant') return avancer();
+    if (a === 'creer') {
+      b.disabled = true;
+      const p = await run(() => GA.sourcing.creerDossier(Object.assign({ etude_id: st.etude.id }, x), st.acteurs[x.id] || []));
+      if (!p) { b.disabled = false; return; }
+      x.dossier = p.id;
+      await GA.app.reload({ keepPanel: true });
+      GA.elan.levelup('Nouvelle opportunité', x.nom + ' entre dans le pipeline');
+      avancer();
+    }
+  }
+
+  return { ouvrir, fermer };
+})();
+
+</script>
+<script>
 /* js/ui/dashboard-view.js */
 /* Cockpit : mon objectif, mon action du moment, mes opportunités, mes victoires, ma progression.
    Une seule action principale (l'action du moment). La vue d'équipe détaillée reste disponible, repliée.
@@ -6148,7 +6443,7 @@ window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '';
+  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '', etudes = [];
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
@@ -6206,7 +6501,7 @@ GA.dashboardView = (function () {
       ${list.length ? `<div class="opp-list">${list.map(p => {
         const s = GA.pipe.etape(p.statut), k = GA.pipe.categorie(p), pot = GA.pipe.potentielInfo(p);
         return `<button class="opp-it" data-open="${esc(p.id)}"><span class="stg" style="--c:${s.color}">${typoIc(p) || s.ordre}</span>
-          <span><span class="t">${esc(p.nom)}</span><span class="s">${esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span>${GA.elan.progHtml(p)}</span>
+          <span><span class="t">${esc(p.nom)}</span><span class="s">${GA.pipe.progression(p).next ? 'Prochaine marche : ' + esc(GA.pipe.progression(p).next) : esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span>${GA.elan.progHtml(p)}</span>
           <span class="r">${k === 'belle' ? `<span class="focus" style="--c:${GA.pipe.CATEGORIES.belle.color}">Belle opportunité</span>` : `<span class="pot ${pot.niveau}">${pot.niveau === 'fort' ? '★ ' : ''}${esc(pot.label)}</span>`}
           ${p.date_relance ? `<div>${fmtDate(p.date_relance)}</div>` : ''}</span></button>`; }).join('')}</div>`
         : '<div class="wins-empty">Vos opportunités apparaîtront ici dès le premier emplacement repéré.</div>'}
@@ -6214,12 +6509,27 @@ GA.dashboardView = (function () {
   }
 
   /* D. Mes victoires */
+  // Carnet de route : l'histoire réelle du développement, datée à partir des données (jamais reconstituée).
+  function premieresFois() {
+    const out = [], P = GA.store.prospects;
+    const min = (l, f) => l.map(f).filter(Boolean).sort()[0];
+    const add = (d, txt, ic) => { if (d) out.push({ d: String(d).slice(0, 10), txt, ic }); };
+    (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.date_installation).forEach(s => add(s.date_installation, 'Distributeur installé : ' + s.nom, '★'));
+    add(min(etudes, e => e.statut === 'terminee' && e.created_at), 'Première étude de sourcing', '◎');
+    add(min(P, p => p.created_at), 'Premier dossier de prospection', '＋');
+    add(min(data.ex.filter(e => e.type === 'rdv' || e.type === 'visite' || /^Rendez-vous fixé/.test(e.commentaire || '')), e => e.date), 'Premier rendez-vous', '◷');
+    add(min(data.ex.filter(e => e.type === 'proposition'), e => e.date), 'Première proposition envoyée', '€');
+    const premier = min => { const e = data.ev.filter(x => x.type === 'statut' && x.apres && GA.pipe.ordre(x.apres.statut) >= min && x.apres.statut !== 'abandonne').map(x => x.created_at).sort()[0]; return e; };
+    add(premier(5), 'Première négociation ouverte', '↗'); add(premier(6), 'Premier accord', '✓'); add(premier(7), 'Première signature', '★');
+    return out.sort((a, b) => b.d.localeCompare(a.d));
+  }
   function victoiresHtml() {
-    const v = GA.elan.victoires(data).slice(0, 6);
-    return `<section class="ck-sec"><header><h2>Mes victoires</h2><span class="muted small">3 dernières semaines</span></header>
-      ${v.length ? `<ul class="wins">${v.map(x => `<li><span class="ic ${x.g ? '' : 'g'}">${x.ic}</span><div><b>${esc(x.txt)}</b> · <button class="link" data-open="${esc(x.pid)}">${esc(x.nom)}</button>
-        <small>${fmtDate(String(x.t).slice(0, 10))}${x.qui ? ' · ' + esc(x.qui) : ''}</small></div></li>`).join('')}</ul>`
-        : '<div class="wins-empty">Vos avancées apparaîtront ici : contact identifié, rendez-vous, négociation ouverte, signature.</div>'}</section>`;
+    const v = GA.elan.victoires(data).slice(0, 4), h = premieresFois();
+    return `<section class="ck-sec"><header><h2>Carnet de route</h2><span class="muted small">l’histoire du réseau, à partir de vos données</span></header>
+      ${v.length ? `<h3 class="eyebrow" style="margin:0 0 10px">Ces 3 dernières semaines</h3><ul class="wins">${v.map(x => `<li><span class="ic ${x.g ? '' : 'g'}">${x.ic}</span><div><b>${esc(x.txt)}</b> · <button class="link" data-open="${esc(x.pid)}">${esc(x.nom)}</button>
+        <small>${fmtDate(String(x.t).slice(0, 10))}${x.qui ? ' · ' + esc(x.qui) : ''}</small></div></li>`).join('')}</ul>` : ''}
+      ${h.length ? `<h3 class="eyebrow" style="margin:18px 0 10px">Les grandes étapes</h3><ol class="carnet">${h.map(x => `<li><span class="ic">${x.ic}</span><div><b>${esc(x.txt)}</b><small>${fmtDate(x.d)}</small></div></li>`).join('')}</ol>`
+        : '<div class="wins-empty">Les grandes étapes du réseau s’inscriront ici : première étude, premier rendez-vous, première signature…</div>'}</section>`;
   }
 
   /* E. Ma progression */
@@ -6264,7 +6574,8 @@ GA.dashboardView = (function () {
   }
   async function chargerDecouverte() {
     try {
-      const e = (await GA.sourcing.listeEtudes()).find(x => x.statut === 'terminee');
+      etudes = await GA.sourcing.listeEtudes();
+      const e = etudes.find(x => x.statut === 'terminee');
       if (!e) { decouverte = false; return; }
       const ls = (await GA.sourcing.chargerEtude(e.id)).filter(x => !x.decision && (!x.dims.logistique || x.dims.logistique.niveau !== 'hors') && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'));
       ls.sort((a, b) => (b.note || 0) - (a.note || 0));
@@ -6514,7 +6825,7 @@ GA.sourcingView = (function () {
         <span class="s">${esc([T(x.typologie).label, x.commune].filter(Boolean).join(' · '))}</span><span class="go">Trouver son décideur →</span></button>`).join('')}</div>` : ''}
       <div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
         <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} lieux · ${nDec('retenu')} retenus · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
-        <span class="grow"></span><button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
+        <span class="grow"></span>${st.lieux.some(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')) ? `<button class="btn primary" id="et-radar">Explorer en mode radar (${st.lieux.filter(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')).length})</button>` : ''}<button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
       <div class="opp-tools">
         <input id="et-q" type="search" placeholder="Rechercher un lieu, une commune…" value="${esc(st.q)}">
         <select id="et-typo"><option value="">Toutes typologies</option>${GA.TYPOLOGIES.filter(t => st.lieux.some(x => x.typologie === t.key)).map(t => `<option value="${t.key}" ${st.typo === t.key ? 'selected' : ''}>${t.icon} ${esc(t.label)} (${st.lieux.filter(x => x.typologie === t.key).length})</option>`).join('')}</select>
@@ -6533,6 +6844,7 @@ GA.sourcingView = (function () {
         Logistique : distance au laboratoire (estimée à vol d’oiseau × 1,3, mesurée par la route après analyse). Technique, commercial et information sont des repères qualitatifs : ils ne sont jamais additionnés au potentiel.</p>`;
     $('#et-back', root).addEventListener('click', renderListe);
     $$('[data-pep]', root).forEach(b => b.addEventListener('click', () => detail(b.dataset.pep)));
+    const rd = $('#et-radar', root); if (rd) rd.addEventListener('click', () => GA.radar.ouvrir(st.etude, st.lieux));
     $('#et-q', root).addEventListener('input', e => { st.q = e.target.value; const pos = e.target.selectionStart; renderEtude(); const n = $('#et-q', root); n.focus(); n.setSelectionRange(pos, pos); });
     $('#et-typo', root).addEventListener('change', e => { st.typo = e.target.value; renderEtude(); });
     $('#et-dec', root).addEventListener('change', e => { st.decision = e.target.value; renderEtude(); });

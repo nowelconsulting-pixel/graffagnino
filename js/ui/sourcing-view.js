@@ -130,7 +130,7 @@ GA.sourcingView = (function () {
         <span class="s">${esc([T(x.typologie).label, x.commune].filter(Boolean).join(' · '))}</span><span class="go">Trouver son décideur →</span></button>`).join('')}</div>` : ''}
       <div class="opp-tools"><button class="btn ghost" id="et-back">← Études</button><b>${esc(e.nom)}</b>
         <span class="muted small">${fmtDate(e.created_at)} · ${st.lieux.length} lieux · ${nDec('retenu')} retenus · ${nDec('attente')} en attente · ${nDec('ecarte')} écartés${s.nouveaux != null ? ' · ' + s.nouveaux + ' nouveaux' : ''}</span>
-        <span class="grow"></span><button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
+        <span class="grow"></span>${st.lieux.some(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')) ? `<button class="btn primary" id="et-radar">Explorer en mode radar (${st.lieux.filter(x => !x.decision && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir')).length})</button>` : ''}<button class="btn" id="et-map">Voir sur la carte</button><button class="btn" id="et-cmp" ${st.sel.size >= 2 ? '' : 'disabled'}>Comparer (${st.sel.size})</button></div>
       <div class="opp-tools">
         <input id="et-q" type="search" placeholder="Rechercher un lieu, une commune…" value="${esc(st.q)}">
         <select id="et-typo"><option value="">Toutes typologies</option>${GA.TYPOLOGIES.filter(t => st.lieux.some(x => x.typologie === t.key)).map(t => `<option value="${t.key}" ${st.typo === t.key ? 'selected' : ''}>${t.icon} ${esc(t.label)} (${st.lieux.filter(x => x.typologie === t.key).length})</option>`).join('')}</select>
@@ -149,6 +149,7 @@ GA.sourcingView = (function () {
         Logistique : distance au laboratoire (estimée à vol d’oiseau × 1,3, mesurée par la route après analyse). Technique, commercial et information sont des repères qualitatifs : ils ne sont jamais additionnés au potentiel.</p>`;
     $('#et-back', root).addEventListener('click', renderListe);
     $$('[data-pep]', root).forEach(b => b.addEventListener('click', () => detail(b.dataset.pep)));
+    const rd = $('#et-radar', root); if (rd) rd.addEventListener('click', () => GA.radar.ouvrir(st.etude, st.lieux));
     $('#et-q', root).addEventListener('input', e => { st.q = e.target.value; const pos = e.target.selectionStart; renderEtude(); const n = $('#et-q', root); n.focus(); n.setSelectionRange(pos, pos); });
     $('#et-typo', root).addEventListener('change', e => { st.typo = e.target.value; renderEtude(); });
     $('#et-dec', root).addEventListener('change', e => { st.decision = e.target.value; renderEtude(); });

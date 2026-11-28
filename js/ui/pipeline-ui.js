@@ -16,7 +16,26 @@ GA.pipeUI = (function () {
       `<button type="button" class="st ${s.ordre < cur && !ab ? 'done' : ''} ${s.key === p.statut ? 'on' : ''}" data-etape="${s.key}" ${ed && !ab && s.key !== p.statut ? '' : 'disabled'} style="--c:${s.color}" title="${esc(s.label)}">
         <span class="dot"></span><span class="lb">${esc(s.court)}</span></button>`).join('')}
       ${ab ? `<span class="tag out">Sans suite · ${esc(lab(GA.MOTIFS_ABANDON, p.motif_abandon))}${p.motif_abandon_precision ? ' — ' + esc(p.motif_abandon_precision) : ''}</span>` : ''}</div>
-      ${ab ? '' : GA.elan.progHtml(p, true)}`;
+      ${ab ? '' : GA.elan.progHtml(p, true)}${ab || !ed ? '' : missionHtml(p)}`;
+  }
+
+  // Mission de la prochaine marche : ce qu'il faut obtenir, et le bouton pour le faire.
+  function missionHtml(p) {
+    if (!GA.pipe.estOuvert(p) || p.bloque) return '';
+    const g = GA.pipe.progression(p), pr = GA.pipe.principal(p), qui = pr ? (pr.nom || pr.entreprise) : 'l’interlocuteur';
+    const joignable = GA.pipe.contactsDe(p).some(c => c.telephone || c.email);
+    const appel = joignable ? '<button class="btn primary" data-act="appel">📞 Appeler</button>' : '<button class="btn primary" data-cadd>+ Ajouter le contact</button>';
+    const M = {
+      'Décideur trouvé': ['Trouver qui décide : propriétaire du terrain, exploitant ou gestionnaire.', '<button class="btn primary" data-foncier>Chercher le propriétaire</button>'],
+      'Premier échange': [`Présenter le projet à ${esc(qui)} et obtenir un premier échange.`, appel],
+      'Intérêt exprimé': [`Savoir si ${esc(qui)} est intéressé : c’est ce qui fait d’un dossier une belle opportunité.`, appel],
+      'Négociation': ['Ouvrir la négociation : envoyer une proposition et noter la date d’envoi.', '<button class="btn primary" data-act="proposition">Noter la proposition envoyée</button>'],
+      'Accord': ['Obtenir l’accord sur les conditions (modèle, montant, durée, électricité).', joignable ? appel : '<button class="btn primary" data-act="fait">C’est fait</button>'],
+      'Signé': ['Faire signer la convention.', '<button class="btn primary" data-act="suivante" data-cible="signe">→ Signé</button>'],
+      'Installé': ['Planifier l’installation : le site rejoindra le réseau.', '<button class="btn primary" data-act="installer">Installé : ajouter au réseau</button>'],
+    };
+    const m = g.next && M[g.next]; if (!m) return '';
+    return `<div class="mission"><div><span class="eyebrow">Prochaine marche · ${esc(g.next)}</span><p>${m[0]}</p></div>${m[1]}</div>`;
   }
 
   function barreActions(p, ed) {
@@ -258,10 +277,12 @@ GA.pipeUI = (function () {
       if (a === 'suivante') etape(p, b.dataset.cible);
       else if (a === 'fait') GA.elan.fait(p);
       else if (a === 'appel') GA.appel.ouvrir(p);
+      else if (a === 'proposition') GA.elan.fait(p, { type: 'proposition', titre: 'Proposition envoyée' });
       else ({ abandonner, bloquer, debloquer, rouvrir, transmettre, installer })[a](p);
     }));
     $$('[data-etape]', root).forEach(b => b.addEventListener('click', () => b.dataset.etape === 'installe' ? (p.statut === 'signe' ? installer(p) : GA.ui.toast('Passez d’abord par « Signé ».', 'err')) : etape(p, b.dataset.etape)));
-    const add = $('[data-cadd]', root); if (add) add.addEventListener('click', () => contactModal(p));
+    $$('[data-cadd]', root).forEach(add => add.addEventListener('click', () => contactModal(p)));
+    $$('.mission [data-foncier]', root).forEach(b => b.addEventListener('click', () => GA.foncierView.open(p.id)));
     $$('[data-cedit]', root).forEach(b => b.addEventListener('click', () => contactModal(p, GA.pipe.contactsDe(p).find(c => c.id === b.closest('[data-contact]').dataset.contact))));
   }
 

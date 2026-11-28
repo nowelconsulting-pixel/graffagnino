@@ -247,6 +247,7 @@ GA.elan = (function () {
     el.innerHTML = `${reduit ? '' : `<div class="confetti">${[...Array(70)].map(() => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * 5)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>`}
       <div class="box"><div class="big">${cible === 'signe' ? '🎉' : '🍕'}</div>
         <h2>${cible === 'signe' ? 'Emplacement signé !' : 'Distributeur installé !'}</h2>
+        ${reseauSvg(p)}
         <p><b>${esc(p.nom)}</b><br>${cible === 'signe' ? `${signes} signature${signes > 1 ? 's' : ''} au compteur. Prochaine étape : planifier l’installation.` : 'Le site rejoint le réseau GRAFFAGNINO.'}</p>
         <button class="btn primary lg">Continuer</button></div>`;
     document.body.appendChild(el);
@@ -254,6 +255,21 @@ GA.elan = (function () {
     el.querySelector('button').addEventListener('click', close);
     el.addEventListener('click', e => { if (e.target === el) close(); });
     setTimeout(close, 12000);
+  }
+
+  // Mini-carte du réseau : sites en service + le nouvel emplacement, à leurs positions réelles (projection simple).
+  function reseauSvg(p) {
+    const sites = (GA.store.sites || []).filter(s => s.lat != null && s.statut !== 'retire' && s.statut !== 'hypothetique' && !(s.prospect_id && s.prospect_id === p.id));
+    if (p.lat == null || !sites.length) return '';
+    const pts = [...sites.map(s => ({ lat: s.lat, lon: s.lon, nom: s.nom, labo: s.type === 'laboratoire' })), { lat: p.lat, lon: p.lon, nom: p.nom, neuf: true }];
+    const la = pts.map(x => x.lat), lo = pts.map(x => x.lon);
+    const pad = 0.01, x0 = Math.min(...lo) - pad, x1 = Math.max(...lo) + pad, y0 = Math.min(...la) - pad, y1 = Math.max(...la) + pad;
+    const W = 300, H = 140, sx = v => 20 + (W - 40) * (v - x0) / ((x1 - x0) || 1), sy = v => 16 + (H - 32) * (1 - (v - y0) / ((y1 - y0) || 1));
+    const dist = (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.statut === 'en_service').length;
+    return `<svg class="net" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte du réseau GRAFFAGNINO"><rect width="${W}" height="${H}" rx="16" fill="#f6f2ea"/>
+      ${pts.filter(x => !x.neuf).map(x => `<circle cx="${sx(x.lon)}" cy="${sy(x.lat)}" r="${x.labo ? 6 : 7}" fill="${x.labo ? '#263F1F' : '#2f8a3b'}"/>`).join('')}
+      <circle class="net-new" cx="${sx(p.lon)}" cy="${sy(p.lat)}" r="9" fill="#d9962b"/><circle cx="${sx(p.lon)}" cy="${sy(p.lat)}" r="16" fill="none" stroke="#d9962b" stroke-width="2" opacity=".5"/></svg>
+      <p class="small muted" style="margin:6px 0 0">Réseau : ${dist} distributeur${dist > 1 ? 's' : ''} en service · le nouveau point en doré</p>`;
   }
 
   /* ---------- Reprise ---------- */

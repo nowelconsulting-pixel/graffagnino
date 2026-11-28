@@ -5,7 +5,7 @@ window.GA = window.GA || {};
 
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
-  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '';
+  let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '', etudes = [];
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
@@ -63,7 +63,7 @@ GA.dashboardView = (function () {
       ${list.length ? `<div class="opp-list">${list.map(p => {
         const s = GA.pipe.etape(p.statut), k = GA.pipe.categorie(p), pot = GA.pipe.potentielInfo(p);
         return `<button class="opp-it" data-open="${esc(p.id)}"><span class="stg" style="--c:${s.color}">${typoIc(p) || s.ordre}</span>
-          <span><span class="t">${esc(p.nom)}</span><span class="s">${esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span>${GA.elan.progHtml(p)}</span>
+          <span><span class="t">${esc(p.nom)}</span><span class="s">${GA.pipe.progression(p).next ? 'Prochaine marche : ' + esc(GA.pipe.progression(p).next) : esc(s.label)}${p.prochaine_action ? ' · ' + esc(p.prochaine_action) : ''}</span>${GA.elan.progHtml(p)}</span>
           <span class="r">${k === 'belle' ? `<span class="focus" style="--c:${GA.pipe.CATEGORIES.belle.color}">Belle opportunité</span>` : `<span class="pot ${pot.niveau}">${pot.niveau === 'fort' ? '★ ' : ''}${esc(pot.label)}</span>`}
           ${p.date_relance ? `<div>${fmtDate(p.date_relance)}</div>` : ''}</span></button>`; }).join('')}</div>`
         : '<div class="wins-empty">Vos opportunités apparaîtront ici dès le premier emplacement repéré.</div>'}
@@ -71,12 +71,27 @@ GA.dashboardView = (function () {
   }
 
   /* D. Mes victoires */
+  // Carnet de route : l'histoire réelle du développement, datée à partir des données (jamais reconstituée).
+  function premieresFois() {
+    const out = [], P = GA.store.prospects;
+    const min = (l, f) => l.map(f).filter(Boolean).sort()[0];
+    const add = (d, txt, ic) => { if (d) out.push({ d: String(d).slice(0, 10), txt, ic }); };
+    (GA.store.sites || []).filter(s => s.type === 'distributeur' && s.date_installation).forEach(s => add(s.date_installation, 'Distributeur installé : ' + s.nom, '★'));
+    add(min(etudes, e => e.statut === 'terminee' && e.created_at), 'Première étude de sourcing', '◎');
+    add(min(P, p => p.created_at), 'Premier dossier de prospection', '＋');
+    add(min(data.ex.filter(e => e.type === 'rdv' || e.type === 'visite' || /^Rendez-vous fixé/.test(e.commentaire || '')), e => e.date), 'Premier rendez-vous', '◷');
+    add(min(data.ex.filter(e => e.type === 'proposition'), e => e.date), 'Première proposition envoyée', '€');
+    const premier = min => { const e = data.ev.filter(x => x.type === 'statut' && x.apres && GA.pipe.ordre(x.apres.statut) >= min && x.apres.statut !== 'abandonne').map(x => x.created_at).sort()[0]; return e; };
+    add(premier(5), 'Première négociation ouverte', '↗'); add(premier(6), 'Premier accord', '✓'); add(premier(7), 'Première signature', '★');
+    return out.sort((a, b) => b.d.localeCompare(a.d));
+  }
   function victoiresHtml() {
-    const v = GA.elan.victoires(data).slice(0, 6);
-    return `<section class="ck-sec"><header><h2>Mes victoires</h2><span class="muted small">3 dernières semaines</span></header>
-      ${v.length ? `<ul class="wins">${v.map(x => `<li><span class="ic ${x.g ? '' : 'g'}">${x.ic}</span><div><b>${esc(x.txt)}</b> · <button class="link" data-open="${esc(x.pid)}">${esc(x.nom)}</button>
-        <small>${fmtDate(String(x.t).slice(0, 10))}${x.qui ? ' · ' + esc(x.qui) : ''}</small></div></li>`).join('')}</ul>`
-        : '<div class="wins-empty">Vos avancées apparaîtront ici : contact identifié, rendez-vous, négociation ouverte, signature.</div>'}</section>`;
+    const v = GA.elan.victoires(data).slice(0, 4), h = premieresFois();
+    return `<section class="ck-sec"><header><h2>Carnet de route</h2><span class="muted small">l’histoire du réseau, à partir de vos données</span></header>
+      ${v.length ? `<h3 class="eyebrow" style="margin:0 0 10px">Ces 3 dernières semaines</h3><ul class="wins">${v.map(x => `<li><span class="ic ${x.g ? '' : 'g'}">${x.ic}</span><div><b>${esc(x.txt)}</b> · <button class="link" data-open="${esc(x.pid)}">${esc(x.nom)}</button>
+        <small>${fmtDate(String(x.t).slice(0, 10))}${x.qui ? ' · ' + esc(x.qui) : ''}</small></div></li>`).join('')}</ul>` : ''}
+      ${h.length ? `<h3 class="eyebrow" style="margin:18px 0 10px">Les grandes étapes</h3><ol class="carnet">${h.map(x => `<li><span class="ic">${x.ic}</span><div><b>${esc(x.txt)}</b><small>${fmtDate(x.d)}</small></div></li>`).join('')}</ol>`
+        : '<div class="wins-empty">Les grandes étapes du réseau s’inscriront ici : première étude, premier rendez-vous, première signature…</div>'}</section>`;
   }
 
   /* E. Ma progression */
@@ -121,7 +136,8 @@ GA.dashboardView = (function () {
   }
   async function chargerDecouverte() {
     try {
-      const e = (await GA.sourcing.listeEtudes()).find(x => x.statut === 'terminee');
+      etudes = await GA.sourcing.listeEtudes();
+      const e = etudes.find(x => x.statut === 'terminee');
       if (!e) { decouverte = false; return; }
       const ls = (await GA.sourcing.chargerEtude(e.id)).filter(x => !x.decision && (!x.dims.logistique || x.dims.logistique.niveau !== 'hors') && (!x.dims.commercial || x.dims.commercial.niveau === 'a_ouvrir'));
       ls.sort((a, b) => (b.note || 0) - (a.note || 0));

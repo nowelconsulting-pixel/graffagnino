@@ -966,6 +966,70 @@ body.ap-open{overflow:hidden}
   .rel-serie .btn{flex:1}
 }
 
+
+/* Radar de territoire */
+.rd-in{width:min(560px,100%)}
+.rd-count{font-size:12.5px;color:var(--mute);font-weight:600}
+.rd-card{margin:16px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sh-2);touch-action:pan-y;transition:transform .2s var(--ease),box-shadow .2s;animation:rise .3s var(--ease);flex:1;min-height:0;display:flex;flex-direction:column}
+.rd-card.rd-yes{box-shadow:0 0 0 3px #2f8a3b66,var(--sh-2)}
+.rd-card.rd-no{box-shadow:0 0 0 3px #c8372a55,var(--sh-2)}
+.rd-photo{position:relative;height:220px;background:#ddd center/cover no-repeat;flex:none}
+.rd-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0009)}
+.rd-src{position:absolute;top:10px;right:10px;z-index:1;font-size:11px;font-weight:600;background:#fffe;color:var(--ink);border-radius:999px;padding:3px 9px}
+.rd-src a{color:var(--lime)}
+.rd-name{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;color:#fff}
+.rd-name .chip{background:#fffffff0;color:var(--ink);border-color:transparent;margin-right:6px}
+.rd-name .chip.l{background:var(--lime);color:#fff}
+.rd-name h2{font:600 26px/1.1 var(--display);margin:8px 0 2px;color:#fff;text-shadow:0 1px 6px #0006}
+.rd-name p{margin:0;font-size:13px;opacity:.9}
+.rd-body{padding:16px;display:grid;gap:12px;overflow:auto}
+.rd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.rd-facts div{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid}
+.rd-facts b{font:600 15px var(--display)}
+.rd-facts span{font-size:11.5px;color:var(--faint)}
+.rd-pot .row{display:flex;justify-content:space-between;align-items:baseline}
+.rd-pot b{font:600 24px var(--display);color:var(--lime)}
+.rd-pot b small{font-size:12px;color:var(--faint)}
+.rd-pot p{margin:6px 0 0}
+.gauge{height:7px;border-radius:6px;background:#1d2a1c10;overflow:hidden;margin-top:4px}
+.gauge span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--lime-2),var(--lime));transition:width .8s var(--ease)}
+.rd-search{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:13.5px;background:var(--card-2);border:1px dashed var(--line);border-radius:14px;padding:12px}
+.rd-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rd-acts{display:flex;gap:10px;padding:14px 18px 6px;flex-wrap:wrap;align-items:center}
+.rd-acts .btn{flex:1}
+.rd-3{display:grid;grid-template-columns:1fr 1fr 1fr}
+.rd-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:600 13px var(--font);color:var(--ink);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.rd-b span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:900;background:var(--soft)}
+.rd-b:hover{border-color:#d4ccbd}
+.rd-b:active{transform:scale(.96)}
+.rd-keep span{background:var(--lime);color:#fff}
+.rd-pass span{background:#f6e3df;color:var(--danger)}
+.rd-motifs{gap:6px}
+.rd-hint{text-align:center;font-size:11.5px;color:var(--faint);margin:0 0 12px}
+/* Prochaine marche */
+.mission{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-soft);border:1px solid #efd29a;border-radius:16px;padding:12px 14px;margin:2px 0 12px}
+.mission .eyebrow{color:var(--gold-ink)}
+.mission p{margin:3px 0 0;font-size:14px}
+.mission>div{flex:1 1 240px}
+/* Carnet de route */
+.carnet{list-style:none;margin:0;padding:0 0 0 6px;display:grid;gap:12px;border-left:2px solid var(--line)}
+.carnet li{display:flex;gap:12px;align-items:flex-start;margin-left:-17px}
+.carnet .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid #efd29a;color:var(--gold-ink);font-size:13px;flex:none}
+.carnet b{display:block;font-size:13.5px}
+.carnet small{color:var(--faint);font-size:11.5px}
+/* Mini-carte du réseau */
+.net{width:100%;max-width:300px;height:auto;display:block;margin:4px auto 0}
+@media (prefers-reduced-motion:no-preference){.net-new{animation:netp 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes netp{50%{transform:scale(1.35)}}}
+@media (max-width:760px){
+  .rd-card{margin:12px 12px 0}
+  .rd-count,.rd-hint{display:none}
+  .rd-acts.rd-3{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .rd-photo{height:200px}
+  .rd-acts{padding:12px 12px calc(10px + env(safe-area-inset-bottom))}
+  .mission .btn{flex:1 1 100%}
+}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}

@@ -89,6 +89,16 @@ L'interface n'accède aux données que par `GA.repo`. La clé publique Supabase 
   on peut s'arrêter, choisir un autre contact ou reprendre plus tard.
 - **Téléphone** : plein écran, gros boutons. **Ordinateur** : panneau à deux colonnes, préparation et résultat visibles ensemble.
 
+## Radar de territoire, prochaine marche, Carnet de route
+
+- **Radar** (Trouver › une étude › « Explorer en mode radar ») : un lieu à la fois, avec photo de rue Panoramax (ou vue aérienne IGN, signalée comme telle),
+  3 faits du pré-score, potentiel, niveau de preuve. Garder (→), passer avec un motif facultatif (←), à voir sur place (↑) ; glisser la carte sur téléphone.
+  Garder révèle qui décide (SIRENE, cadastre, DGFiP, commune), chaque acteur avec son niveau de certitude, puis « Créer le dossier ».
+  Les décisions sont enregistrées dans l'étude ; la fin liste les lieux gardés et la tournée sur place avec itinéraires.
+- **Prochaine marche** (fiche) : la mission du jalon suivant et son bouton (chercher le propriétaire, appeler, noter la proposition, signer, installer).
+- **Carnet de route** (Cockpit) : avancées des 3 dernières semaines et grandes étapes datées du réseau, toutes tirées des données.
+- **Signature** : une mini-carte place le nouveau site parmi les sites en service, à leurs positions réelles.
+
 ## Direction artistique « Four à bois » et moteur de motivation
 
 - **Identité** : lumineuse et chaleureuse, comme une pizzeria artisanale soignée : fonds farine, vert basilic de la marque pour agir et avancer,
