@@ -3472,9 +3472,12 @@ GA.mapView = (function () {
         '@media (max-width:760px){#side{height:34%!important}#status{display:none}}';
       doc.head.appendChild(st);
       // Recherche, ajout d'emplacements et fiches CRM sur la carte (js/ui/carte-ajouts.js).
-      const sc = doc.createElement('script');
-      sc.src = new URL('js/ui/carte-ajouts.js', window.location.href).href;
-      doc.body.appendChild(sc);
+      // Chargés dans l'ordre : carte-crm.js s'appuie sur la barre et les calques créés par carte-ajouts.js.
+      ['js/ui/carte-ajouts.js', 'js/ui/carte-crm.js'].forEach(src => {
+        const sc = doc.createElement('script'); sc.async = false;
+        sc.src = new URL(src, window.location.href).href;
+        doc.body.appendChild(sc);
+      });
       return true;
     } catch (e) { return true; /* cadre inaccessible : la carte s'affiche telle quelle */ }
   }
@@ -3500,14 +3503,21 @@ GA.mapView = (function () {
     shown() { post({ type: 'ga:invalidate' }); sendCounts(); },
     focusZone(id) {
       GA.app.go('carte');
+      try { const c = frame.contentWindow.__gaCrm; if (c && c.mode() === 'crm') c.basculer('complete', { garderVue: true }); } catch (e) {}
       if (ready) post({ type: 'ga:focus', id }); else pendingFocus = id;
     },
     sendCounts,
+    // Ouvre la carte en mode « Opportunités CRM », éventuellement avec des filtres.
+    crm(filtres) {
+      GA.app.go('carte');
+      const essai = n => { try { const c = frame.contentWindow.__gaCrm; if (c) { if (filtres) c.filtrer(filtres); else c.basculer('crm'); return; } } catch (e) {} if (n > 0) setTimeout(() => essai(n - 1), 200); };
+      setTimeout(() => essai(50), 100);
+    },
     // Affiche les lieux d'une étude de sourcing sur la carte (calque « Étude de sourcing »).
     showLieux(list, opts) {
       GA.app.go('carte');
       const tryShow = (n) => {
-        try { const f = frame.contentWindow.__gaFiches; if (f && f.showLieux) { f.showLieux(list, opts); return; } } catch (e) {}
+        try { const f = frame.contentWindow.__gaFiches, c = frame.contentWindow.__gaCrm; if (f && f.showLieux) { if (c && c.mode() === 'crm') c.basculer('complete', { garderVue: true }); f.showLieux(list, opts); return; } } catch (e) {}
         if (n > 0) setTimeout(() => tryShow(n - 1), 200);
       };
       setTimeout(() => tryShow(50), 100);

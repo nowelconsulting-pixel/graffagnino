@@ -89,6 +89,19 @@ L'interface n'accède aux données que par `GA.repo`. La clé publique Supabase 
   on peut s'arrêter, choisir un autre contact ou reprendre plus tard.
 - **Téléphone** : plein écran, gros boutons. **Ordinateur** : panneau à deux colonnes, préparation et résultat visibles ensemble.
 
+## Carte : mode « Opportunités CRM »
+
+- En haut de la carte, **Vue complète / Opportunités CRM**. Le mode CRM masque réellement les zones, les études, le réseau, le pilote et le panneau
+  des zones (plans Leaflet masqués le temps du mode, rien n'est supprimé) ; seuls les dossiers CRM géolocalisés restent, dans leurs propres plans.
+- **Filtres combinables** (comptes à jour) : action commerciale (à contacter, à relancer, rendez-vous, négociation, pause, sans prochaine action),
+  étape, repère, potentiel (fort ≥ seuil, intermédiaire ≥ 45, faible, à mesurer — un potentiel non mesuré n'est jamais « faible »), typologie
+  (celles présentes dans les données), responsable et non attribués.
+- **Marqueurs** : couleur de l'étape, ★ signé, ✓ installé, anneau doré pour une belle opportunité, point tomate « à relancer », atténué « sans suite » ;
+  regroupement des marqueurs proches (cliquer pour zoomer). Légende dans le panneau.
+- **Fiche synthétique** au clic, tirée du CRM : ouvrir le dossier, itinéraire (Google Maps, Plans sur iPhone), ajouter à la tournée.
+- **Tournée** : sélection, tracé, ordre estimé à vol d'oiseau depuis le laboratoire (plus proche voisin + 2-opt), itinéraire Google Maps (10 étapes),
+  fiches ouvertes une à une. Les dossiers sans coordonnées sont listés à part. Aucune donnée n'est modifiée par les filtres.
+
 ## Radar de territoire, prochaine marche, Carnet de route
 
 - **Radar** (Trouver › une étude › « Explorer en mode radar ») : un lieu à la fois, avec photo de rue Panoramax (ou vue aérienne IGN, signalée comme telle),
