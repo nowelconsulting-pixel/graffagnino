@@ -8,6 +8,12 @@ jusqu'à la signature puis l'installation.
 - **Données et comptes :** Supabase (base PostgreSQL, Supabase Auth, règles de sécurité par ligne).
 - **Code :** HTML, CSS et JavaScript, sans compilation. supabase-js est inclus dans `js/vendor/`.
 
+## Réutiliser ce modèle pour une autre application
+
+Le socle CRM (comptes, dossiers, contacts, pipeline, échanges, relances, journal, cockpit, traitements serveur) et la procédure pour
+créer une nouvelle application à partir de lui sont documentés dans [`docs/CRM-MODELE/`](docs/CRM-MODELE/00-INDEX.md),
+avec un guide et un prompt destinés à un agent IA, et l'exemple de Nowel RH.
+
 ## Comptes
 
 Les comptes se créent dans Supabase : **Authentication → Users → Add user → Create new user**, avec **Auto Confirm User**.
