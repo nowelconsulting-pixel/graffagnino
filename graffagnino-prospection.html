@@ -3490,6 +3490,7 @@ nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
 nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
 node["highway"="bus_stop"]${a};
 node["amenity"="parking_entrance"]${a};
+node["barrier"="height_restrictor"]${a};
 nwr["cuisine"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 );out tags center;
@@ -3502,21 +3503,24 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 
   /* ---------- Construction des pistes à partir d'OpenStreetMap et des fichiers locaux ---------- */
   function construire(zone, els, locaux) {
-    const ctx = { gens: [], pizzas: [], routes: [], arrets: [], zones: [] };
+    const ctx = { gens: [], pizzas: [], routes: [], arrets: [], zones: [], giratoires: [], barrieres: [] };
     const pistes = [];
     for (const e of els) {
       const t = e.tags || {}, c = centre(e); if (!c) continue;
       const [la, lo] = c;
       if (/pizza/.test(t.cuisine || '') || /pizza/.test(t.vending || '')) { ctx.pizzas.push({ lat: la, lon: lo, nom: nomDe(t) || 'Pizza', distributeur: !!t.vending }); continue; }
       if (t.highway === 'bus_stop') { ctx.arrets.push({ lat: la, lon: lo }); continue; }
+      if (t.barrier === 'height_restrictor') { ctx.barrieres.push({ lat: la, lon: lo, h: t.maxheight || '' }); continue; }
       if (t.landuse) { ctx.zones.push({ lat: la, lon: lo, nom: t.name || '', type: t.landuse }); continue; }
       if (t.highway && e.geometry && !t.junction) { ctx.routes.push({ classe: t.highway, ref: t.ref || '', nom: t.name || '', geom: e.geometry }); continue; }
       const cle = 'osm:' + e.type[0] + e.id, base = { cle, lat: la, lon: lo, osm: e.type + '/' + e.id, tags: t };
       if (t.amenity === 'parking') {
         const aire = e.geometry && e.type === 'way' ? M().aire(e.geometry) : 0;
-        pistes.push(Object.assign(base, { nature: 'parking', aire, nomOsm: t.name || '', posCert: 'probable' }));
+        // Contour simplifié : distances au bord (pas au centre), parcelles traversées.
+        const geom = e.geometry && e.type === 'way' ? e.geometry.filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 16)) === 0).map(q => [+q.lat.toFixed(6), +q.lon.toFixed(6)]) : null;
+        pistes.push(Object.assign(base, { nature: 'parking', aire, geom, nomOsm: t.name || '', posCert: 'probable' }));
       } else if (t.junction === 'roundabout') {
-        pistes.push(Object.assign(base, { nature: 'giratoire', nomOsm: t.name || '', posCert: 'probable' }));
+        ctx.giratoires.push({ lat: la, lon: lo });
       } else if (t.amenity === 'fuel') {
         pistes.push(Object.assign(base, { nature: 'station', nomOsm: nomDe(t), posCert: 'probable' }));
         ctx.gens.push({ lat: la, lon: lo, nom: nomDe(t) || 'Station-service', type: 'fuel', oh: t.opening_hours || '' });
@@ -3557,18 +3561,27 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     for (let i = 1; i < r.geom.length; i++) best = Math.min(best, M().segDist(lat, lon, r.geom[i - 1].lat, r.geom[i - 1].lon, r.geom[i].lat, r.geom[i].lon));
     return best;
   }
+  function distBord(p, la, lo) {
+    if (!p.geom || p.geom.length < 3) return d(p.lat, p.lon, la, lo);
+    let m = Infinity;
+    for (let i = 0; i < p.geom.length; i++) { const a = p.geom[i], b = p.geom[(i + 1) % p.geom.length]; m = Math.min(m, M().segDist(la, lo, a[0], a[1], b[0], b[1])); }
+    return m;
+  }
   function enrichirLocal(p, ctx, tmja, carreaux, labo) {
     const t = p.tags || {}, F = [];
     const nature = NATURES[p.nature];
     const proches = ctx.gens.filter(g => d(p.lat, p.lon, g.lat, g.lon) <= 200);
     const nommes = proches.filter(g => g.nomme !== false && g.type !== 'vending');
-    const ancre = ctx.gens.filter(g => g.nomme && (ANCRES.test(g.type) || GENERATEURS.test(g.type)))
-      .map(g => ({ g, m: d(p.lat, p.lon, g.lat, g.lon) })).sort((a, b) => a.m - b.m)[0];
+    const dist = g => distBord(p, g.lat, g.lon);
+    const ancre = ctx.gens.filter(g => g.nomme && (ANCRES.test(g.type) || GENERATEURS.test(g.type) || g.type === 'car_repair' || g.type === 'electronics'))
+      .map(g => ({ g, m: dist(g) })).sort((a, b) => a.m - b.m)[0];
+    // Enseignes qui bordent l'emplacement (pour rapprocher plus tard propriétaire et enseigne).
+    p.voisins = ctx.gens.filter(g => g.nomme).map(g => ({ nom: g.nom, m: Math.round(dist(g)) })).filter(x => x.m <= 60).sort((a, b) => a.m - b.m).slice(0, 6);
     // Nom lisible : nom propre, sinon rattaché à l'enseigne la plus proche.
     let nom = p.nomOsm;
     if (p.nature === 'abords') nom = 'Abords de ' + p.nomOsm;
     else if (p.nature === 'station') nom = 'Station-service' + (p.nomOsm ? ' ' + p.nomOsm : '');
-    else if (!nom) nom = nature.lab + (ancre && ancre.m < 180 ? ' près de ' + ancre.g.nom : ' sans nom');
+    else if (!nom) nom = nature.lab + (ancre && ancre.m <= 60 ? ' à côté de ' + ancre.g.nom : ' sans nom');
     if (p.nature === 'parking') { const pl = (p.bnls && p.bnls.cap) || +t.capacity || (p.aire ? Math.round(p.aire / 25) : 0); if (pl) nom += ` (${p.bnls || +t.capacity ? '' : '≈ '}${pl} places)`; }
     p.nom = nom;
     F.push(fait('position', 'Position', `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, p.posCert,
@@ -3576,7 +3589,7 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     F.push(fait('nature', 'Nature du lieu', nature.lab + (p.nature === 'parking' ? (t.access === 'customers' ? ' réservé aux clients' : t.access === 'private' ? ' privé' : t.parking === 'multi-storey' ? ' en ouvrage' : t.parking === 'underground' ? ' souterrain' : '') : ''), p.posCert === 'verifie' ? 'verifie' : 'probable', p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap'));
     // Justification
     const just = [];
-    if (ancre && ancre.m <= 250) just.push(`${ancre.g.nom} à ${fr(ancre.m)} m`);
+    if (ancre && ancre.m <= 250) just.push(`${ancre.g.nom} à ${fr(ancre.m)} m${p.geom ? ' du bord' : ''}`);
     if (p.nature === 'recharge') just.push('temps d’attente de 20 à 40 min pendant la recharge (typologie à tester)');
     if (p.nature === 'lavage') just.push('clients immobilisés quelques minutes (typologie à tester)');
     if (p.nature === 'giratoire') just.push('point de passage obligé de la zone : visibilité');
@@ -3590,6 +3603,8 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
       if (m <= 500 && (!trafic || v > trafic.v)) trafic = { route, v, m };
     }
     F.push(fait('visibilite', 'Accès et visibilité', grandes ? `${grandes.r.ref || grandes.r.nom || 'axe principal'} à ${fr(grandes.m)} m` : 'pas d’axe principal à 700 m', grandes ? 'estime' : 'inconnu', 'Calcul sur le tracé des routes (OpenStreetMap) ; visibilité réelle à constater sur place'));
+    const gir = (ctx.giratoires || []).map(g => d(p.lat, p.lon, g.lat, g.lon)).filter(m => m <= 150).sort((a, b) => a - b)[0];
+    if (gir != null) F.push(fait('giratoire', 'Point de passage', `giratoire d’accès à ${fr(gir)} m : flux de la zone visible`, 'estime', 'OpenStreetMap'));
     if (trafic) F.push(fait('trafic', 'Trafic routier', `${trafic.route} : ${fr(trafic.v)} véhicules par jour, à ${fr(trafic.m)} m`, 'verifie', 'DGITM, trafic moyen journalier annuel'));
     // Stationnement
     let places = null;
@@ -3613,15 +3628,23 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     if (arrets) F.push(fait('bus', 'Arrêts de bus à 300 m', String(arrets), 'probable', 'OpenStreetMap'));
     // Distance au laboratoire : estimation en attendant l'itinéraire
     if (labo) F.push(fait('route', 'Distance au laboratoire', `environ ${(labo.km * 1.3).toFixed(1).replace('.', ',')} km (à vol d’oiseau ${labo.km.toFixed(1).replace('.', ',')} km)`, 'estime', 'Estimation, en attente de l’itinéraire IGN'));
-    // Gestionnaire / exploitant
-    const gest = t.operator || t.brand || (p.nature !== 'giratoire' && ancre && ancre.m <= 150 ? ancre.g.nom : '');
-    F.push(fait('gestionnaire', 'Exploitant ou gestionnaire', p.nature === 'giratoire' ? 'Commune ou Département (domaine public routier)' : gest ? gest + (t.operator || t.brand ? '' : ' (enseigne voisine, à confirmer)') : 'non identifié', p.nature === 'giratoire' ? 'probable' : gest ? (t.operator || t.brand ? 'probable' : 'estime') : 'inconnu', p.nature === 'giratoire' ? 'Gestion habituelle des giratoires' : 'OpenStreetMap'));
+    // Gestion : seulement ce que la source dit du lieu lui-même. Une enseigne voisine n'est jamais présentée comme gestionnaire.
+    const gest = t.operator || t.brand || (p.nature === 'abords' ? p.nomOsm : '');
+    F.push(fait('gestionnaire', 'Exploitant ou gestionnaire', gest ? gest + (p.nature === 'abords' ? ' (abords de son propre bâtiment ; gestion des espaces extérieurs à confirmer)' : '') : 'non identifié', gest ? 'probable' : 'inconnu', gest ? 'OpenStreetMap (exploitant ou enseigne déclarés sur le lieu)' : 'Aucune source ne l’indique'));
+    if (!gest && ancre && ancre.m <= 60) F.push(fait('voisin', 'Enseigne attenante', `${ancre.g.nom}, à ${fr(ancre.m)} m — une proximité ne prouve ni la propriété ni la gestion`, 'estime', 'OpenStreetMap'));
+    // Gabarit d'accès (véhicule de livraison)
+    let barriere = false;
+    if (p.nature === 'parking') {
+      const bs = (ctx.barrieres || []).filter(b => distBord(p, b.lat, b.lon) <= 25);
+      barriere = bs.length > 0 || !!t.maxheight;
+      F.push(fait('gabarit', 'Gabarit d’accès', barriere ? `accès limité en hauteur${t.maxheight ? ' (' + t.maxheight + ' m)' : ''}${bs.length ? ' : ' + bs.length + ' barrière(s) de gabarit cartographiée(s)' : ''} — vérifier le passage du véhicule de livraison` : 'aucune barrière de hauteur cartographiée (à constater sur place)', barriere ? 'probable' : 'estime', 'OpenStreetMap'));
+    }
     F.push(fait('proprietaire', 'Propriétaire foncier', 'en cours de recherche', 'inconnu', 'Cadastre + DGFiP (personnes morales)'));
     F.push(fait('plu', 'Urbanisme (PLU)', 'en cours de recherche', 'inconnu', 'Géoportail de l’urbanisme'));
     F.push(fait('foncier', 'Disponibilité de l’espace', 'non connue : à vérifier avec le propriétaire ou le gestionnaire', 'inconnu', 'Aucune source ne l’établit'));
     F.push(fait('electricite', 'Raccordement électrique', 'non connu : à vérifier sur place', 'inconnu', ''));
     p.faits = F;
-    p.mesures = { nommes: nommes.length, soir: avecHoraires.length ? soir.length : null, conc500: conc.filter(x => x.m <= 500).length, conc1000: conc.length, hab, trafic: trafic && trafic.v, axe: grandes ? grandes.m : null, places, arrets, gest: !!gest };
+    p.mesures = { nommes: nommes.length, soir: avecHoraires.length ? soir.length : null, conc500: conc.filter(x => x.m <= 500).length, conc1000: conc.length, hab, trafic: trafic && trafic.v, axe: grandes ? grandes.m : null, places, arrets, gest: !!gest, barriere };
     return p;
   }
 
@@ -3651,6 +3674,7 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     else if (p.nature === 'giratoire') { q = 0.2; qt = 'pas d’arrêt possible sur l’anneau : seulement un abord'; }
     else if (p.nature === 'gare') { q = 0.6; qt = 'parvis de gare, domaine du gestionnaire'; }
     if (q != null && m.axe != null && m.axe < 60) { q = Math.min(1, q + 0.1); qt += ' · en bord d’axe principal'; }
+    if (m.barriere) { q -= 0.15; qt += ' · barrière de hauteur : accès du véhicule de livraison à vérifier'; }
     const physique = { niveau: niveau(q), cert: p.posCert === 'estime' ? 'estime' : 'probable', texte: qt };
     // Faisabilité logistique (distance au laboratoire)
     const lr = p.route;
@@ -3665,7 +3689,8 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     if (p.nature === 'giratoire') { technique.niveau = 'faible'; technique.texte += ' · domaine public routier : autorisation d’occupation nécessaire'; }
     // Accès au décideur
     const pr = p.parcelle && p.parcelle.proprietaires && p.parcelle.proprietaires[0];
-    const decideur = pr ? { niveau: 'moyen', cert: 'probable', texte: `${pr.nom} (propriétaire de la parcelle sous le point)${m.gest ? ' · gestionnaire : ' + F.gestionnaire.val : ''}` }
+    const decideur = p.concorde ? { niveau: 'fort', cert: 'probable', texte: `${p.concorde} : propriétaire de la parcelle et enseigne attenante — interlocuteur probable (magasin, puis service immobilier)` }
+      : pr ? { niveau: 'moyen', cert: 'probable', texte: `${pr.nom}, propriétaire de la parcelle — pas forcément le décideur : bailleur, gestionnaire ou locataire à identifier${m.gest ? ' · ' + F.gestionnaire.val : ''}` }
       : m.gest ? { niveau: 'moyen', cert: F.gestionnaire.cert, texte: F.gestionnaire.val }
       : p.nature === 'giratoire' ? { niveau: 'moyen', cert: 'probable', texte: 'Commune ou Département' }
       : { niveau: 'faible', cert: 'inconnu', texte: 'aucun interlocuteur identifié pour l’instant' };
@@ -3681,14 +3706,16 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     v.push('Constater la visibilité depuis l’axe et le flux à 18 h–21 h, le créneau qui fait 70 % des ventes de Baillet.');
     if (F.soir.cert === 'inconnu') v.push('Relever les horaires du soir des commerces voisins.');
     if (!p.parcelle || !p.parcelle.proprietaires || !p.parcelle.proprietaires.length) v.push('Identifier le propriétaire : relevé cadastral ou gestionnaire de la zone.');
-    if (F.gestionnaire.cert !== 'probable') v.push('Identifier le gestionnaire du site (accueil du magasin, syndic de la zone, mairie).');
+    if (F.gestionnaire.cert !== 'probable' && !p.concorde) v.push('Identifier qui gère cet espace (accueil du magasin, syndic ou gestionnaire de la zone, mairie) : le propriétaire n’est pas forcément le décideur.');
+    if (p.mesures && p.mesures.barriere) v.push('Vérifier que le véhicule de livraison passe sous la barrière de hauteur.');
+    if (p.parcelle && p.parcelle.autres && p.parcelle.autres.length) v.push('Le parking s’étend sur plusieurs parcelles : repérer sur laquelle poser le distributeur.');
     if (!p.plu || !p.plu.type) v.push('Vérifier l’urbanisme auprès de la mairie (zonage non obtenu).');
     else v.push(`Lire le règlement de la zone ${p.plu.type} du PLU (implantation, enseigne, emprise).`);
     v.push('Repérer un point de raccordement électrique et l’emprise disponible (environ 2 m²).');
     if (p.nature === 'giratoire') v.push('Demander à la commune ou au Département une autorisation d’occupation du domaine public.');
     return v;
   }
-  const raison = p => {
+  const raisonP = p => {
     const x = p.dims, morceaux = [];
     if (x.potentiel.niveau !== 'faible') morceaux.push(`potentiel ${x.potentiel.niveau}`);
     if (p.mesures.soir) morceaux.push(`${p.mesures.soir} lieu(x) ouvert(s) le soir`);
@@ -3700,11 +3727,11 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
   /* ---------- Persistance (tables existantes) ---------- */
   function ligne(p, etudeId) {
     const nat = NATURES[p.nature];
-    return { etude_id: etudeId, lieu_id: p.id, prescore: p.dims.potentiel.note, raison: raison(p),
+    return { etude_id: etudeId, lieu_id: p.id, prescore: p.dims.potentiel.note, raison: raisonP(p),
       evaluation: { lieu: { nom: p.nom, typologie: nat.typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '', preuve: p.posCert === 'verifie' ? 'A' : p.posCert === 'estime' ? 'C' : 'B', sources: [{ src: p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap', id: p.osm || '' }], infos: { osm: p.tags || {} } },
         pre: null, analyse: null, nouveau: false,
         dims: { logistique: { niveau: p.dims.logistique.niveau === 'faible' ? 'hors' : 'ok', texte: p.dims.logistique.texte } },
-        exploration: { v: VERSION, nature: p.nature, nom: p.nom, posCert: p.posCert, faits: p.faits, mesures: p.mesures, dims: p.dims, verifs: p.verifs, route: p.route || null, plu: p.plu || null, parcelle: p.parcelle || null, tags: p.tags || {}, aire: p.aire || 0 } } };
+        exploration: { v: VERSION, nature: p.nature, nom: p.nom, posCert: p.posCert, faits: p.faits, mesures: p.mesures, dims: p.dims, verifs: p.verifs, route: p.route || null, plu: p.plu || null, parcelle: p.parcelle || null, tags: p.tags || {}, aire: p.aire || 0, geom: p.geom || null, voisins: p.voisins || [], concorde: p.concorde || '' } } };
   }
   async function enregistrerLieux(pistes) {
     const rows = pistes.map(p => ({ cle: p.cle, nom: String(p.nom).slice(0, 200), typologie: NATURES[p.nature].typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '',
@@ -3726,8 +3753,41 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     return rows.filter(r => r.evaluation && r.evaluation.exploration).map(r => {
       const x = r.evaluation.exploration, l = r.evaluation.lieu || {};
       return { id: r.lieu_id, etude_id: etude.id, cle: '', nature: x.nature, nom: x.nom, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, posCert: x.posCert, tags: x.tags, aire: x.aire,
-        faits: x.faits, mesures: x.mesures, dims: x.dims, verifs: x.verifs, route: x.route, plu: x.plu, parcelle: x.parcelle, decision: r.decision || '', decision_motif: r.decision_motif || '' };
+        faits: x.faits, mesures: x.mesures, dims: x.dims, verifs: x.verifs, route: x.route, plu: x.plu, parcelle: x.parcelle, geom: x.geom || null, voisins: x.voisins || [], concorde: x.concorde || '', decision: r.decision || '', decision_motif: r.decision_motif || '' };
     });
+  }
+
+  /* ---------- Parcelles traversées et rapprochement propriétaire / enseigne ---------- */
+  // Deux sommets du contour, les plus éloignés du centre : un parking peut déborder sur une autre parcelle (souvent la voirie).
+  async function parcellesDuContour(p) {
+    const pts = p.geom.map(q => ({ q, m: d(p.lat, p.lon, q[0], q[1]) })).sort((a, b) => b.m - a.m).slice(0, 2).map(x => x.q);
+    const autres = [];
+    for (const [la, lo] of pts) {
+      try {
+        const r = await M().getJson(APICARTO + '?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [lo, la] })), 2);
+        const f = r.features && r.features[0], idu = f ? f.properties.idu : '';
+        if (idu === p.parcelle.idu || autres.some(a => a.idu === idu)) continue;
+        if (!idu) { if (!autres.some(a => !a.idu)) autres.push({ idu: '', proprietaires: [], note: 'voirie ou domaine non cadastré' }); continue; }
+        const data = await M().loadOpt('data/parcelles-pm/' + f.properties.code_insee + '.json'), info = data && data.parcelles[idu.slice(5)];
+        autres.push({ idu, proprietaires: ((info && info.o) || []).map(o => ({ siren: o[0] || null, nom: o[1] })) });
+      } catch (e) { /* point non vérifié */ }
+    }
+    p.parcelle.autres = autres;
+    if (autres.length) {
+      const f = p.faits.find(x => x.k === 'proprietaire');
+      if (f) f.val += ` · le contour déborde aussi sur ${autres.map(a => a.idu ? `la parcelle ${a.idu}${a.proprietaires.length ? ' (' + a.proprietaires.map(o => o.nom).join(', ') + ')' : ''}` : 'une partie non cadastrée (voirie probable)').join(' et ')}`;
+    }
+  }
+  const norm = s => String(s || '').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g, '');
+  // Propriétaire personne morale dont le nom contient celui d'une enseigne qui borde le parking : exploitant probable.
+  function rapprocher(p) {
+    const prs = (p.parcelle && p.parcelle.proprietaires) || [];
+    const v = (p.voisins || []).find(x => norm(x.nom).length >= 4 && prs.some(o => norm(o.nom).includes(norm(x.nom))));
+    if (!v) return;
+    p.concorde = v.nom;
+    if (p.nature === 'parking' && / sans nom| à côté de /.test(p.nom)) p.nom = p.nom.replace(/ (sans nom|à côté de [^(]+?)( \(|$)/, ' de ' + v.nom + '$2');
+    majFait(p, 'gestionnaire', `${v.nom} : propriétaire de la parcelle (DGFiP) et enseigne attenante (OpenStreetMap, à ${v.m} m) — exploitant probable du parking`, 'probable', 'Rapprochement DGFiP et OpenStreetMap ; à confirmer auprès du magasin');
+    p.faits = p.faits.filter(f => f.k !== 'voisin');
   }
 
   /* ---------- Vérifications une à une (route, PLU, parcelle) ---------- */
@@ -3764,6 +3824,8 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
           majFait(p, 'proprietaire', proprietaires.length ? `${proprietaires.map(o => o.nom).join(', ')} — parcelle ${pr.idu}${info && info.c ? ', ' + fr(info.c) + ' m²' : ''}` : data ? `parcelle ${pr.idu} : propriétaire non publié (personne physique ou absent du fichier des personnes morales)` : `parcelle ${pr.idu} : fichier des propriétaires non disponible pour cette commune`,
             proprietaires.length ? 'probable' : 'inconnu', proprietaires.length ? 'DGFiP, fichier des personnes morales ; vérifier que la parcelle est bien celle de l’emplacement' : 'Cadastre (API Carto)');
         } else { p.parcelle = { idu: '', proprietaires: [] }; majFait(p, 'proprietaire', 'aucune parcelle cadastrale au point (voirie ou domaine public probable)', 'estime', 'Cadastre (API Carto)'); }
+        if (p.geom && p.geom.length >= 3 && p.parcelle) await parcellesDuContour(p);
+        rapprocher(p);
       } catch (e) { /* réessayé à la prochaine ouverture */ }
     }
   }

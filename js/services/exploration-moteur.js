@@ -55,7 +55,7 @@ GA.exploMoteur = (function () {
     if (!t) {
       const g = grille(p.bbox);
       t = e.etat = { v: 1, phase: 'osm', bbox: p.bbox, nx: g.nx, ny: g.ny, cellules: g.cellules, blocs: g.blocs, bi: 0,
-        ctx: { gens: [], pizzas: [], arrets: [], zones: [], routes: [] }, vus: [], cles: [], pos: [], signaux: [], verifies: [], nPistes: 0,
+        ctx: { gens: [], pizzas: [], arrets: [], zones: [], routes: [], giratoires: [], barrieres: [] }, vus: [], cles: [], pos: [], signaux: [], verifies: [], nPistes: 0,
         sources: { osm: { blocs_ok: 0, blocs_indispo: [] } }, journal: [] };
       const [gf, pk] = await Promise.all([M().loadOpt('data/gares.json'), M().loadOpt('data/parkings.json')]);
       t.locaux = { gares: ((gf && gf.gares) || []).filter(([, a, o]) => dans(t.bbox, a, o)).map(([nom, lat, lon, freq]) => ({ nom, lat, lon, freq })),
@@ -80,6 +80,7 @@ GA.exploMoteur = (function () {
         const b = X().construire(null, els, { gares: [], parkings: [] });
         t.ctx.gens.push(...c.gens.map(g => ({ lat: +g.lat.toFixed(5), lon: +g.lon.toFixed(5), nom: g.nom, type: g.type, oh: g.oh, nomme: g.nomme })));
         t.ctx.pizzas.push(...c.pizzas); t.ctx.arrets.push(...c.arrets); t.ctx.zones.push(...c.zones);
+        (t.ctx.giratoires = t.ctx.giratoires || []).push(...c.giratoires); (t.ctx.barrieres = t.ctx.barrieres || []).push(...c.barrieres);
         t.ctx.routes.push(...c.routes.map(r => ({ classe: r.classe, ref: r.ref, nom: r.nom, geom: r.geom.filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 25)) === 0 || k === a.length - 1).map(q => ({ lat: +q.lat.toFixed(5), lon: +q.lon.toFixed(5) })) })));
         // Signaux visibles sur la carte (dans le secteur seulement).
         for (const g of c.gens) if (dans(t.bbox, g.lat, g.lon) && t.signaux.length < SIGNAUX_MAX) t.signaux.push([+g.lat.toFixed(5), +g.lon.toFixed(5), categorie(g), g.nomme === false ? '' : g.nom, STRATEGIQUES.test(g.type) ? 1 : 0]);

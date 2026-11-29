@@ -280,10 +280,12 @@
       const dl = lab ? GA.sourcing.dist(c.lat, c.lon, lab.lat, lab.lon) / 1000 : null, max = lab ? lab.distance_max_km || 10 : 10;
       const trop = a.m2 > GA.exploration.SECTEUR_MAX_M2, petit = a.m2 < 20000;
       const surf = km2 >= 1 ? km2.toFixed(2).replace('.', ',') + ' km²' : Math.round(a.m2 / 1e4) + ' ha';
+      let neuf = false;
       if (!panel) {
-        panel = document.createElement('div'); panel.className = 'ga-sect';
+        panel = document.createElement('div'); panel.className = 'ga-sect'; neuf = true;
         document.getElementById('map').appendChild(panel); L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
       }
+      const touche = panel.dataset.touche === '1';
       const nomDefaut = panel.querySelector('input') ? panel.querySelector('input').value : 'Secteur du ' + new Date().toLocaleDateString('fr-FR');
       panel.innerHTML = `<b>Secteur sélectionné</b>
         <div class="l"><span>Superficie</span><strong>${surf}</strong></div>
@@ -292,6 +294,15 @@
         ${trop ? `<div class="err">Trop grand : la limite est ${GA.exploration.SECTEUR_MAX_M2 / 1e6} km². Réduisez la sélection en déplaçant un coin.</div>` : petit ? '<div class="err">Trop petit : au moins 2 hectares.</div>' : '<div>Ajustez les coins si besoin, puis lancez l’exploration. Elle continue sur le serveur, même si vous fermez l’application.</div>'}
         <label style="display:flex;flex-direction:column;gap:4px">Nom de l’étude<input value="${esc(nomDefaut)}"></label>
         <div class="r"><button class="p" data-go ${trop || petit ? 'disabled' : ''}>Explorer cette zone</button><button data-redo>Redessiner</button><button data-x>Annuler</button></div>`;
+      const inp = panel.querySelector('input');
+      inp.addEventListener('input', () => { panel.dataset.touche = '1'; });
+      // Nom par défaut : la commune au centre du secteur (tant que l'utilisateur n'a rien saisi).
+      if (!touche && (neuf || panel.dataset.centre !== c.lat.toFixed(3) + ',' + c.lon.toFixed(3))) {
+        panel.dataset.centre = c.lat.toFixed(3) + ',' + c.lon.toFixed(3);
+        GA.moteur.getJson(`https://geo.api.gouv.fr/communes?lat=${c.lat}&lon=${c.lon}&fields=nom`, 2).then(r => {
+          if (r && r[0] && panel && panel.dataset.touche !== '1') { const i = panel.querySelector('input'); if (i) i.value = `Secteur ${r[0].nom} · ${new Date().toLocaleDateString('fr-FR')}`; }
+        }).catch(() => {});
+      }
       panel.querySelector('[data-x]').onclick = nettoyer;
       panel.querySelector('[data-redo]').onclick = () => { nettoyer(); btn.click(); };
       panel.querySelector('[data-go]').onclick = async ev => {

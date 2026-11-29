@@ -229,6 +229,10 @@ bornes de recharge et stations de lavage (typologies à tester), gares.
   et conformité au PLU ne sont jamais présentées comme acquises.
 - **Fiche :** faits, prochaines vérifications, interlocuteurs potentiels, et « Identifier les acteurs » (SIRENE, cadastre, commune).
   Les décisions possibles sont : garder, écarter, créer l'opportunité CRM. Rien n'entre au CRM automatiquement.
+- **Qualité des pistes :** un parking est nommé d'après l'enseigne qui le borde (distance mesurée au contour, pas au centre) ;
+  il devient « Parking de X » seulement quand le propriétaire de la parcelle (DGFiP) correspond à cette enseigne. Une proximité n'est jamais
+  présentée comme une gestion, et le propriétaire n'est pas présenté comme le décideur. Les barrières de hauteur et les parcelles traversées
+  par le contour sont signalées. Un giratoire n'est plus une piste (aucun arrêt possible) : il compte comme point de passage pour la visibilité.
 - **Réutilisation :** une exploration de moins de 30 jours est rouverte sans nouvelle requête ; seules les vérifications manquantes sont complétées.
   Elle est enregistrée comme une étude (`params.type = 'exploration'`), dans les tables existantes, sans migration.
 
