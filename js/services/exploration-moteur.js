@@ -78,10 +78,10 @@ GA.exploMoteur = (function () {
         // précédent n'y a pas été retenue, car elle était hors de ce bloc) ; les doublons sont écartés par leur clé.
         const c = X().construire(null, frais, { gares: [], parkings: [] }).ctx;
         const b = X().construire(null, els, { gares: [], parkings: [] });
-        t.ctx.gens.push(...c.gens.map(g => ({ lat: +g.lat.toFixed(5), lon: +g.lon.toFixed(5), nom: g.nom, type: g.type, oh: g.oh, nomme: g.nomme })));
+        t.ctx.gens.push(...c.gens.map(g => ({ lat: +g.lat.toFixed(6), lon: +g.lon.toFixed(6), nom: g.nom, type: g.type, oh: g.oh, nomme: g.nomme })));
         t.ctx.pizzas.push(...c.pizzas); t.ctx.arrets.push(...c.arrets); t.ctx.zones.push(...c.zones);
         (t.ctx.giratoires = t.ctx.giratoires || []).push(...c.giratoires); (t.ctx.barrieres = t.ctx.barrieres || []).push(...c.barrieres);
-        t.ctx.routes.push(...c.routes.map(r => ({ classe: r.classe, ref: r.ref, nom: r.nom, geom: r.geom.filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 25)) === 0 || k === a.length - 1).map(q => ({ lat: +q.lat.toFixed(5), lon: +q.lon.toFixed(5) })) })));
+        t.ctx.routes.push(...c.routes.map(r => ({ classe: r.classe, ref: r.ref, nom: r.nom, geom: r.geom.filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 25)) === 0 || k === a.length - 1).map(q => ({ lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6) })) })));
         // Signaux visibles sur la carte (dans le secteur seulement).
         for (const g of c.gens) if (dans(t.bbox, g.lat, g.lon) && t.signaux.length < SIGNAUX_MAX) t.signaux.push([+g.lat.toFixed(5), +g.lon.toFixed(5), categorie(g), g.nomme === false ? '' : g.nom, STRATEGIQUES.test(g.type) ? 1 : 0]);
         for (const z of c.pizzas) if (dans(t.bbox, z.lat, z.lon) && t.signaux.length < SIGNAUX_MAX) t.signaux.push([+z.lat.toFixed(5), +z.lon.toFixed(5), 'concurrence', z.nom, 0]);

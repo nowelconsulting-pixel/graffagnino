@@ -19,28 +19,23 @@ GA.explorationView = (function () {
   const FILTRES = [['tous', 'Toutes'], ['parking', 'Parkings'], ['abords', 'Abords d’enseigne'], ['station', 'Stations'], ['tester', 'À tester'], ['gardees', 'Gardées']];
 
   /* ---------- Ouverture ---------- */
+  // Zone de la carte : même exploration serveur qu'un secteur dessiné (carré couvrant le rayon de la zone).
   async function ouvrir(zoneId, opts = {}) {
     const zone = GA.ZONES.find(z => z.id === zoneId);
     if (!zone) { GA.ui.toast('Zone introuvable.', 'err'); return; }
-    if (st && st.signal) st.signal.stop = true;
-    st = { zone, etat: null, sel: null, tri: 'potentiel', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {} };
-    if (!ov) { ov = document.createElement('div'); ov.className = 'ex-ov'; document.body.appendChild(ov); document.addEventListener('keydown', clavier); }
-    ov.hidden = false; document.body.classList.add('ap-open');
-    coquille();
-    const s = st;
-    try {
-      await X().explorer(zone, { relancer: !!opts.relancer, signal: s.signal, onMaj: e => { if (st !== s) return; s.etat = e; planifier(); } });
-    } catch (err) {
-      if (st === s) { s.erreur = String(err.message || err); planifier(); }
-    }
+    const r = await run(() => X().explorerZone(zone, { relancer: !!opts.relancer }), opts.relancer ? 'Nouvelle exploration lancée sur le serveur' : '');
+    if (!r) return;
+    if (!r.reutilisee && !opts.relancer) GA.ui.toast('Exploration lancée sur le serveur : elle continue même si vous quittez l’application.', 'win');
+    return ouvrirEtude(r.etude.id);
   }
   // Secteur dessiné sur la carte : l'exploration tourne sur le serveur ; cet écran lit son état réel en base.
   async function ouvrirEtude(id) {
     if (st && st.signal) st.signal.stop = true;
     const e = await GA.sourcing.etudeParId(id).catch(() => null);
-    if (!e || !e.params || !e.params.bbox) { GA.ui.toast('Étude de secteur introuvable.', 'err'); return; }
-    const b = e.params.bbox, a = X().aireBbox(b);
-    st = { mode: 'etude', etudeId: id, bbox: b, zone: { id: 'Secteur', nom: e.nom, com: surfaceTxt(a.m2), lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 },
+    if (!e || !e.params || e.params.type !== 'exploration') { GA.ui.toast('Exploration introuvable.', 'err'); return; }
+    const zr = e.params.zone_id && GA.ZONES.find(z => z.id === e.params.zone_id);
+    const b = e.params.bbox || (zr ? X().bboxZone(zr) : X().bboxZone(e.params.centre)), a = X().aireBbox(b);
+    st = { mode: 'etude', etudeId: id, bbox: b, ancienne: !e.params.bbox, zone: { id: e.params.zone_id || 'Secteur', nom: e.nom, com: (zr ? zr.com + ' · ' : '') + surfaceTxt(a.m2), lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 },
       etat: null, row: e, sel: null, tri: 'potentiel', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {}, connus: null, vus: lireVus(id), file: [] };
     if (!ov) { ov = document.createElement('div'); ov.className = 'ex-ov'; document.body.appendChild(ov); document.addEventListener('keydown', clavier); }
     ov.hidden = false; document.body.classList.add('ap-open');
@@ -100,12 +95,15 @@ GA.explorationView = (function () {
   function decouverteHtml() {
     const e = st.row || {}, g = e.progression || {}, t = e.etat || {}, cs = t.cellules || [];
     const dec = g.decouverte || 0, rich = g.richesse || 0;
+    const relancer = e.params && e.params.zone_id && (e.statut === 'terminee' || e.statut === 'echec') ? '<button class="btn ghost" data-relancer>Relancer l’exploration</button>' : '';
+    if (st.ancienne) return `<div class="ex-dec"><span class="ex-dec-l">Exploration du ${new Date(e.created_at).toLocaleDateString('fr-FR')}</span>
+        <span class="small">Réalisée avant l’exécution sur le serveur : ses pistes restent consultables, sans mesure de découverte.</span><div class="ex-dec-a">${relancer}</div></div>`;
     const STAT = { en_attente: ['En attente', 'warn'], en_cours: ['En cours', 'ok'], terminee: ['Terminée', ''], pause: ['En pause', 'warn'], echec: ['En erreur', 'out'] }[e.statut] || [e.statut, ''];
     return `<div class="ex-dec"><div class="ex-dec-v"><span class="ex-dec-l">Zone découverte</span><b>${dec} %</b></div>
         <div class="ex-dec-b" aria-hidden="true"><span style="width:${dec}%"></span></div>
         <div class="ex-dec-m"><span>${cs.filter(c => c.st >= 1).length} / ${cs.length} cellules explorées</span><span>${(st.etat ? st.etat.pistes.length : 0)} micro-emplacements</span><span>${(t.signaux || []).length} signaux</span><span>Richesse des informations ${rich} %</span></div>
         <div class="ex-dec-a"><span class="tag ${STAT[1]}">${STAT[0]}</span>
-          ${e.statut === 'en_cours' || e.statut === 'en_attente' ? '<button class="btn ghost" data-pause>Mettre en pause</button>' : ''}${e.statut === 'pause' || e.statut === 'echec' ? '<button class="btn" data-reprendre>Reprendre</button>' : ''}
+          ${e.statut === 'en_cours' || e.statut === 'en_attente' ? '<button class="btn ghost" data-pause>Mettre en pause</button>' : ''}${e.statut === 'pause' || e.statut === 'echec' ? '<button class="btn" data-reprendre>Reprendre</button>' : ''}${relancer}
           <span class="muted small">Exécutée sur le serveur : vous pouvez quitter cet écran.</span></div></div>
       ${st.paliers && st.paliers.length ? `<div class="ex-paliers" aria-label="Paliers franchis">${st.paliers.map(([k, titre]) => `<span class="ex-pal">${esc(titre)}</span>`).join('')}</div>` : ''}
       <p class="ex-note">Découverte : chaque cellule compte 0 tant qu’elle n’est pas explorée, ½ quand elle est explorée, 1 quand toutes ses pistes sont vérifiées. La richesse mesure à part la part de faits vérifiés ou probables.</p>`;
@@ -128,7 +126,7 @@ GA.explorationView = (function () {
     const z = st.zone;
     ov.innerHTML = `<div class="ex-in">
       <header class="ex-top"><button class="icon-btn" data-fermer aria-label="Fermer l’exploration">✕</button>
-        <div class="ex-tt"><span class="eyebrow">${st.mode === 'etude' ? 'Exploration de secteur' : 'Explorer cette zone'}</span><b>${st.mode === 'etude' ? '' : esc(z.id) + ' · '}${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')}${st.mode === 'etude' ? '' : ' · rayon ' + X().RAYON + ' m'}</span></div>
+        <div class="ex-tt"><span class="eyebrow">${st.mode === 'etude' ? 'Exploration de secteur' : 'Explorer cette zone'}</span><b>${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')}${st.mode === 'etude' ? '' : ' · rayon ' + X().RAYON + ' m'}</span></div>
         <div class="ex-etat" id="ex-etat" role="status" aria-live="polite"></div>
         <button class="btn ghost" id="ex-relancer" hidden>Relancer l’exploration</button></header>
       <div class="ex-vues" role="tablist" aria-label="Affichage"><button role="tab" data-vue="liste" class="on">Liste</button><button role="tab" data-vue="carte">Carte</button></div>
@@ -311,6 +309,10 @@ GA.explorationView = (function () {
     lier(pan, p);
   }
   function lier(pan, p) {
+    const rl = pan.querySelector('[data-relancer]'); if (rl) rl.addEventListener('click', async () => {
+      if (!await GA.ui.confirmBox('Relancer l’exploration', 'Explorer à nouveau cette zone sur le serveur ? L’exploration actuelle et vos décisions restent enregistrées.', 'Relancer')) return;
+      ouvrir(st.row.params.zone_id, { relancer: true });
+    });
     const pz = pan.querySelector('[data-pause]'); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(st.etudeId), 'Exploration mise en pause : elle s’arrête après l’étape en cours')) { await chargerEtude(st); rendreTout(); } });
     const rp = pan.querySelector('[data-reprendre]'); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(st.etudeId), 'Exploration relancée : le serveur reprend là où elle s’était arrêtée')) { await chargerEtude(st); rendreTout(); const s = st; if (!s.suivi) { s.suivi = true; } } });
     const tri = pan.querySelector('#ex-tri'); if (tri) tri.addEventListener('change', e => { st.tri = e.target.value; rendreTout(); });

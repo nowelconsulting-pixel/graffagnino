@@ -215,11 +215,15 @@ Configuration (une seule fois, par le propriétaire du dépôt) :
 ## Explorer une zone : les micro-emplacements
 
 « Explorer cette zone » se lance depuis la fiche d'une zone sur la carte, depuis l'onglet Zones de Trouver, ou depuis la liste des études.
-Le moteur (`js/services/exploration.js`) cherche dans un rayon de 700 m les espaces physiques où poser un distributeur :
+Comme un secteur dessiné sur la carte, l'exploration d'une zone est une étude exécutée sur le serveur (même moteur, mêmes règles,
+même sauvegarde progressive, même reprise) : un carré de 1,4 km de côté couvrant le rayon de 700 m de la zone. Elle continue après un changement
+de menu, la fermeture du navigateur ou une déconnexion. Une exploration de la zone en cours, ou de moins de 30 jours, est rouverte plutôt que relancée ;
+« Relancer l'exploration » en crée une nouvelle et conserve la précédente. Les explorations faites avant le passage au serveur restent consultables.
+Le moteur (`js/services/exploration.js`, exécuté par `js/services/exploration-moteur.js`) cherche les espaces physiques où poser un distributeur :
 parkings (surface et places estimées), abords des enseignes génératrices de fréquentation, stations-service, giratoires d'accès,
 bornes de recharge et stations de lavage (typologies à tester), gares.
 
-- **Lecture progressive :** une seule requête OpenStreetMap par zone, puis, piste par piste, l'itinéraire IGN jusqu'au laboratoire,
+- **Lecture progressive :** une requête OpenStreetMap par bloc de cellules, puis, piste par piste, l'itinéraire IGN jusqu'au laboratoire,
   le zonage PLU (Géoportail de l'urbanisme) et la parcelle avec son propriétaire personne morale (cadastre et DGFiP).
   Chaque résultat est enregistré dès qu'il est obtenu.
 - **Six dimensions séparées, sans note globale :** potentiel commercial, qualité physique, faisabilité logistique,

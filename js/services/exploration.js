@@ -401,98 +401,38 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 
   /* ---------- Secteur dessiné sur la carte : étude exécutée sur le serveur ---------- */
   const aireBbox = b => { const h = d(b.s, b.w, b.n, b.w), w = d(b.s, b.w, b.s, b.e); return { h, w, m2: h * w }; };
-  async function lancerSecteur({ bbox, nom }) {
+  async function lancerSecteur({ bbox, nom, zone = null, relancer = false }) {
     if (GA.repo.schemaVersion && (await GA.repo.schemaVersion()) < 7) throw new Error('La base doit d’abord être mise à jour : exécutez supabase/007_etudes_serveur.sql dans Supabase (SQL Editor).');
     const a = aireBbox(bbox);
     if (a.m2 < 20000) throw new Error('Secteur trop petit : dessinez au moins 2 hectares.');
     if (a.m2 > SECTEUR_MAX_M2) throw new Error(`Secteur trop grand : ${(a.m2 / 1e6).toFixed(1).replace('.', ',')} km², la limite est ${SECTEUR_MAX_M2 / 1e6} km².`);
     const centre = { lat: (bbox.s + bbox.n) / 2, lon: (bbox.w + bbox.e) / 2, label: nom };
-    const cle = 'secteur:' + [bbox.s, bbox.w, bbox.n, bbox.e].map(x => x.toFixed(4)).join(',');
+    const cle = zone ? 'zone:' + zone.id : 'secteur:' + [bbox.s, bbox.w, bbox.n, bbox.e].map(x => x.toFixed(4)).join(',');
     try {
       const e = await GA.repo.inserer('etudes', { nom, statut: 'en_attente', synthese: {}, etat: {}, lance_le: new Date().toISOString(),
         progression: { pct: 0, decouverte: 0, etape: 'En attente de prise en charge par le serveur' },
-        params: { type: 'exploration', mode: 'secteur', bbox, centre, rayon_km: Math.round(Math.hypot(a.h, a.w) / 2) / 1000, typologies: [], surface_m2: Math.round(a.m2), version: VERSION, cle } });
+        params: Object.assign({ type: 'exploration', mode: 'secteur', bbox, centre, rayon_km: Math.round(Math.hypot(a.h, a.w) / 2) / 1000, typologies: [], surface_m2: Math.round(a.m2), version: VERSION, cle },
+          zone ? { origine: 'zone', zone_id: zone.id, zone_nom: zone.nom } : { origine: 'carte' }) });
       GA.sourcing.reveiller();
       return e;
     } catch (err) {
-      if (/etudes_une_active|duplicate/i.test(String(err.message || err))) throw new Error('Ce secteur est déjà en cours d’exploration : suivez-le dans Trouver.');
+      if (/etudes_une_active|duplicate/i.test(String(err.message || err))) throw new Error(zone ? 'Cette zone est déjà en cours d’exploration : suivez-la dans Trouver.' : 'Ce secteur est déjà en cours d’exploration : suivez-le dans Trouver.');
       throw err;
     }
   }
 
-  /* ---------- Exploration ---------- */
-  // ouvrir() renvoie l'état tout de suite (exploration réutilisée ou démarrage), puis notifie à chaque avancée.
-  async function explorer(zone, { relancer = false, onMaj = () => {}, signal = { stop: false } } = {}) {
-    const etat = { zone, etude: null, pistes: [], etape: 'Préparation', fini: false, sources: {}, reutilisee: false };
-    const R = await M().getReglages();
-    const lab = laboRef(R);
-    const labo = lab ? { km: d(zone.lat, zone.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || R.distanceMaxKm || 10 } : null;
-    const laboDe = laboPour(lab, R);
-    // 1. Exploration récente de la même zone : réutilisée telle quelle, on complète seulement les vérifications manquantes.
+  const bboxZone = z => { const dl = RAYON / 111320, dk = dl / Math.cos(z.lat * Math.PI / 180); return { s: z.lat - dl, w: z.lon - dk, n: z.lat + dl, e: z.lon + dk }; };
+  // Explorer une zone de la carte : réutilise l'exploration en cours ou récente (moins de 30 jours), sinon en lance une sur le serveur.
+  async function explorerZone(zone, { relancer = false } = {}) {
     const prev = await existante(zone.id).catch(() => null);
+    const actif = prev && ['en_attente', 'en_cours', 'pause'].includes(prev.statut);
     const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
-    if (prev && recente && !relancer) {
-      etat.etude = prev; etat.reutilisee = true; etat.pistes = await charger(prev);
-      etat.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); });
-      etat.etape = 'Exploration du ' + new Date(prev.created_at).toLocaleDateString('fr-FR') + ' réutilisée'; onMaj(etat);
-    } else {
-      etat.etude = await GA.repo.inserer('etudes', { nom: `Exploration ${zone.id} · ${zone.nom}`, statut: 'terminee',
-        params: { type: 'exploration', zone_id: zone.id, zone_nom: zone.nom, centre: { lat: zone.lat, lon: zone.lon, label: zone.nom }, rayon_km: RAYON / 1000, typologies: [], version: VERSION },
-        synthese: { exploration: 'en_cours', nb: 0 } });
-      // 2. Fichiers locaux : immédiat.
-      etat.etape = 'Lecture des données déjà disponibles'; onMaj(etat);
-      const [g, pk, tmja] = await Promise.all([M().loadOpt('data/gares.json'), M().loadOpt('data/parkings.json'), M().loadOpt('data/tmja.json')]);
-      const locaux = {
-        gares: ((g && g.gares) || []).filter(([, a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([nom, lat, lon, freq]) => ({ nom, lat, lon, freq })),
-        parkings: ((pk && pk.parkings) || []).filter(([a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([lat, lon, cap, nom]) => ({ lat, lon, cap, nom })) };
-      // Population : carroyage INSEE du Val-d'Oise (département de toutes les zones de la carte), si le point est couvert.
-      let carreaux = null;
-      try {
-        const c = await M().loadOpt('data/carreaux/95.json');
-        if (c && c.carreaux.some(x => Math.abs(x[0] - zone.lat) < 0.01 && d(zone.lat, zone.lon, x[0], x[1]) < 1000)) carreaux = c.carreaux;
-      } catch (e) {}
-      let base = construire(zone, [], locaux);
-      base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
-      base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
-      etat.pistes = base.pistes; etat.sources.locales = { ok: true, trouves: base.pistes.length }; onMaj(etat);
-      // 3. OpenStreetMap : une seule requête pour toute la zone.
-      etat.etape = 'Recherche des micro-emplacements (OpenStreetMap)'; onMaj(etat);
-      let els = null;
-      try { els = await M().overpass(requete(zone.lat, zone.lon)); etat.sources.osm = { ok: true, objets: els.length }; }
-      catch (e) { etat.sources.osm = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
-      if (signal.stop) return etat;
-      if (els) {
-        base = construire(zone, els, locaux);
-        base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
-        base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
-        etat.pistes = base.pistes; etat.ctx = { zones: base.ctx.zones, pizzas: base.ctx.pizzas.length, generateurs: base.ctx.gens.length };
-      }
-      etat.etape = etat.pistes.length ? `${etat.pistes.length} micro-emplacements repérés` : 'Aucun micro-emplacement trouvé dans les sources'; onMaj(etat);
-      // 4. Enregistrement des pistes (résultats partiels conservés).
-      try { await enregistrerLieux(etat.pistes); await sauver(etat.pistes, etat.etude.id); }
-      catch (e) { etat.sources.enregistrement = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
-      await GA.repo.modifier('etudes', etat.etude.id, { synthese: { exploration: 'verifications', nb: etat.pistes.length, sources: etat.sources, zones: (etat.ctx && etat.ctx.zones || []).map(z => z.nom).filter(Boolean) } }).catch(() => {});
-    }
-    // 5. Vérifications une à une, des pistes les plus prometteuses aux autres ; chacune est enregistrée aussitôt.
-    const ordre = [...etat.pistes].sort((a, b) => b.dims.potentiel.note - a.dims.potentiel.note).filter(p => !p.route || !p.plu || !p.parcelle);
-    let n = 0;
-    for (const p of ordre) {
-      if (signal.stop) break;
-      etat.etape = `Vérifications : ${++n} sur ${ordre.length} · ${p.nom}`; onMaj(etat);
-      await verifier(p, R);
-      p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p);
-      if (p.id) await sauver([p], etat.etude.id).catch(() => {});
-      onMaj(etat);
-    }
-    if (!signal.stop) {
-      etat.fini = true; etat.etape = etat.reutilisee && !ordre.length ? etat.etape : 'Exploration terminée';
-      if (!etat.reutilisee || ordre.length) await GA.repo.modifier('etudes', etat.etude.id, { synthese: Object.assign({}, etat.etude.synthese || {}, { exploration: 'terminee', nb: etat.pistes.length, sources: etat.sources }) }).catch(() => {});
-      onMaj(etat);
-    }
-    return etat;
+    if (prev && (actif || (recente && !relancer))) return { etude: prev, reutilisee: true };
+    const e = await lancerSecteur({ bbox: bboxZone(zone), nom: `Exploration ${zone.id} · ${zone.nom}`, zone, relancer });
+    return { etude: e, reutilisee: false };
   }
 
-  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
+  return { explorerZone, bboxZone, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
     // Briques partagées avec le moteur serveur des secteurs (exploration-moteur.js) et la carte
     requete, verifier, enregistrerLieux, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
 })();

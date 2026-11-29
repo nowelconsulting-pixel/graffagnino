@@ -56,7 +56,7 @@ GA.sourcingView = (function () {
     const indispo = s.sources && s.sources.osm && s.sources.osm.zones_indispo && s.sources.osm.zones_indispo.length;
     return `<div class="etude-card" data-id="${esc(e.id)}">
       <div class="ec-h"><b>${esc(e.nom)}</b> <span class="tag ${cls}">${esc(lab)}</span></div>
-      <div class="muted small">${secteur ? `Secteur dessiné sur la carte · ${p.surface_m2 >= 1e6 ? (p.surface_m2 / 1e6).toFixed(2).replace('.', ',') + ' km²' : Math.round((p.surface_m2 || 0) / 1e4) + ' ha'}` : `rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}`} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
+      <div class="muted small">${secteur ? `${p.origine === 'zone' ? 'Zone ' + esc(p.zone_id) + ' de la carte' : 'Secteur dessiné sur la carte'} · ${p.surface_m2 >= 1e6 ? (p.surface_m2 / 1e6).toFixed(2).replace('.', ',') + ' km²' : Math.round((p.surface_m2 || 0) / 1e4) + ' ha'}` : `rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}`} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
       ${encours || e.statut === 'pause' ? `<div class="ec-prog"><div class="row"><b>${g.pct || 0} %</b><span class="muted small">${esc(g.etape || (e.statut === 'en_attente' ? 'En attente de prise en charge par le serveur' : ''))}</span></div>
           <div class="gauge"><span style="width:${g.pct || 0}%"></span></div>
           <div class="ec-kv">${secteur ? `<span>Zone découverte <b>${g.decouverte || 0} %</b></span><span>Cellules explorées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Micro-emplacements <b>${g.detectes || 0}</b></span>` : `<span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>`}${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
@@ -87,7 +87,7 @@ GA.sourcingView = (function () {
       const id = c.dataset.id;
       const ex = st.etudes.find(e => e.id === id);
       $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration'
-        ? (ex.params.mode === 'secteur' ? GA.explorationView.ouvrirEtude(id) : GA.explorationView.ouvrir(ex.params.zone_id)) : ouvrir(id));
+        ? GA.explorationView.ouvrirEtude(id) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {
