@@ -1050,6 +1050,23 @@ fieldset.fld>span{display:block}
 .ec-kv b{color:var(--ink)}
 .ec-a{flex-wrap:wrap}
 
+
+/* Le réseau prend forme (Cockpit) : réalisations cumulées, jamais de baisse ni de retard */
+.rf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rf-ind{background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:2px}
+.rf-ind b{font:600 30px/1.05 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.rf-ind span{font-size:12.5px;color:var(--mute);font-weight:600}
+.rf-emplacements b{color:var(--lime)}
+.rf-opportunites b{color:#b5741a}
+.rf-last{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:14px;border-radius:16px;background:var(--lime-soft);border:1px solid var(--lime-line)}
+.rf-last .rf-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--lime);font-size:18px;box-shadow:var(--sh-1)}
+.rf-last>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rf-last b{font:600 17px/1.25 var(--display);color:var(--ink)}
+.rf-quoi{font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.rf-last small{font-size:12px;color:var(--mute)}
+.rf-fin{margin:12px 0 0;font-size:13px;color:var(--mute);font-style:italic}
+@media (min-width:1100px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ck-col .rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
