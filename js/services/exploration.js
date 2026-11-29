@@ -15,6 +15,7 @@ window.GA = window.GA || {};
 GA.exploration = (function () {
   const VERSION = 'explo-1';
   const RAYON = 700;                 // m autour du centre de la zone
+  const SECTEUR_MAX_M2 = 4e6;        // 4 km² au plus pour un secteur dessiné sur la carte
   const VALIDITE_J = 30;             // une exploration plus récente est réutilisée telle quelle
   const M = () => GA.moteur, S = () => GA.sourcing;
   const APICARTO = 'https://apicarto.ign.fr/api/cadastre/parcelle';
@@ -39,8 +40,9 @@ GA.exploration = (function () {
   const ANCRES = /^(supermarket|hypermarket|doityourself|hardware|garden_centre|mall|department_store|furniture|sports)$/;
   const GENERATEURS = /^(fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|fuel|theatre)$/;
 
-  function requete(lat, lon) {
-    const a = `(around:${RAYON},${lat},${lon})`;
+  // Zone : cercle autour d'un point, ou rectangle {s,w,n,e} (secteur dessiné sur la carte, marge de contexte comprise).
+  function requete(lat, lon, bb) {
+    const a = bb ? `(${bb.s.toFixed(6)},${bb.w.toFixed(6)},${bb.n.toFixed(6)},${bb.e.toFixed(6)})` : `(around:${RAYON},${lat},${lon})`;
     return `[out:json][timeout:90];(
 nwr["amenity"~"^(fuel|charging_station|car_wash|fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|vending_machine|theatre)$"]${a};
 nwr["shop"]${a};
@@ -48,11 +50,12 @@ nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
 nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
 node["highway"="bus_stop"]${a};
 node["amenity"="parking_entrance"]${a};
-nwr["cuisine"~"pizza"](around:1200,${lat},${lon});
-nwr["vending"~"pizza"](around:1200,${lat},${lon});
+nwr["cuisine"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
+nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 );out tags center;
 (nwr["amenity"="parking"]${a};way["junction"="roundabout"]${a};way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${a};);out tags geom;`;
   }
+  const pz = bb => { const m = 1000 / 111320, k = m / Math.cos(bb.s * Math.PI / 180); return `(${(bb.s - m).toFixed(6)},${(bb.w - k).toFixed(6)},${(bb.n + m).toFixed(6)},${(bb.e + k).toFixed(6)})`; };
   const centre = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon]
     : e.geometry && e.geometry.length ? [e.geometry.reduce((s, p) => s + p.lat, 0) / e.geometry.length, e.geometry.reduce((s, p) => s + p.lon, 0) / e.geometry.length] : null;
   const nomDe = t => t.name || t.brand || t.operator || '';
@@ -158,7 +161,7 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     else F.push(fait('stationnement', 'Stationnement', 'non renseigné', 'inconnu', ''));
     // Environnement commercial et soirée
     F.push(fait('environnement', 'Environnement commercial', nommes.length ? `${nommes.length} commerce(s) ou service(s) à 200 m : ${nommes.slice(0, 4).map(g => g.nom).join(', ')}` : 'aucun commerce cartographié à 200 m', nommes.length ? 'probable' : 'estime', 'OpenStreetMap'));
-    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20));
+    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20.25));
     F.push(fait('soir', 'Activité en soirée', avecHoraires.length ? (soir.length ? `${soir.length} lieu(x) ouvert(s) après 20 h à 200 m : ${soir.slice(0, 3).map(g => g.nom).join(', ')}` : `aucun des ${avecHoraires.length} lieu(x) aux horaires connus n’est ouvert après 20 h`) : 'horaires non renseignés autour', avecHoraires.length ? 'probable' : 'inconnu', 'Horaires OpenStreetMap'));
     // Concurrence
     const conc = ctx.pizzas.map(z => ({ z, m: d(p.lat, p.lon, z.lat, z.lon) })).filter(x => x.m <= 1000).sort((a, b) => a.m - b.m);
@@ -325,17 +328,44 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     }
   }
 
+  // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
+  function laboRef(R) {
+    let lab = null;
+    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
+    if (!lab) { const s = ((R && R.sites) || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    return lab;
+  }
+  const laboPour = (lab, R) => p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || (R && R.distanceMaxKm) || 10 } : null;
+
+  /* ---------- Secteur dessiné sur la carte : étude exécutée sur le serveur ---------- */
+  const aireBbox = b => { const h = d(b.s, b.w, b.n, b.w), w = d(b.s, b.w, b.s, b.e); return { h, w, m2: h * w }; };
+  async function lancerSecteur({ bbox, nom }) {
+    if (GA.repo.schemaVersion && (await GA.repo.schemaVersion()) < 7) throw new Error('La base doit d’abord être mise à jour : exécutez supabase/007_etudes_serveur.sql dans Supabase (SQL Editor).');
+    const a = aireBbox(bbox);
+    if (a.m2 < 20000) throw new Error('Secteur trop petit : dessinez au moins 2 hectares.');
+    if (a.m2 > SECTEUR_MAX_M2) throw new Error(`Secteur trop grand : ${(a.m2 / 1e6).toFixed(1).replace('.', ',')} km², la limite est ${SECTEUR_MAX_M2 / 1e6} km².`);
+    const centre = { lat: (bbox.s + bbox.n) / 2, lon: (bbox.w + bbox.e) / 2, label: nom };
+    const cle = 'secteur:' + [bbox.s, bbox.w, bbox.n, bbox.e].map(x => x.toFixed(4)).join(',');
+    try {
+      const e = await GA.repo.inserer('etudes', { nom, statut: 'en_attente', synthese: {}, etat: {}, lance_le: new Date().toISOString(),
+        progression: { pct: 0, decouverte: 0, etape: 'En attente de prise en charge par le serveur' },
+        params: { type: 'exploration', mode: 'secteur', bbox, centre, rayon_km: Math.round(Math.hypot(a.h, a.w) / 2) / 1000, typologies: [], surface_m2: Math.round(a.m2), version: VERSION, cle } });
+      GA.sourcing.reveiller();
+      return e;
+    } catch (err) {
+      if (/etudes_une_active|duplicate/i.test(String(err.message || err))) throw new Error('Ce secteur est déjà en cours d’exploration : suivez-le dans Trouver.');
+      throw err;
+    }
+  }
+
   /* ---------- Exploration ---------- */
   // ouvrir() renvoie l'état tout de suite (exploration réutilisée ou démarrage), puis notifie à chaque avancée.
   async function explorer(zone, { relancer = false, onMaj = () => {}, signal = { stop: false } } = {}) {
     const etat = { zone, etude: null, pistes: [], etape: 'Préparation', fini: false, sources: {}, reutilisee: false };
     const R = await M().getReglages();
-    // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
-    let lab = null;
-    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
-    if (!lab) { const s = (R.sites || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    const lab = laboRef(R);
     const labo = lab ? { km: d(zone.lat, zone.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || R.distanceMaxKm || 10 } : null;
-    const laboDe = p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: labo.max } : null;
+    const laboDe = laboPour(lab, R);
     // 1. Exploration récente de la même zone : réutilisée telle quelle, on complète seulement les vérifications manquantes.
     const prev = await existante(zone.id).catch(() => null);
     const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
@@ -400,5 +430,7 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     return etat;
   }
 
-  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION };
+  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
+    // Briques partagées avec le moteur serveur des secteurs (exploration-moteur.js) et la carte
+    requete, verifier, enregistrerLieux, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
 })();

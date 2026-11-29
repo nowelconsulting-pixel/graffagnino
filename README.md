@@ -232,6 +232,22 @@ bornes de recharge et stations de lavage (typologies à tester), gares.
 - **Réutilisation :** une exploration de moins de 30 jours est rouverte sans nouvelle requête ; seules les vérifications manquantes sont complétées.
   Elle est enregistrée comme une étude (`params.type = 'exploration'`), dans les tables existantes, sans migration.
 
+### Explorer un secteur dessiné sur la carte
+
+Sur la carte, « ▭ Explorer un secteur » : faites glisser pour dessiner un rectangle (2 ha à 4 km²), ajustez ses coins, nommez-le,
+puis « Explorer cette zone ». Une étude est créée dans Trouver (statuts En attente, En cours, Terminée, En pause, En erreur) et
+exécutée sur le serveur (`js/services/exploration-moteur.js`, par le même worker que les études) : on peut quitter la carte,
+changer de menu ou fermer le navigateur. Les pistes sont enregistrées au fil de l'exploration ; pause et reprise repartent de l'étape en cours.
+
+- **Découverte mesurée :** le secteur est découpé en cellules d'environ 250 m, interrogées par blocs de 2 × 2 cellules (une requête OpenStreetMap
+  par bloc, avec 250 m de marge de contexte). Une cellule vaut 0 tant qu'elle n'est pas explorée, ½ quand elle est explorée, 1 quand toutes ses
+  pistes sont vérifiées (itinéraire, PLU, parcelle). « Zone découverte » est la moyenne des cellules ; la richesse des informations
+  (part des faits vérifiés ou probables) est mesurée à part. Un bloc resté sans réponse est réessayé une fois, puis reste non découvert.
+- **Écran de découverte :** brouillard sur les cellules inexplorées, qui se lève au fil de l'exploration ; signaux et micro-emplacements
+  qui apparaissent ; paliers (premier secteur, enseigne stratégique, 10 micro-emplacements, 25/50/75/100 %, emplacement à fort potentiel,
+  première opportunité qualifiable, première piste gardée), toujours liés à une découverte réelle, jamais au temps passé.
+- La qualification CRM reste une action volontaire depuis la fiche de chaque piste.
+
 ## Administration
 
 Utilisateurs · **Réseau** (laboratoires avec distance maximale de livraison, distributeurs en service / suspendus / retirés / projets) ·

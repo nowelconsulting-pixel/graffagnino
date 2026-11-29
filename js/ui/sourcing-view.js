@@ -26,7 +26,7 @@ GA.sourcingView = (function () {
     en_cours: ['En cours', 'ok', 'Exécutée sur le serveur : vous pouvez quitter la page ou fermer l’application.'],
     terminee: ['Terminée', '', ''],
     pause: ['En pause', 'warn', 'Suspendue à votre demande. Les résultats déjà obtenus sont conservés.'],
-    echec: ['Échec', 'out', ''],
+    echec: ['En erreur', 'out', ''],
   };
   const heure = d => d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
   const ilya = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d).getTime()) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : 'il y a ' + Math.round(m / 60) + ' h'; };
@@ -46,18 +46,20 @@ GA.sourcingView = (function () {
   function carte(e, me) {
     const s = e.synthese || {}, p = e.params || {}, g = e.progression || {}, [lab, cls, aide] = STATUT[e.statut] || [e.statut, '', ''];
     const encours = e.statut === 'en_cours' || e.statut === 'en_attente';
+    const secteur = p.type === 'exploration' && p.mode === 'secteur';
     const oubliee = e.statut === 'en_attente' && Date.now() - new Date(e.lance_le || e.created_at).getTime() > 12 * 60000;
     const muet = e.statut === 'en_cours' && e.activite_le && Date.now() - new Date(e.activite_le).getTime() > 6 * 60000;
-    const resultats = e.statut === 'terminee'
+    const resultats = e.statut === 'terminee' && secteur ? `Zone découverte <b>${s.decouverte != null ? s.decouverte : 100} %</b> · <b>${s.nb || 0}</b> micro-emplacements · ${s.signaux || 0} signaux · richesse des informations ${s.richesse || 0} %`
+      : e.statut === 'terminee'
       ? `<b>${s.nb != null ? s.nb : '—'}</b> emplacements identifiés · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}`
       : '';
     const indispo = s.sources && s.sources.osm && s.sources.osm.zones_indispo && s.sources.osm.zones_indispo.length;
     return `<div class="etude-card" data-id="${esc(e.id)}">
       <div class="ec-h"><b>${esc(e.nom)}</b> <span class="tag ${cls}">${esc(lab)}</span></div>
-      <div class="muted small">rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
+      <div class="muted small">${secteur ? `Secteur dessiné sur la carte · ${p.surface_m2 >= 1e6 ? (p.surface_m2 / 1e6).toFixed(2).replace('.', ',') + ' km²' : Math.round((p.surface_m2 || 0) / 1e4) + ' ha'}` : `rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}`} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
       ${encours || e.statut === 'pause' ? `<div class="ec-prog"><div class="row"><b>${g.pct || 0} %</b><span class="muted small">${esc(g.etape || (e.statut === 'en_attente' ? 'En attente de prise en charge par le serveur' : ''))}</span></div>
           <div class="gauge"><span style="width:${g.pct || 0}%"></span></div>
-          <div class="ec-kv"><span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
+          <div class="ec-kv">${secteur ? `<span>Zone découverte <b>${g.decouverte || 0} %</b></span><span>Cellules explorées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Micro-emplacements <b>${g.detectes || 0}</b></span>` : `<span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>`}${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
             <span>Dernière activité <b>${heure(e.activite_le)}</b> ${e.activite_le ? '(' + ilya(e.activite_le) + ')' : ''}</span></div>
           ${g.zones_indisponibles ? `<p class="small muted">${g.zones_indisponibles} zone(s) momentanément indisponible(s) chez OpenStreetMap : l’étude continue avec les autres.</p>` : ''}
           <p class="small muted">${oubliee ? 'Le serveur n’a pas encore pris l’étude en charge après 12 minutes : vérifiez que le worker est configuré (voir Administration › README, « Études sur le serveur »). L’étude démarrera dès son prochain passage.' : muet ? 'Le serveur ne donne plus de nouvelles depuis plus de 6 minutes : l’étude sera reprise automatiquement là où elle s’est arrêtée.' : esc(aide)}</p></div>` : ''}
@@ -84,7 +86,8 @@ GA.sourcingView = (function () {
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
       const ex = st.etudes.find(e => e.id === id);
-      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration' ? GA.explorationView.ouvrir(ex.params.zone_id) : ouvrir(id));
+      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration'
+        ? (ex.params.mode === 'secteur' ? GA.explorationView.ouvrirEtude(id) : GA.explorationView.ouvrir(ex.params.zone_id)) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {

@@ -69,6 +69,7 @@ GA.etudeMoteur = (function () {
 
   /* ---------- Une étape ---------- */
   async function pas(e) {
+    if (e.params && e.params.type === 'exploration' && GA.exploMoteur) return GA.exploMoteur.pas(e);   // secteur dessiné sur la carte
     const p = e.params || {}, c = p.centre, rayon = Math.round((p.rayon_km || 10) * 1000), typos = p.typologies || [];
     let etat = e.etat && e.etat.phase ? e.etat : null;
     if (!etat) {
@@ -171,6 +172,7 @@ GA.etudeMoteur = (function () {
 
   // Progression réelle : part des étapes effectivement terminées, pondérée par leur durée habituelle.
   function progression(e, etape) {
+    if (e.params && e.params.type === 'exploration' && GA.exploMoteur) return GA.exploMoteur.progression(e, etape);
     const t = e.etat || {}, p = e.params || {}, ph = t.phase;
     const nz = (t.tuiles || []).length, nl = (t.lieux || []).length, na = (t.top || []).length;
     const ordre = ['osm', 'officiel', 'fusion', 'prescore', 'analyse', 'fin', 'terminee'];

@@ -40,7 +40,7 @@ globalThis.fetch = async (url, opts) => {
 };
 globalThis.window = globalThis;
 globalThis.GA = {};
-for (const f of ['js/config.js', 'js/data/zones.js', 'js/services/entreprises.js', 'js/services/pipeline.js', 'js/services/moteur.js', 'js/services/sourcing.js', 'js/services/etude-moteur.js']) {
+for (const f of ['js/config.js', 'js/data/zones.js', 'js/services/entreprises.js', 'js/services/pipeline.js', 'js/services/moteur.js', 'js/services/sourcing.js', 'js/services/etude-moteur.js', 'js/services/exploration.js', 'js/services/exploration-moteur.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(RACINE, f), 'utf8'), { filename: f });
 }
 GA.svc = { today: () => new Date().toISOString().slice(0, 10) };

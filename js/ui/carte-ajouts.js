@@ -219,6 +219,92 @@
   css2.textContent = '.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);
 
+  /* ---- Explorer un secteur : rectangle dessiné sur la carte → étude exécutée sur le serveur ---- */
+  (function secteur() {
+    const st2 = document.createElement('style');
+    st2.textContent = `.ga-sect{position:absolute;z-index:1001;left:10px;bottom:24px;width:min(340px,calc(100% - 20px));box-sizing:border-box;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0004;padding:14px;font:13px system-ui,sans-serif;color:#1d2a1c;display:flex;flex-direction:column;gap:8px}
+    .ga-sect b{font-size:15px}.ga-sect .l{display:flex;justify-content:space-between;gap:8px}.ga-sect .w{color:#8a5a00}.ga-sect .err{color:#b3261e}
+    .ga-sect input{height:38px;border:1px solid #d8d2c6;border-radius:9px;padding:0 10px;font:inherit}
+    .ga-sect .r{display:flex;gap:6px;flex-wrap:wrap}.ga-sect button{min-height:40px;border-radius:10px;border:1px solid #d8d2c6;background:#fff;padding:0 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+    .ga-sect button.p{background:#2c5e24;border-color:#2c5e24;color:#fff;flex:1 1 100%}.ga-sect .r button:not(.p){flex:1}.ga-sect button:disabled{opacity:.5;cursor:not-allowed}
+    .ga-coin{width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important;border-radius:50%;background:#fff;border:3px solid #2c5e24;box-shadow:0 1px 4px #0006;cursor:grab}
+    .leaflet-container.ga-dessin{cursor:crosshair}.ga-add.sect{background:#7a4b00}.ga-add.sect.on{background:#f08c00}
+    @media (max-width:760px){.ga-bar{flex-wrap:wrap;row-gap:6px}.ga-bar .ga-search{flex:1 1 100%}.ga-add{flex:1 1 auto}.ga-add.sect .t{display:none}.ga-sect{bottom:70px}}`;
+    document.head.appendChild(st2);
+    const btn = document.createElement('button');
+    btn.className = 'ga-add sect'; btn.type = 'button'; btn.innerHTML = '▭<span class="t"> Explorer un secteur</span>'; btn.setAttribute('aria-label', 'Explorer un secteur');
+    btn.title = 'Dessinez un rectangle sur la carte, puis lancez son exploration';
+    bar.appendChild(btn);
+    let actif = false, rect = null, coins = [], depart = null, panel = null;
+    const cont = map.getContainer();
+    const bornes = () => { const b = rect.getBounds(); return { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }; };
+    function nettoyer() {
+      if (rect) map.removeLayer(rect); coins.forEach(c => map.removeLayer(c)); rect = null; coins = [];
+      if (panel) panel.remove(); panel = null;
+    }
+    function quitter() { actif = false; btn.classList.remove('on'); cont.classList.remove('ga-dessin'); map.dragging.enable(); depart = null; }
+    btn.onclick = () => {
+      if (actif) { quitter(); nettoyer(); return; }
+      nettoyer(); actif = true; btn.classList.add('on'); cont.classList.add('ga-dessin'); map.dragging.disable();
+      GA.ui.toast('Faites glisser sur la carte pour dessiner le secteur à explorer.');
+    };
+    cont.addEventListener('pointerdown', ev => {
+      if (!actif || ev.button > 0 || ev.target.closest('.ga-bar,.ga-sect,.leaflet-control')) return;
+      depart = map.mouseEventToLatLng(ev); ev.preventDefault();
+      if (rect) map.removeLayer(rect);
+      rect = L.rectangle([depart, depart], { color: '#f08c00', weight: 2.5, fillColor: '#f08c00', fillOpacity: 0.12, interactive: false }).addTo(map);
+    });
+    cont.addEventListener('pointermove', ev => { if (actif && depart && rect) rect.setBounds([depart, map.mouseEventToLatLng(ev)]); });
+    cont.addEventListener('pointerup', () => {
+      if (!actif || !depart || !rect) return;
+      depart = null; quitter();
+      const b = bornes();
+      if (Math.abs(b.n - b.s) < 1e-5 || Math.abs(b.e - b.w) < 1e-5) { nettoyer(); return; }
+      poignees(); afficher();
+    });
+    // Ajuster la sélection : quatre coins déplaçables.
+    function poignees() {
+      coins.forEach(c => map.removeLayer(c)); coins = [];
+      const b = bornes(), pts = [[b.s, b.w], [b.s, b.e], [b.n, b.e], [b.n, b.w]];
+      pts.forEach((pt, i) => {
+        const m = L.marker(pt, { draggable: true, icon: L.divIcon({ className: 'ga-coin', iconSize: [16, 16] }), keyboard: true, title: 'Déplacer ce coin' }).addTo(map);
+        m.on('drag', () => { const o = pts[(i + 2) % 4], p2 = m.getLatLng(); rect.setBounds([o, [p2.lat, p2.lng]]); afficher(); });
+        m.on('dragend', () => poignees());
+        coins.push(m);
+      });
+    }
+    function afficher() {
+      const b = bornes(), a = GA.exploration.aireBbox(b), km2 = a.m2 / 1e6;
+      const R = GA.moteur, labos = (GA.store.sites || []).filter(s => s.type === 'laboratoire' && s.lat != null);
+      const lab = labos[0], c = { lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 };
+      const dl = lab ? GA.sourcing.dist(c.lat, c.lon, lab.lat, lab.lon) / 1000 : null, max = lab ? lab.distance_max_km || 10 : 10;
+      const trop = a.m2 > GA.exploration.SECTEUR_MAX_M2, petit = a.m2 < 20000;
+      const surf = km2 >= 1 ? km2.toFixed(2).replace('.', ',') + ' km²' : Math.round(a.m2 / 1e4) + ' ha';
+      if (!panel) {
+        panel = document.createElement('div'); panel.className = 'ga-sect';
+        document.getElementById('map').appendChild(panel); L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
+      }
+      const nomDefaut = panel.querySelector('input') ? panel.querySelector('input').value : 'Secteur du ' + new Date().toLocaleDateString('fr-FR');
+      panel.innerHTML = `<b>Secteur sélectionné</b>
+        <div class="l"><span>Superficie</span><strong>${surf}</strong></div>
+        <div class="l"><span>Dimensions</span><span>${Math.round(a.w)} m × ${Math.round(a.h)} m</span></div>
+        ${dl != null ? `<div class="l ${dl > max ? 'w' : ''}"><span>Centre à vol d’oiseau du laboratoire</span><span>${dl.toFixed(1).replace('.', ',')} km${dl > max ? ' (au-delà de ' + max + ' km par la route : livraison à vérifier)' : ''}</span></div>` : ''}
+        ${trop ? `<div class="err">Trop grand : la limite est ${GA.exploration.SECTEUR_MAX_M2 / 1e6} km². Réduisez la sélection en déplaçant un coin.</div>` : petit ? '<div class="err">Trop petit : au moins 2 hectares.</div>' : '<div>Ajustez les coins si besoin, puis lancez l’exploration. Elle continue sur le serveur, même si vous fermez l’application.</div>'}
+        <label style="display:flex;flex-direction:column;gap:4px">Nom de l’étude<input value="${esc(nomDefaut)}"></label>
+        <div class="r"><button class="p" data-go ${trop || petit ? 'disabled' : ''}>Explorer cette zone</button><button data-redo>Redessiner</button><button data-x>Annuler</button></div>`;
+      panel.querySelector('[data-x]').onclick = nettoyer;
+      panel.querySelector('[data-redo]').onclick = () => { nettoyer(); btn.click(); };
+      panel.querySelector('[data-go]').onclick = async ev => {
+        const go = ev.currentTarget; go.disabled = true; go.textContent = 'Création de l’étude…';
+        const nom = panel.querySelector('input').value.trim() || nomDefaut;
+        const e = await GA.ui.run(() => GA.exploration.lancerSecteur({ bbox: bornes(), nom }), 'Étude créée dans Trouver : l’exploration démarre sur le serveur');
+        if (!e) { go.disabled = false; go.textContent = 'Explorer cette zone'; return; }
+        nettoyer();
+        GA.explorationView.ouvrirEtude(e.id);
+      };
+    }
+  })();
+
   /* ---- « Explorer cette zone » dans la fiche d'une zone de la carte ---- */
   if (typeof markers !== 'undefined') map.on('popupopen', e => {
     const id = Object.keys(markers).find(k => markers[k] === e.popup._source);

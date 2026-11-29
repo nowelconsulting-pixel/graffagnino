@@ -1170,6 +1170,27 @@ body.ap-open .modal-wrap{z-index:70}   /* une confirmation demandée depuis un �
   .ex-acts .btn{flex:1 1 45%}
 }
 
+
+/* Exploration de secteur : découverte progressive (brouillard, paliers) */
+.ex-dec{background:linear-gradient(180deg,var(--lime-soft),#fff);border:1px solid var(--lime-line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ex-dec-v{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ex-dec-l{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.ex-dec-v b{font:700 40px/1 var(--display);color:var(--lime);transition:color .3s}
+.ex-dec-b{height:10px;border-radius:999px;background:#1d2a1c1a;overflow:hidden}
+.ex-dec-b span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime),var(--lime-2));transition:width .9s var(--ease)}
+.ex-dec-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#4d5246;font-weight:600}
+.ex-dec-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-paliers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ex-pal{font-size:12px;font-weight:700;color:var(--gold-ink);background:var(--gold-soft);border:1px solid #efd9ac;border-radius:999px;padding:4px 10px;animation:pal-in .5s var(--ease)}
+@keyframes pal-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.lv.sig{background:#6a6e62;width:8px;height:8px}.lv.brume{background:#1d2a1c9e;border-radius:3px}
+path.ex-brume{transition:fill-opacity 1.1s ease,stroke-opacity 1.1s ease}
+.ex-pin.pop{animation:pin-pop .7s var(--ease)}
+@keyframes pin-pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+path.ex-sig-new{animation:sig-in .8s ease}
+@keyframes sig-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ex-pin.pop,path.ex-sig-new,.ex-pal{animation:none}path.ex-brume,.ex-dec-b span{transition:none}}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -2443,7 +2464,12 @@ GA.sourcing = (function () {
       return r.ok ? await r.json() : { ok: false, statut: r.status };
     } catch (e) { return { ok: false }; }
   }
-  const pause = id => GA.repo.modifier('etudes', id, { statut: 'pause' });
+  // Pause : seulement une étude encore active (une étude terminée entre-temps reste terminée).
+  async function pause(id) {
+    const e = await etudeParId(id);
+    if (!e || !['en_attente', 'en_cours'].includes(e.statut)) throw new Error(e && e.statut === 'terminee' ? 'Cette étude vient de se terminer : rien à mettre en pause.' : 'Cette étude n’est plus en cours.');
+    return GA.repo.modifier('etudes', id, { statut: 'pause' });
+  }
   async function reprendre(id) { const e = await GA.repo.modifier('etudes', id, { statut: 'en_attente', erreur: '', tentatives: 0, verrou_jusqu: null }); reveiller(); return e; }
   const etudeParId = async id => (await GA.repo.lister('etudes', { eq: { id } }))[0] || null;
 
@@ -3429,6 +3455,7 @@ window.GA = window.GA || {};
 GA.exploration = (function () {
   const VERSION = 'explo-1';
   const RAYON = 700;                 // m autour du centre de la zone
+  const SECTEUR_MAX_M2 = 4e6;        // 4 km² au plus pour un secteur dessiné sur la carte
   const VALIDITE_J = 30;             // une exploration plus récente est réutilisée telle quelle
   const M = () => GA.moteur, S = () => GA.sourcing;
   const APICARTO = 'https://apicarto.ign.fr/api/cadastre/parcelle';
@@ -3453,8 +3480,9 @@ GA.exploration = (function () {
   const ANCRES = /^(supermarket|hypermarket|doityourself|hardware|garden_centre|mall|department_store|furniture|sports)$/;
   const GENERATEURS = /^(fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|fuel|theatre)$/;
 
-  function requete(lat, lon) {
-    const a = `(around:${RAYON},${lat},${lon})`;
+  // Zone : cercle autour d'un point, ou rectangle {s,w,n,e} (secteur dessiné sur la carte, marge de contexte comprise).
+  function requete(lat, lon, bb) {
+    const a = bb ? `(${bb.s.toFixed(6)},${bb.w.toFixed(6)},${bb.n.toFixed(6)},${bb.e.toFixed(6)})` : `(around:${RAYON},${lat},${lon})`;
     return `[out:json][timeout:90];(
 nwr["amenity"~"^(fuel|charging_station|car_wash|fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|vending_machine|theatre)$"]${a};
 nwr["shop"]${a};
@@ -3462,11 +3490,12 @@ nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
 nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
 node["highway"="bus_stop"]${a};
 node["amenity"="parking_entrance"]${a};
-nwr["cuisine"~"pizza"](around:1200,${lat},${lon});
-nwr["vending"~"pizza"](around:1200,${lat},${lon});
+nwr["cuisine"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
+nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 );out tags center;
 (nwr["amenity"="parking"]${a};way["junction"="roundabout"]${a};way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${a};);out tags geom;`;
   }
+  const pz = bb => { const m = 1000 / 111320, k = m / Math.cos(bb.s * Math.PI / 180); return `(${(bb.s - m).toFixed(6)},${(bb.w - k).toFixed(6)},${(bb.n + m).toFixed(6)},${(bb.e + k).toFixed(6)})`; };
   const centre = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon]
     : e.geometry && e.geometry.length ? [e.geometry.reduce((s, p) => s + p.lat, 0) / e.geometry.length, e.geometry.reduce((s, p) => s + p.lon, 0) / e.geometry.length] : null;
   const nomDe = t => t.name || t.brand || t.operator || '';
@@ -3572,7 +3601,7 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     else F.push(fait('stationnement', 'Stationnement', 'non renseigné', 'inconnu', ''));
     // Environnement commercial et soirée
     F.push(fait('environnement', 'Environnement commercial', nommes.length ? `${nommes.length} commerce(s) ou service(s) à 200 m : ${nommes.slice(0, 4).map(g => g.nom).join(', ')}` : 'aucun commerce cartographié à 200 m', nommes.length ? 'probable' : 'estime', 'OpenStreetMap'));
-    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20));
+    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20.25));
     F.push(fait('soir', 'Activité en soirée', avecHoraires.length ? (soir.length ? `${soir.length} lieu(x) ouvert(s) après 20 h à 200 m : ${soir.slice(0, 3).map(g => g.nom).join(', ')}` : `aucun des ${avecHoraires.length} lieu(x) aux horaires connus n’est ouvert après 20 h`) : 'horaires non renseignés autour', avecHoraires.length ? 'probable' : 'inconnu', 'Horaires OpenStreetMap'));
     // Concurrence
     const conc = ctx.pizzas.map(z => ({ z, m: d(p.lat, p.lon, z.lat, z.lon) })).filter(x => x.m <= 1000).sort((a, b) => a.m - b.m);
@@ -3739,17 +3768,44 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     }
   }
 
+  // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
+  function laboRef(R) {
+    let lab = null;
+    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
+    if (!lab) { const s = ((R && R.sites) || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    return lab;
+  }
+  const laboPour = (lab, R) => p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || (R && R.distanceMaxKm) || 10 } : null;
+
+  /* ---------- Secteur dessiné sur la carte : étude exécutée sur le serveur ---------- */
+  const aireBbox = b => { const h = d(b.s, b.w, b.n, b.w), w = d(b.s, b.w, b.s, b.e); return { h, w, m2: h * w }; };
+  async function lancerSecteur({ bbox, nom }) {
+    if (GA.repo.schemaVersion && (await GA.repo.schemaVersion()) < 7) throw new Error('La base doit d’abord être mise à jour : exécutez supabase/007_etudes_serveur.sql dans Supabase (SQL Editor).');
+    const a = aireBbox(bbox);
+    if (a.m2 < 20000) throw new Error('Secteur trop petit : dessinez au moins 2 hectares.');
+    if (a.m2 > SECTEUR_MAX_M2) throw new Error(`Secteur trop grand : ${(a.m2 / 1e6).toFixed(1).replace('.', ',')} km², la limite est ${SECTEUR_MAX_M2 / 1e6} km².`);
+    const centre = { lat: (bbox.s + bbox.n) / 2, lon: (bbox.w + bbox.e) / 2, label: nom };
+    const cle = 'secteur:' + [bbox.s, bbox.w, bbox.n, bbox.e].map(x => x.toFixed(4)).join(',');
+    try {
+      const e = await GA.repo.inserer('etudes', { nom, statut: 'en_attente', synthese: {}, etat: {}, lance_le: new Date().toISOString(),
+        progression: { pct: 0, decouverte: 0, etape: 'En attente de prise en charge par le serveur' },
+        params: { type: 'exploration', mode: 'secteur', bbox, centre, rayon_km: Math.round(Math.hypot(a.h, a.w) / 2) / 1000, typologies: [], surface_m2: Math.round(a.m2), version: VERSION, cle } });
+      GA.sourcing.reveiller();
+      return e;
+    } catch (err) {
+      if (/etudes_une_active|duplicate/i.test(String(err.message || err))) throw new Error('Ce secteur est déjà en cours d’exploration : suivez-le dans Trouver.');
+      throw err;
+    }
+  }
+
   /* ---------- Exploration ---------- */
   // ouvrir() renvoie l'état tout de suite (exploration réutilisée ou démarrage), puis notifie à chaque avancée.
   async function explorer(zone, { relancer = false, onMaj = () => {}, signal = { stop: false } } = {}) {
     const etat = { zone, etude: null, pistes: [], etape: 'Préparation', fini: false, sources: {}, reutilisee: false };
     const R = await M().getReglages();
-    // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
-    let lab = null;
-    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
-    if (!lab) { const s = (R.sites || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    const lab = laboRef(R);
     const labo = lab ? { km: d(zone.lat, zone.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || R.distanceMaxKm || 10 } : null;
-    const laboDe = p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: labo.max } : null;
+    const laboDe = laboPour(lab, R);
     // 1. Exploration récente de la même zone : réutilisée telle quelle, on complète seulement les vérifications manquantes.
     const prev = await existante(zone.id).catch(() => null);
     const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
@@ -3814,7 +3870,9 @@ nwr["vending"~"pizza"](around:1200,${lat},${lon});
     return etat;
   }
 
-  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION };
+  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
+    // Briques partagées avec le moteur serveur des secteurs (exploration-moteur.js) et la carte
+    requete, verifier, enregistrerLieux, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
 })();
 
 </script>
@@ -6971,7 +7029,7 @@ window.GA = window.GA || {};
 GA.explorationView = (function () {
   const { esc, run } = GA.ui;
   const X = () => GA.exploration;
-  let ov = null, st = null, carte = null, couche = null, marqueurs = {}, rendu = 0;
+  let ov = null, st = null, carte = null, couche = null, marqueurs = {}, rendu = 0, brume = null, cellules = [], signaux = null, nSignaux = 0;
 
   const DIMS = [
     ['potentiel', 'Potentiel commercial', 'P'], ['physique', 'Qualité physique', 'Q'], ['logistique', 'Faisabilité logistique', 'L'],
@@ -6998,6 +7056,83 @@ GA.explorationView = (function () {
       if (st === s) { s.erreur = String(err.message || err); planifier(); }
     }
   }
+  // Secteur dessiné sur la carte : l'exploration tourne sur le serveur ; cet écran lit son état réel en base.
+  async function ouvrirEtude(id) {
+    if (st && st.signal) st.signal.stop = true;
+    const e = await GA.sourcing.etudeParId(id).catch(() => null);
+    if (!e || !e.params || !e.params.bbox) { GA.ui.toast('Étude de secteur introuvable.', 'err'); return; }
+    const b = e.params.bbox, a = X().aireBbox(b);
+    st = { mode: 'etude', etudeId: id, bbox: b, zone: { id: 'Secteur', nom: e.nom, com: surfaceTxt(a.m2), lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 },
+      etat: null, row: e, sel: null, tri: 'potentiel', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {}, connus: null, vus: lireVus(id), file: [] };
+    if (!ov) { ov = document.createElement('div'); ov.className = 'ex-ov'; document.body.appendChild(ov); document.addEventListener('keydown', clavier); }
+    ov.hidden = false; document.body.classList.add('ap-open');
+    coquille();
+    suivre(st);
+  }
+  const surfaceTxt = m2 => m2 >= 1e6 ? (m2 / 1e6).toFixed(2).replace('.', ',') + ' km²' : Math.round(m2 / 1e4) + ' ha';
+  async function suivre(s) {
+    while (st === s && !s.signal.stop) {
+      try { await chargerEtude(s); } catch (err) { s.erreur = String(err.message || err); }
+      if (st !== s) return;
+      // Redessiner seulement si quelque chose a changé : un bouton ne disparaît pas sous le doigt toutes les 4 secondes.
+      const r = s.row || {}, sig = [r.statut, r.activite_le, JSON.stringify(r.progression || {}), s.etat ? s.etat.pistes.length : 0, s.etat ? s.etat.pistes.map(p => p.decision).join('') : '', s.erreur].join('|');
+      if (sig !== s.sig) { s.sig = sig; planifier(); }
+      const actif = s.row && (s.row.statut === 'en_attente' || s.row.statut === 'en_cours');
+      await new Promise(r => setTimeout(r, actif ? (document.visibilityState === 'visible' ? 4000 : 15000) : 20000));
+    }
+  }
+  async function chargerEtude(s) {
+    const e = await GA.sourcing.etudeParId(s.etudeId);
+    const pistes = await X().charger(e);
+    s.row = e; s.erreur = null;
+    const g = e.progression || {};
+    s.etat = { etude: e, pistes, fini: e.statut === 'terminee', sources: (e.etat && e.etat.sources) || {},
+      etape: e.statut === 'en_attente' ? 'En attente de prise en charge par le serveur' : e.statut === 'pause' ? 'En pause : reprenez quand vous voulez' : e.statut === 'echec' ? 'En erreur : ' + (e.erreur || 'erreur inconnue') : (g.etape || 'Exploration en cours') };
+    recompenses(s);
+  }
+
+  /* ---------- Paliers de découverte (réels, jamais liés au temps passé) ---------- */
+  const lireVus = id => { try { return JSON.parse(localStorage.getItem('ga.decouverte.' + id) || '[]'); } catch (e) { return []; } };
+  const ecrireVus = (id, v) => { try { localStorage.setItem('ga.decouverte.' + id, JSON.stringify(v)); } catch (e) {} };
+  function paliers(s) {
+    const e = s.row || {}, t = e.etat || {}, g = e.progression || {}, P = (s.etat && s.etat.pistes) || [], out = [];
+    const dec = g.decouverte || 0, cs = t.cellules || [];
+    if (cs.some(c => c.st >= 1)) out.push(['secteur1', 'Premier secteur découvert', 'Le brouillard se lève sur le terrain']);
+    const ens = (t.signaux || []).find(x => x[4] && x[3]);
+    if (ens) out.push(['enseigne', 'Première enseigne stratégique détectée', ens[3]]);
+    if (P.length >= 10) out.push(['empl10', '10 micro-emplacements identifiés', 'De quoi préparer une vraie tournée']);
+    [25, 50, 75, 100].forEach(n => { if (dec >= n) out.push(['d' + n, `Zone découverte à ${n} %`, n === 100 ? 'Tout le secteur est cartographié' : 'Le territoire se dévoile']); });
+    const verifie = p => (p.faits || []).some(f => f.k === 'route' && f.cert === 'verifie');
+    const fort = P.find(p => verifie(p) && p.dims.potentiel.niveau === 'fort' && p.dims.physique.niveau === 'fort' && p.dims.logistique.niveau === 'fort');
+    if (fort) out.push(['fort', 'Emplacement à fort potentiel', fort.nom]);
+    const qual = P.find(p => verifie(p) && p.dims.logistique.niveau !== 'faible' && ['moyen', 'fort'].includes(p.dims.decideur.niveau) && p.dims.decideur.cert === 'probable' && p.decision !== 'ecarte');
+    if (qual) out.push(['qualifiable', 'Première opportunité commerciale qualifiable', qual.nom + ' : interlocuteur identifié']);
+    if (P.some(p => p.decision === 'retenu')) out.push(['garde', 'Première piste gardée', 'Elle rejoint votre sélection']);
+    return out;
+  }
+  function recompenses(s) {
+    const tous = paliers(s), nouveaux = tous.filter(([k]) => !s.vus.includes(k));
+    s.paliers = tous;
+    if (!nouveaux.length) return;
+    s.vus = s.vus.concat(nouveaux.map(x => x[0])); ecrireVus(s.etudeId, s.vus);
+    if (!GA.elan || !GA.elan.levelup) return;
+    if (nouveaux.length > 3) { GA.elan.levelup(`${nouveaux.length} nouvelles découvertes`, nouveaux.slice(0, 3).map(x => x[1]).join(' · ')); return; }
+    nouveaux.forEach(([, titre, sous], i) => setTimeout(() => { if (st === s) GA.elan.levelup(titre, sous); }, i * 1900));
+  }
+  function decouverteHtml() {
+    const e = st.row || {}, g = e.progression || {}, t = e.etat || {}, cs = t.cellules || [];
+    const dec = g.decouverte || 0, rich = g.richesse || 0;
+    const STAT = { en_attente: ['En attente', 'warn'], en_cours: ['En cours', 'ok'], terminee: ['Terminée', ''], pause: ['En pause', 'warn'], echec: ['En erreur', 'out'] }[e.statut] || [e.statut, ''];
+    return `<div class="ex-dec"><div class="ex-dec-v"><span class="ex-dec-l">Zone découverte</span><b>${dec} %</b></div>
+        <div class="ex-dec-b" aria-hidden="true"><span style="width:${dec}%"></span></div>
+        <div class="ex-dec-m"><span>${cs.filter(c => c.st >= 1).length} / ${cs.length} cellules explorées</span><span>${(st.etat ? st.etat.pistes.length : 0)} micro-emplacements</span><span>${(t.signaux || []).length} signaux</span><span>Richesse des informations ${rich} %</span></div>
+        <div class="ex-dec-a"><span class="tag ${STAT[1]}">${STAT[0]}</span>
+          ${e.statut === 'en_cours' || e.statut === 'en_attente' ? '<button class="btn ghost" data-pause>Mettre en pause</button>' : ''}${e.statut === 'pause' || e.statut === 'echec' ? '<button class="btn" data-reprendre>Reprendre</button>' : ''}
+          <span class="muted small">Exécutée sur le serveur : vous pouvez quitter cet écran.</span></div></div>
+      ${st.paliers && st.paliers.length ? `<div class="ex-paliers" aria-label="Paliers franchis">${st.paliers.map(([k, titre]) => `<span class="ex-pal">${esc(titre)}</span>`).join('')}</div>` : ''}
+      <p class="ex-note">Découverte : chaque cellule compte 0 tant qu’elle n’est pas explorée, ½ quand elle est explorée, 1 quand toutes ses pistes sont vérifiées. La richesse mesure à part la part de faits vérifiés ou probables.</p>`;
+  }
+
   function fermer() {
     if (st && st.signal) st.signal.stop = true;
     if (carte) { carte.remove(); carte = null; couche = null; marqueurs = {}; }
@@ -7015,14 +7150,14 @@ GA.explorationView = (function () {
     const z = st.zone;
     ov.innerHTML = `<div class="ex-in">
       <header class="ex-top"><button class="icon-btn" data-fermer aria-label="Fermer l’exploration">✕</button>
-        <div class="ex-tt"><span class="eyebrow">Explorer cette zone</span><b>${esc(z.id)} · ${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')} · rayon ${X().RAYON} m</span></div>
+        <div class="ex-tt"><span class="eyebrow">${st.mode === 'etude' ? 'Exploration de secteur' : 'Explorer cette zone'}</span><b>${st.mode === 'etude' ? '' : esc(z.id) + ' · '}${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')}${st.mode === 'etude' ? '' : ' · rayon ' + X().RAYON + ' m'}</span></div>
         <div class="ex-etat" id="ex-etat" role="status" aria-live="polite"></div>
         <button class="btn ghost" id="ex-relancer" hidden>Relancer l’exploration</button></header>
       <div class="ex-vues" role="tablist" aria-label="Affichage"><button role="tab" data-vue="liste" class="on">Liste</button><button role="tab" data-vue="carte">Carte</button></div>
       <div class="ex-body"><section class="ex-panneau" id="ex-panneau" aria-label="Micro-emplacements"></section>
         <div class="ex-carte"><div id="ex-map" aria-label="Carte des micro-emplacements"></div>
           <div class="ex-fonds"><button data-fond="photo" class="on">Photo aérienne</button><button data-fond="plan">Plan</button></div>
-          <div class="ex-leg"><span><i class="lv fort"></i>potentiel fort</span><span><i class="lv moyen"></i>moyen</span><span><i class="lv faible"></i>faible</span><span><i class="lv crm"></i>déjà au CRM</span></div></div></div></div>`;
+          <div class="ex-leg"><span><i class="lv fort"></i>potentiel fort</span><span><i class="lv moyen"></i>moyen</span><span><i class="lv faible"></i>faible</span><span><i class="lv crm"></i>déjà au CRM</span>${st.mode === 'etude' ? '<span><i class="lv sig"></i>signal</span><span><i class="lv brume"></i>non exploré</span>' : ''}</div></div></div></div>`;
     ov.querySelector('[data-fermer]').addEventListener('click', fermer);
     ov.querySelector('#ex-relancer').addEventListener('click', async () => {
       if (!await GA.ui.confirmBox('Relancer l’exploration', 'Interroger à nouveau les sources pour cette zone ? L’exploration actuelle et vos décisions restent enregistrées.', 'Relancer')) return;
@@ -7046,27 +7181,54 @@ GA.explorationView = (function () {
     if (!window.L) return;
     const z = st.zone;
     carte = L.map(ov.querySelector('#ex-map'), { zoomControl: true, attributionControl: true }).setView([z.lat, z.lon], 16);
+    if (st.mode === 'etude') carte.fitBounds([[st.bbox.s, st.bbox.w], [st.bbox.n, st.bbox.e]], { padding: [20, 20] });
     let fond = L.tileLayer(FONDS.photo, { maxZoom: 19, attribution: 'IGN Géoplateforme' }).addTo(carte);
     ov.querySelectorAll('[data-fond]').forEach(b => b.addEventListener('click', () => {
       carte.removeLayer(fond); fond = L.tileLayer(FONDS[b.dataset.fond], { maxZoom: 19, attribution: 'IGN Géoplateforme' }).addTo(carte);
       ov.querySelectorAll('[data-fond]').forEach(x => x.classList.toggle('on', x === b));
     }));
-    L.circle([z.lat, z.lon], { radius: X().RAYON, color: '#ffffff', weight: 2, dashArray: '6 6', fill: false }).addTo(carte);
+    if (st.mode === 'etude') {
+      L.rectangle([[st.bbox.s, st.bbox.w], [st.bbox.n, st.bbox.e]], { color: '#ffffff', weight: 2.5, dashArray: '6 6', fill: false, interactive: false }).addTo(carte);
+      brume = L.layerGroup().addTo(carte); cellules = []; signaux = L.layerGroup().addTo(carte); nSignaux = 0;
+    } else L.circle([z.lat, z.lon], { radius: X().RAYON, color: '#ffffff', weight: 2, dashArray: '6 6', fill: false }).addTo(carte);
     couche = L.layerGroup().addTo(carte); marqueurs = {};
     // Dossiers CRM déjà ouverts dans la zone : on les voit pour ne pas les redécouvrir.
     for (const p of GA.store.prospects || []) {
-      if (p.lat == null || GA.sourcing.dist(z.lat, z.lon, p.lat, p.lon) > X().RAYON + 200) continue;
+      if (p.lat == null) continue;
+      if (st.mode === 'etude' ? !(p.lat >= st.bbox.s && p.lat <= st.bbox.n && p.lon >= st.bbox.w && p.lon <= st.bbox.e) : GA.sourcing.dist(z.lat, z.lon, p.lat, p.lon) > X().RAYON + 200) continue;
       L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'ex-crm', html: '', iconSize: [14, 14] }), title: 'Dossier CRM : ' + p.nom })
         .bindTooltip('Dossier CRM : ' + esc(p.nom)).on('click', () => GA.app.openProspect(p.id)).addTo(carte);
     }
   }
+  // Brouillard : une cellule non explorée est voilée ; il se dissipe quand elle est explorée, puis disparaît quand elle est vérifiée.
+  const COUL_SIG = { restauration: '#d9432a', grande_surface: '#2f6fd8', station: '#d9962b', loisirs: '#7d6bd6', commerce: '#6a6e62', concurrence: '#8a1f12', zone_activite: '#1d2a1c' };
+  function majBrume() {
+    if (!carte || st.mode !== 'etude' || !st.row) return;
+    const t = st.row.etat || {}, cs = t.cellules || [];
+    if (cs.length && cellules.length !== cs.length) {
+      brume.clearLayers();
+      cellules = cs.map(c => L.rectangle([[c.s, c.w], [c.n, c.e]], { stroke: true, color: '#1d2a1c', weight: 0.6, opacity: 0.25, fillColor: '#1d2a1c', fillOpacity: 0.62, interactive: false, className: 'ex-brume' }).addTo(brume));
+    }
+    cs.forEach((c, k) => { const r = cellules[k]; if (r) r.setStyle({ fillOpacity: c.st === 2 ? 0 : c.st === 1 ? 0.2 : 0.62, opacity: c.st === 2 ? 0.12 : 0.25 }); });
+    const sig = t.signaux || [];
+    for (let i = nSignaux; i < sig.length; i++) {
+      const [la, lo, cat, nom] = sig[i];
+      const m = L.circleMarker([la, lo], { radius: cat === 'zone_activite' ? 7 : 4, color: '#ffffff', weight: 1.2, fillColor: COUL_SIG[cat] || '#6a6e62', fillOpacity: 0.95, className: nSignaux ? 'ex-sig-new' : '' });
+      if (nom) m.bindTooltip(esc(nom) + ' · ' + esc(cat.replace('_', ' ')));
+      m.addTo(signaux);
+    }
+    nSignaux = sig.length;
+  }
   function majCarte(liste) {
     if (!carte) return;
+    majBrume();
+    const initial = !st.connus; st.connus = st.connus || new Set();
     const vus = new Set();
     liste.forEach((p, i) => {
       const k = cle(p); vus.add(k);
       const niv = p.dims.potentiel.niveau, on = st.sel && st.sel === k, dec = p.decision === 'retenu' ? ' garde' : p.decision === 'ecarte' ? ' ecarte' : '';
-      const html = `<span>${i + 1}</span>`, cls = `ex-pin ${niv}${on ? ' on' : ''}${dec}`;
+      const html = `<span>${i + 1}</span>`, neuf = !initial && !st.connus.has(k), cls = `ex-pin ${niv}${on ? ' on' : ''}${dec}${neuf ? ' pop' : ''}`;
+      st.connus.add(k);
       let m = marqueurs[k];
       if (!m) {
         m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: cls, html, iconSize: [28, 28] }), title: p.nom, keyboard: true })
@@ -7097,13 +7259,15 @@ GA.explorationView = (function () {
   }
   function listeHtml(liste) {
     const e = st.etat, total = e ? e.pistes.length : 0;
-    const osmKo = e && e.sources && e.sources.osm && !e.sources.osm.ok;
+    const so = e && e.sources && e.sources.osm;
+    const osmKo = so && (st.mode === 'etude' ? (so.blocs_indispo || []).length > 0 && e.fini : !so.ok);
     return `<div class="ex-tools">
         <label class="ex-tri"><span>Classer par</span><select id="ex-tri">${DIMS.map(([k, lab]) => `<option value="${k}" ${st.tri === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>
         <div class="ex-chips" role="group" aria-label="Filtrer">${FILTRES.map(([k, lab]) => `<button class="chip ${st.filtre === k ? 'on' : ''}" data-f="${k}">${esc(lab)}</button>`).join('')}</div></div>
       <p class="ex-note">Six dimensions séparées, sans note globale. Le potentiel commercial privilégie l’activité du soir (70 % des pizzas de Baillet vendues après 18 h) sans écarter les autres profils.</p>
-      ${osmKo ? `<div class="bandeau warn small">OpenStreetMap n’a pas répondu (${esc(e.sources.osm.erreur || '')}) : seules les données locales sont affichées. Relancez l’exploration plus tard.</div>` : ''}
-      ${!total && !(e && e.fini) && !st.erreur ? `<div class="ex-attente"><span class="ex-spin" aria-hidden="true"></span><div><b>Recherche des parkings, enseignes, stations et accès de la zone</b><span class="muted small">OpenStreetMap répond en 10 à 30 secondes. Les pistes s’afficheront ici et sur la carte ; les vérifications (route, PLU, propriétaire) suivent une à une, pendant que vous consultez les premières.</span></div></div>` : ''}
+      ${osmKo ? `<div class="bandeau warn small">${st.mode === 'etude' ? `OpenStreetMap n’a pas répondu pour ${so.blocs_indispo.length} bloc(s), même après un nouvel essai : ces cellules restent non découvertes.` : `OpenStreetMap n’a pas répondu (${esc(so.erreur || '')}) : seules les données locales sont affichées. Relancez l’exploration plus tard.`}</div>` : ''}
+      ${!total && !(e && e.fini) && !st.erreur && st.mode !== 'etude' ? `<div class="ex-attente"><span class="ex-spin" aria-hidden="true"></span><div><b>Recherche des parkings, enseignes, stations et accès de la zone</b><span class="muted small">OpenStreetMap répond en 10 à 30 secondes. Les pistes s’afficheront ici et sur la carte ; les vérifications (route, PLU, propriétaire) suivent une à une, pendant que vous consultez les premières.</span></div></div>` : ''}
+      ${!total && st.mode === 'etude' && !(e && e.fini) ? '<div class="ex-attente"><span class="ex-spin" aria-hidden="true"></span><div><b>Le serveur explore le secteur, cellule par cellule</b><span class="muted small">Les micro-emplacements apparaissent ici et sur la carte au fur et à mesure. Vous pouvez quitter cet écran ou fermer l’application : l’exploration continue.</span></div></div>' : ''}
       ${!total && e && e.fini ? `<div class="empty-state"><p>Les sources ne permettent pas d’identifier un emplacement précis ici.</p><p class="muted">Ce qui manque : parkings, enseignes ou stations cartographiés dans un rayon de ${X().RAYON} m. Vérification proposée : un passage sur place pour repérer parkings, entrées et commerces ouverts le soir, puis « + Emplacement » sur la carte.</p></div>` : ''}
       <ol class="ex-list">${liste.map((p, i) => `<li><button class="ex-row${p.decision === 'ecarte' ? ' off' : ''}" data-k="${esc(cle(p))}">
         <span class="ex-rang ${p.dims.potentiel.niveau}">${i + 1}</span>
@@ -7163,12 +7327,14 @@ GA.explorationView = (function () {
     const pan = ov.querySelector('#ex-panneau');
     const p = st.sel && pistes.find(x => cle(x) === st.sel);
     const scroll = pan.scrollTop;
-    pan.innerHTML = p ? ficheHtml(p) : listeHtml(liste);
+    pan.innerHTML = p ? ficheHtml(p) : (st.mode === 'etude' ? decouverteHtml() : '') + listeHtml(liste);
     if (!p) pan.scrollTop = scroll;
     majCarte(liste);
     lier(pan, p);
   }
   function lier(pan, p) {
+    const pz = pan.querySelector('[data-pause]'); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(st.etudeId), 'Exploration mise en pause : elle s’arrête après l’étape en cours')) { await chargerEtude(st); rendreTout(); } });
+    const rp = pan.querySelector('[data-reprendre]'); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(st.etudeId), 'Exploration relancée : le serveur reprend là où elle s’était arrêtée')) { await chargerEtude(st); rendreTout(); const s = st; if (!s.suivi) { s.suivi = true; } } });
     const tri = pan.querySelector('#ex-tri'); if (tri) tri.addEventListener('change', e => { st.tri = e.target.value; rendreTout(); });
     pan.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { st.filtre = b.dataset.f; rendreTout(); }));
     pan.querySelectorAll('.ex-row').forEach(b => b.addEventListener('click', () => {
@@ -7196,7 +7362,7 @@ GA.explorationView = (function () {
     });
   }
 
-  return { ouvrir, fermer };
+  return { ouvrir, ouvrirEtude, fermer };
 })();
 
 </script>
@@ -7536,7 +7702,7 @@ GA.sourcingView = (function () {
     en_cours: ['En cours', 'ok', 'Exécutée sur le serveur : vous pouvez quitter la page ou fermer l’application.'],
     terminee: ['Terminée', '', ''],
     pause: ['En pause', 'warn', 'Suspendue à votre demande. Les résultats déjà obtenus sont conservés.'],
-    echec: ['Échec', 'out', ''],
+    echec: ['En erreur', 'out', ''],
   };
   const heure = d => d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
   const ilya = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d).getTime()) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : 'il y a ' + Math.round(m / 60) + ' h'; };
@@ -7556,18 +7722,20 @@ GA.sourcingView = (function () {
   function carte(e, me) {
     const s = e.synthese || {}, p = e.params || {}, g = e.progression || {}, [lab, cls, aide] = STATUT[e.statut] || [e.statut, '', ''];
     const encours = e.statut === 'en_cours' || e.statut === 'en_attente';
+    const secteur = p.type === 'exploration' && p.mode === 'secteur';
     const oubliee = e.statut === 'en_attente' && Date.now() - new Date(e.lance_le || e.created_at).getTime() > 12 * 60000;
     const muet = e.statut === 'en_cours' && e.activite_le && Date.now() - new Date(e.activite_le).getTime() > 6 * 60000;
-    const resultats = e.statut === 'terminee'
+    const resultats = e.statut === 'terminee' && secteur ? `Zone découverte <b>${s.decouverte != null ? s.decouverte : 100} %</b> · <b>${s.nb || 0}</b> micro-emplacements · ${s.signaux || 0} signaux · richesse des informations ${s.richesse || 0} %`
+      : e.statut === 'terminee'
       ? `<b>${s.nb != null ? s.nb : '—'}</b> emplacements identifiés · ${s.livrables || 0} livrables · ${s.analyses || 0} analysés en détail${s.nouveaux != null ? ' · <b>' + s.nouveaux + '</b> nouveaux depuis l’étude précédente' : ''}`
       : '';
     const indispo = s.sources && s.sources.osm && s.sources.osm.zones_indispo && s.sources.osm.zones_indispo.length;
     return `<div class="etude-card" data-id="${esc(e.id)}">
       <div class="ec-h"><b>${esc(e.nom)}</b> <span class="tag ${cls}">${esc(lab)}</span></div>
-      <div class="muted small">rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
+      <div class="muted small">${secteur ? `Secteur dessiné sur la carte · ${p.surface_m2 >= 1e6 ? (p.surface_m2 / 1e6).toFixed(2).replace('.', ',') + ' km²' : Math.round((p.surface_m2 || 0) / 1e4) + ' ha'}` : `rayon ${String(p.rayon_km || '').replace('.', ',')} km autour de ${esc((p.centre && p.centre.label) || '')} · ${(p.typologies || []).map(k => T(k).icon).join(' ')}`} · lancée le ${fmtDate(String(e.lance_le || e.created_at).slice(0, 10))} à ${heure(e.lance_le || e.created_at)}</div>
       ${encours || e.statut === 'pause' ? `<div class="ec-prog"><div class="row"><b>${g.pct || 0} %</b><span class="muted small">${esc(g.etape || (e.statut === 'en_attente' ? 'En attente de prise en charge par le serveur' : ''))}</span></div>
           <div class="gauge"><span style="width:${g.pct || 0}%"></span></div>
-          <div class="ec-kv"><span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
+          <div class="ec-kv">${secteur ? `<span>Zone découverte <b>${g.decouverte || 0} %</b></span><span>Cellules explorées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Micro-emplacements <b>${g.detectes || 0}</b></span>` : `<span>Zones analysées <b>${g.zones_faites || 0} / ${g.zones_total || '—'}</b></span><span>Emplacements détectés <b>${g.detectes || 0}</b></span>`}${g.analyses_total ? `<span>Analyses complètes <b>${g.analyses_faites || 0} / ${g.analyses_total}</b></span>` : ''}
             <span>Dernière activité <b>${heure(e.activite_le)}</b> ${e.activite_le ? '(' + ilya(e.activite_le) + ')' : ''}</span></div>
           ${g.zones_indisponibles ? `<p class="small muted">${g.zones_indisponibles} zone(s) momentanément indisponible(s) chez OpenStreetMap : l’étude continue avec les autres.</p>` : ''}
           <p class="small muted">${oubliee ? 'Le serveur n’a pas encore pris l’étude en charge après 12 minutes : vérifiez que le worker est configuré (voir Administration › README, « Études sur le serveur »). L’étude démarrera dès son prochain passage.' : muet ? 'Le serveur ne donne plus de nouvelles depuis plus de 6 minutes : l’étude sera reprise automatiquement là où elle s’est arrêtée.' : esc(aide)}</p></div>` : ''}
@@ -7594,7 +7762,8 @@ GA.sourcingView = (function () {
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
       const ex = st.etudes.find(e => e.id === id);
-      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration' ? GA.explorationView.ouvrir(ex.params.zone_id) : ouvrir(id));
+      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration'
+        ? (ex.params.mode === 'secteur' ? GA.explorationView.ouvrirEtude(id) : GA.explorationView.ouvrir(ex.params.zone_id)) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {

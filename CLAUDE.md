@@ -18,3 +18,4 @@
 - Elles s'exécutent sur le serveur (`worker/etudes.mjs` via `.github/workflows/etudes.yml`) avec le moteur partagé `js/services/etude-moteur.js` :
   toute évolution du calcul passe par ces fichiers, jamais par une boucle dans le navigateur.
 - Le worker lit la base via le secret GitHub `SUPABASE_DB_URL` ; la fonction Netlify utilise `GITHUB_DISPATCH_TOKEN`. Ni l'un ni l'autre dans le dépôt.
+- Les secteurs dessinés sur la carte (`params.type = 'exploration'`, `mode = 'secteur'`) passent par `js/services/exploration-moteur.js`, appelé par `etude-moteur.js`.

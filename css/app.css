@@ -1156,6 +1156,27 @@ body.ap-open .modal-wrap{z-index:70}   /* une confirmation demandée depuis un �
   .ex-acts .btn{flex:1 1 45%}
 }
 
+
+/* Exploration de secteur : découverte progressive (brouillard, paliers) */
+.ex-dec{background:linear-gradient(180deg,var(--lime-soft),#fff);border:1px solid var(--lime-line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ex-dec-v{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ex-dec-l{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.ex-dec-v b{font:700 40px/1 var(--display);color:var(--lime);transition:color .3s}
+.ex-dec-b{height:10px;border-radius:999px;background:#1d2a1c1a;overflow:hidden}
+.ex-dec-b span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime),var(--lime-2));transition:width .9s var(--ease)}
+.ex-dec-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#4d5246;font-weight:600}
+.ex-dec-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-paliers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ex-pal{font-size:12px;font-weight:700;color:var(--gold-ink);background:var(--gold-soft);border:1px solid #efd9ac;border-radius:999px;padding:4px 10px;animation:pal-in .5s var(--ease)}
+@keyframes pal-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.lv.sig{background:#6a6e62;width:8px;height:8px}.lv.brume{background:#1d2a1c9e;border-radius:3px}
+path.ex-brume{transition:fill-opacity 1.1s ease,stroke-opacity 1.1s ease}
+.ex-pin.pop{animation:pin-pop .7s var(--ease)}
+@keyframes pin-pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+path.ex-sig-new{animation:sig-in .8s ease}
+@keyframes sig-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ex-pin.pop,path.ex-sig-new,.ex-pal{animation:none}path.ex-brume,.ex-dec-b span{transition:none}}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}

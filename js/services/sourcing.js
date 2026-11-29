@@ -278,7 +278,12 @@ GA.sourcing = (function () {
       return r.ok ? await r.json() : { ok: false, statut: r.status };
     } catch (e) { return { ok: false }; }
   }
-  const pause = id => GA.repo.modifier('etudes', id, { statut: 'pause' });
+  // Pause : seulement une étude encore active (une étude terminée entre-temps reste terminée).
+  async function pause(id) {
+    const e = await etudeParId(id);
+    if (!e || !['en_attente', 'en_cours'].includes(e.statut)) throw new Error(e && e.statut === 'terminee' ? 'Cette étude vient de se terminer : rien à mettre en pause.' : 'Cette étude n’est plus en cours.');
+    return GA.repo.modifier('etudes', id, { statut: 'pause' });
+  }
   async function reprendre(id) { const e = await GA.repo.modifier('etudes', id, { statut: 'en_attente', erreur: '', tentatives: 0, verrou_jusqu: null }); reveiller(); return e; }
   const etudeParId = async id => (await GA.repo.lister('etudes', { eq: { id } }))[0] || null;
 
