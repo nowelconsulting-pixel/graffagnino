@@ -1,0 +1,404 @@
+/* Exploration d'implantation : depuis une zone, repérer les micro-emplacements physiques où poser un distributeur.
+   Réutilise les sources et briques existantes (OpenStreetMap via moteur.overpass, fichiers locaux, prix des carburants,
+   itinéraire IGN, PLU du Géoportail de l'urbanisme, cadastre + DGFiP personnes morales, identification des acteurs).
+
+   Principes :
+   - lecture progressive : fichiers locaux tout de suite, OpenStreetMap ensuite (une seule requête par exploration),
+     puis vérifications une à une (route, PLU, parcelle), chacune enregistrée dès qu'elle est obtenue ;
+   - aucune note globale : six dimensions séparées, chacune avec son niveau de certitude ;
+   - chaque fait est marqué vérifié, probable, estimé ou inconnu, avec sa source ; jamais de disponibilité foncière,
+     d'autorisation ou de conformité au PLU présentée comme acquise ;
+   - stockage dans les tables existantes (etudes, lieux, etude_lieux) : aucune migration ; rien n'entre dans le CRM
+     sans décision de l'utilisateur. */
+window.GA = window.GA || {};
+
+GA.exploration = (function () {
+  const VERSION = 'explo-1';
+  const RAYON = 700;                 // m autour du centre de la zone
+  const VALIDITE_J = 30;             // une exploration plus récente est réutilisée telle quelle
+  const M = () => GA.moteur, S = () => GA.sourcing;
+  const APICARTO = 'https://apicarto.ign.fr/api/cadastre/parcelle';
+  const GPU = 'https://apicarto.ign.fr/api/gpu/zone-urba';
+  const d = (a, b, c, e) => S().dist(a, b, c, e);
+  const fr = n => Math.round(n).toLocaleString('fr-FR');
+
+  /* ---------- Faits et certitude ---------- */
+  const CERT = { verifie: 'Vérifié', probable: 'Probable', estime: 'Estimé', inconnu: 'Inconnu' };
+  const fait = (k, lab, val, cert, src) => ({ k, lab, val, cert, src: src || '' });
+
+  /* ---------- Natures de micro-emplacements ---------- */
+  const NATURES = {
+    parking: { lab: 'Parking', typo: 'parking' },
+    abords: { lab: 'Abords d’enseigne', typo: 'commercial' },
+    station: { lab: 'Abords de station-service', typo: 'station' },
+    recharge: { lab: 'Bornes de recharge', typo: 'autre', tester: true },
+    lavage: { lab: 'Station de lavage', typo: 'autre', tester: true },
+    giratoire: { lab: 'Giratoire d’accès', typo: 'autre', tester: true },
+    gare: { lab: 'Gare', typo: 'gare' },
+  };
+  const ANCRES = /^(supermarket|hypermarket|doityourself|hardware|garden_centre|mall|department_store|furniture|sports)$/;
+  const GENERATEURS = /^(fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|fuel|theatre)$/;
+
+  function requete(lat, lon) {
+    const a = `(around:${RAYON},${lat},${lon})`;
+    return `[out:json][timeout:90];(
+nwr["amenity"~"^(fuel|charging_station|car_wash|fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|vending_machine|theatre)$"]${a};
+nwr["shop"]${a};
+nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
+nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
+node["highway"="bus_stop"]${a};
+node["amenity"="parking_entrance"]${a};
+nwr["cuisine"~"pizza"](around:1200,${lat},${lon});
+nwr["vending"~"pizza"](around:1200,${lat},${lon});
+);out tags center;
+(nwr["amenity"="parking"]${a};way["junction"="roundabout"]${a};way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${a};);out tags geom;`;
+  }
+  const centre = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon]
+    : e.geometry && e.geometry.length ? [e.geometry.reduce((s, p) => s + p.lat, 0) / e.geometry.length, e.geometry.reduce((s, p) => s + p.lon, 0) / e.geometry.length] : null;
+  const nomDe = t => t.name || t.brand || t.operator || '';
+
+  /* ---------- Construction des pistes à partir d'OpenStreetMap et des fichiers locaux ---------- */
+  function construire(zone, els, locaux) {
+    const ctx = { gens: [], pizzas: [], routes: [], arrets: [], zones: [] };
+    const pistes = [];
+    for (const e of els) {
+      const t = e.tags || {}, c = centre(e); if (!c) continue;
+      const [la, lo] = c;
+      if (/pizza/.test(t.cuisine || '') || /pizza/.test(t.vending || '')) { ctx.pizzas.push({ lat: la, lon: lo, nom: nomDe(t) || 'Pizza', distributeur: !!t.vending }); continue; }
+      if (t.highway === 'bus_stop') { ctx.arrets.push({ lat: la, lon: lo }); continue; }
+      if (t.landuse) { ctx.zones.push({ lat: la, lon: lo, nom: t.name || '', type: t.landuse }); continue; }
+      if (t.highway && e.geometry && !t.junction) { ctx.routes.push({ classe: t.highway, ref: t.ref || '', nom: t.name || '', geom: e.geometry }); continue; }
+      const cle = 'osm:' + e.type[0] + e.id, base = { cle, lat: la, lon: lo, osm: e.type + '/' + e.id, tags: t };
+      if (t.amenity === 'parking') {
+        const aire = e.geometry && e.type === 'way' ? M().aire(e.geometry) : 0;
+        pistes.push(Object.assign(base, { nature: 'parking', aire, nomOsm: t.name || '', posCert: 'probable' }));
+      } else if (t.junction === 'roundabout') {
+        pistes.push(Object.assign(base, { nature: 'giratoire', nomOsm: t.name || '', posCert: 'probable' }));
+      } else if (t.amenity === 'fuel') {
+        pistes.push(Object.assign(base, { nature: 'station', nomOsm: nomDe(t), posCert: 'probable' }));
+        ctx.gens.push({ lat: la, lon: lo, nom: nomDe(t) || 'Station-service', type: 'fuel', oh: t.opening_hours || '' });
+      } else if (t.amenity === 'charging_station') {
+        pistes.push(Object.assign(base, { nature: 'recharge', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'car_wash') {
+        pistes.push(Object.assign(base, { nature: 'lavage', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'vending_machine') {
+        ctx.gens.push({ lat: la, lon: lo, nom: 'Distributeur automatique' + (t.vending ? ' (' + t.vending + ')' : ''), type: 'vending', oh: '' });
+      } else {
+        const type = t.shop || t.amenity || t.leisure || '';
+        const nom = nomDe(t);
+        ctx.gens.push({ lat: la, lon: lo, nom: nom || type, type, oh: t.opening_hours || '', nomme: !!nom });
+        if (nom && (ANCRES.test(t.shop || '') || /^(fast_food|cinema)$/.test(t.amenity || '') || /^(fitness_centre|sports_centre|bowling_alley)$/.test(t.leisure || '')))
+          pistes.push(Object.assign(base, { cle: 'explo:abords:' + e.type[0] + e.id, nature: 'abords', nomOsm: nom, ancre: type, posCert: 'estime' }));
+      }
+    }
+    for (const g of locaux.gares) pistes.push({ cle: 'sncf:' + g.nom, lat: g.lat, lon: g.lon, nature: 'gare', nomOsm: 'Gare de ' + g.nom, tags: {}, posCert: 'verifie', freq: g.freq });
+    for (const p of locaux.parkings) {
+      const x = pistes.find(q => q.nature === 'parking' && d(q.lat, q.lon, p.lat, p.lon) < 60);
+      if (x) { x.bnls = p; x.posCert = 'verifie'; continue; }
+      pistes.push({ cle: 'bnls:' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5), lat: p.lat, lon: p.lon, nature: 'parking', nomOsm: p.nom ? 'Parking ' + p.nom : '', tags: {}, bnls: p, posCert: 'verifie' });
+    }
+    // Les petits parkings voisins forment souvent un même espace : on garde le plus grand de chaque groupe de 50 m.
+    const gardes = [];
+    pistes.sort((a, b) => (b.aire || 0) - (a.aire || 0));
+    for (const p of pistes) {
+      if (p.nature === 'parking' && !p.bnls && p.aire && p.aire < 250) continue;
+      if (gardes.some(q => q.nature === p.nature && d(q.lat, q.lon, p.lat, p.lon) < (p.nature === 'parking' ? 50 : 30))) continue;
+      gardes.push(p);
+    }
+    return { pistes: gardes, ctx };
+  }
+
+  /* ---------- Faits calculés localement ---------- */
+  function distRoute(lat, lon, r) {
+    let best = Infinity;
+    for (let i = 1; i < r.geom.length; i++) best = Math.min(best, M().segDist(lat, lon, r.geom[i - 1].lat, r.geom[i - 1].lon, r.geom[i].lat, r.geom[i].lon));
+    return best;
+  }
+  function enrichirLocal(p, ctx, tmja, carreaux, labo) {
+    const t = p.tags || {}, F = [];
+    const nature = NATURES[p.nature];
+    const proches = ctx.gens.filter(g => d(p.lat, p.lon, g.lat, g.lon) <= 200);
+    const nommes = proches.filter(g => g.nomme !== false && g.type !== 'vending');
+    const ancre = ctx.gens.filter(g => g.nomme && (ANCRES.test(g.type) || GENERATEURS.test(g.type)))
+      .map(g => ({ g, m: d(p.lat, p.lon, g.lat, g.lon) })).sort((a, b) => a.m - b.m)[0];
+    // Nom lisible : nom propre, sinon rattaché à l'enseigne la plus proche.
+    let nom = p.nomOsm;
+    if (p.nature === 'abords') nom = 'Abords de ' + p.nomOsm;
+    else if (p.nature === 'station') nom = 'Station-service' + (p.nomOsm ? ' ' + p.nomOsm : '');
+    else if (!nom) nom = nature.lab + (ancre && ancre.m < 180 ? ' près de ' + ancre.g.nom : ' sans nom');
+    if (p.nature === 'parking') { const pl = (p.bnls && p.bnls.cap) || +t.capacity || (p.aire ? Math.round(p.aire / 25) : 0); if (pl) nom += ` (${p.bnls || +t.capacity ? '' : '≈ '}${pl} places)`; }
+    p.nom = nom;
+    F.push(fait('position', 'Position', `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, p.posCert,
+      p.posCert === 'estime' ? 'Centre du bâtiment de l’enseigne (OpenStreetMap) : l’entrée et le parvis restent à repérer sur place' : p.posCert === 'verifie' ? 'Source officielle' : 'Objet cartographié dans OpenStreetMap'));
+    F.push(fait('nature', 'Nature du lieu', nature.lab + (p.nature === 'parking' ? (t.access === 'customers' ? ' réservé aux clients' : t.access === 'private' ? ' privé' : t.parking === 'multi-storey' ? ' en ouvrage' : t.parking === 'underground' ? ' souterrain' : '') : ''), p.posCert === 'verifie' ? 'verifie' : 'probable', p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap'));
+    // Justification
+    const just = [];
+    if (ancre && ancre.m <= 250) just.push(`${ancre.g.nom} à ${fr(ancre.m)} m`);
+    if (p.nature === 'recharge') just.push('temps d’attente de 20 à 40 min pendant la recharge (typologie à tester)');
+    if (p.nature === 'lavage') just.push('clients immobilisés quelques minutes (typologie à tester)');
+    if (p.nature === 'giratoire') just.push('point de passage obligé de la zone : visibilité');
+    F.push(fait('signal', 'Ce qui justifie l’intérêt', just.join(' · ') || 'aucun générateur nommé à 250 m', just.length ? 'probable' : 'inconnu', 'OpenStreetMap'));
+    // Accès et visibilité
+    const grandes = ctx.routes.filter(r => /motorway|trunk|primary|secondary/.test(r.classe)).map(r => ({ r, m: distRoute(p.lat, p.lon, r) })).sort((a, b) => a.m - b.m)[0];
+    let trafic = null;
+    if (tmja) for (const [route, a1, o1, a2, o2, v] of tmja.troncons) {
+      if (Math.abs(a1 - p.lat) > 0.02 && Math.abs(a2 - p.lat) > 0.02) continue;
+      const m = M().segDist(p.lat, p.lon, a1, o1, a2, o2);
+      if (m <= 500 && (!trafic || v > trafic.v)) trafic = { route, v, m };
+    }
+    F.push(fait('visibilite', 'Accès et visibilité', grandes ? `${grandes.r.ref || grandes.r.nom || 'axe principal'} à ${fr(grandes.m)} m` : 'pas d’axe principal à 700 m', grandes ? 'estime' : 'inconnu', 'Calcul sur le tracé des routes (OpenStreetMap) ; visibilité réelle à constater sur place'));
+    if (trafic) F.push(fait('trafic', 'Trafic routier', `${trafic.route} : ${fr(trafic.v)} véhicules par jour, à ${fr(trafic.m)} m`, 'verifie', 'DGITM, trafic moyen journalier annuel'));
+    // Stationnement
+    let places = null;
+    if (p.bnls && p.bnls.cap) { places = p.bnls.cap; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'verifie', 'Base nationale des lieux de stationnement')); }
+    else if (+t.capacity) { places = +t.capacity; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'probable', 'OpenStreetMap (capacité déclarée)')); }
+    else if (p.aire) { places = Math.round(p.aire / 25); F.push(fait('stationnement', 'Stationnement', `environ ${fr(places)} places (${fr(p.aire)} m²)`, 'estime', 'Surface du parking ÷ 25 m² par place')); }
+    else if (p.nature === 'station') F.push(fait('stationnement', 'Stationnement', 'arrêt possible sur l’emprise de la station', 'estime', 'Configuration habituelle d’une station-service'));
+    else if (p.nature === 'giratoire') F.push(fait('stationnement', 'Stationnement', 'arrêt sur la chaussée interdit : nécessite un parking ou une contre-allée voisine', 'probable', 'Code de la route'));
+    else F.push(fait('stationnement', 'Stationnement', 'non renseigné', 'inconnu', ''));
+    // Environnement commercial et soirée
+    F.push(fait('environnement', 'Environnement commercial', nommes.length ? `${nommes.length} commerce(s) ou service(s) à 200 m : ${nommes.slice(0, 4).map(g => g.nom).join(', ')}` : 'aucun commerce cartographié à 200 m', nommes.length ? 'probable' : 'estime', 'OpenStreetMap'));
+    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20));
+    F.push(fait('soir', 'Activité en soirée', avecHoraires.length ? (soir.length ? `${soir.length} lieu(x) ouvert(s) après 20 h à 200 m : ${soir.slice(0, 3).map(g => g.nom).join(', ')}` : `aucun des ${avecHoraires.length} lieu(x) aux horaires connus n’est ouvert après 20 h`) : 'horaires non renseignés autour', avecHoraires.length ? 'probable' : 'inconnu', 'Horaires OpenStreetMap'));
+    // Concurrence
+    const conc = ctx.pizzas.map(z => ({ z, m: d(p.lat, p.lon, z.lat, z.lon) })).filter(x => x.m <= 1000).sort((a, b) => a.m - b.m);
+    F.push(fait('concurrence', 'Concurrence pizza', conc.length ? `${conc.length} à 1 km, la plus proche : ${conc[0].z.nom} à ${fr(conc[0].m)} m${conc.some(x => x.z.distributeur) ? ' (dont un distributeur)' : ''}` : 'aucune cartographiée à 1 km', conc.length ? 'probable' : 'estime', 'OpenStreetMap ; l’absence sur la carte ne prouve pas l’absence sur le terrain'));
+    // Habitants
+    let hab = null;
+    if (carreaux) { hab = 0; for (const c of carreaux) { if (Math.abs(c[0] - p.lat) > 0.008) continue; if (d(p.lat, p.lon, c[0], c[1]) <= 800) hab += c[2]; } F.push(fait('habitants', 'Habitants à 800 m', fr(hab), 'estime', 'INSEE, carroyage 200 m')); }
+    const arrets = ctx.arrets.filter(a => d(p.lat, p.lon, a.lat, a.lon) <= 300).length;
+    if (arrets) F.push(fait('bus', 'Arrêts de bus à 300 m', String(arrets), 'probable', 'OpenStreetMap'));
+    // Distance au laboratoire : estimation en attendant l'itinéraire
+    if (labo) F.push(fait('route', 'Distance au laboratoire', `environ ${(labo.km * 1.3).toFixed(1).replace('.', ',')} km (à vol d’oiseau ${labo.km.toFixed(1).replace('.', ',')} km)`, 'estime', 'Estimation, en attente de l’itinéraire IGN'));
+    // Gestionnaire / exploitant
+    const gest = t.operator || t.brand || (p.nature !== 'giratoire' && ancre && ancre.m <= 150 ? ancre.g.nom : '');
+    F.push(fait('gestionnaire', 'Exploitant ou gestionnaire', p.nature === 'giratoire' ? 'Commune ou Département (domaine public routier)' : gest ? gest + (t.operator || t.brand ? '' : ' (enseigne voisine, à confirmer)') : 'non identifié', p.nature === 'giratoire' ? 'probable' : gest ? (t.operator || t.brand ? 'probable' : 'estime') : 'inconnu', p.nature === 'giratoire' ? 'Gestion habituelle des giratoires' : 'OpenStreetMap'));
+    F.push(fait('proprietaire', 'Propriétaire foncier', 'en cours de recherche', 'inconnu', 'Cadastre + DGFiP (personnes morales)'));
+    F.push(fait('plu', 'Urbanisme (PLU)', 'en cours de recherche', 'inconnu', 'Géoportail de l’urbanisme'));
+    F.push(fait('foncier', 'Disponibilité de l’espace', 'non connue : à vérifier avec le propriétaire ou le gestionnaire', 'inconnu', 'Aucune source ne l’établit'));
+    F.push(fait('electricite', 'Raccordement électrique', 'non connu : à vérifier sur place', 'inconnu', ''));
+    p.faits = F;
+    p.mesures = { nommes: nommes.length, soir: avecHoraires.length ? soir.length : null, conc500: conc.filter(x => x.m <= 500).length, conc1000: conc.length, hab, trafic: trafic && trafic.v, axe: grandes ? grandes.m : null, places, arrets, gest: !!gest };
+    return p;
+  }
+
+  /* ---------- Six dimensions, sans note globale ---------- */
+  const palier = (v, paliers) => { for (const [s, n] of paliers) if (v >= s) return n; return 0; };
+  const niveau = n => n == null ? 'inconnu' : n >= 0.66 ? 'fort' : n >= 0.4 ? 'moyen' : 'faible';
+  function dimensions(p, labo) {
+    const m = p.mesures, F = Object.fromEntries(p.faits.map(f => [f.k, f]));
+    // Potentiel commercial : l'activité du soir pèse le plus (70 % des ventes de Baillet après 18 h), sans exclure le reste.
+    const parts = [];
+    if (m.soir != null) parts.push([35, palier(m.soir, [[3, 1], [2, 0.75], [1, 0.5], [0, 0.15]])]);
+    parts.push([25, palier(m.nommes, [[10, 1], [5, 0.75], [2, 0.5], [1, 0.3], [0, 0.1]])]);
+    if (m.hab != null) parts.push([20, palier(m.hab, [[6000, 1], [3000, 0.75], [1500, 0.5], [500, 0.3], [0, 0.1]])]);
+    parts.push([20, Math.min(1, (m.trafic ? (m.trafic >= 40000 ? 0.7 : 0.5) : 0.2) + (m.arrets ? 0.2 : 0) + (m.axe != null && m.axe < 150 ? 0.2 : 0))]);
+    const w = parts.reduce((s, x) => s + x[0], 0);
+    let pot = parts.reduce((s, x) => s + x[0] * x[1], 0) / w;
+    pot = Math.max(0, pot - Math.min(0.2, m.conc500 * 0.08 + (m.conc1000 - m.conc500) * 0.03));
+    const potentiel = { note: Math.round(pot * 100), niveau: niveau(pot), cert: 'estime',
+      texte: [F.soir && F.soir.val, F.environnement.val, F.concurrence.val].filter(Boolean).join(' · '), couverture: Math.round(100 * w / 100) };
+    // Qualité physique
+    let q = null, qt = '';
+    if (p.nature === 'parking') { const pl = m.places; q = pl == null ? 0.4 : pl >= 80 ? 0.85 : pl >= 30 ? 0.65 : 0.4; if (/private/.test((p.tags || {}).access || '')) q -= 0.2; qt = (F.stationnement || {}).val || ''; }
+    else if (p.nature === 'station') { q = 0.65; qt = 'emprise de station, arrêt facile'; }
+    else if (p.nature === 'abords') { q = 0.55; qt = 'parvis ou abords à repérer : position estimée'; }
+    else if (p.nature === 'recharge') { q = 0.55; qt = 'arrêt de longue durée sur place'; }
+    else if (p.nature === 'lavage') { q = 0.5; qt = 'arrêt de courte durée'; }
+    else if (p.nature === 'giratoire') { q = 0.2; qt = 'pas d’arrêt possible sur l’anneau : seulement un abord'; }
+    else if (p.nature === 'gare') { q = 0.6; qt = 'parvis de gare, domaine du gestionnaire'; }
+    if (q != null && m.axe != null && m.axe < 60) { q = Math.min(1, q + 0.1); qt += ' · en bord d’axe principal'; }
+    const physique = { niveau: niveau(q), cert: p.posCert === 'estime' ? 'estime' : 'probable', texte: qt };
+    // Faisabilité logistique (distance au laboratoire)
+    const lr = p.route;
+    const max = (labo && labo.max) || 10;
+    const logistique = lr ? { niveau: lr.km <= max ? (lr.km <= max * 0.8 ? 'fort' : 'moyen') : 'faible', cert: 'verifie', texte: `${String(lr.km).replace('.', ',')} km par la route, ${lr.min} min (limite ${max} km)` }
+      : labo ? { niveau: labo.km * 1.3 <= max ? 'moyen' : 'faible', cert: 'estime', texte: `environ ${(labo.km * 1.3).toFixed(1).replace('.', ',')} km estimés (limite ${max} km)` } : { niveau: 'inconnu', cert: 'inconnu', texte: 'aucun laboratoire déclaré' };
+    // Faisabilité technique et réglementaire : jamais « conforme » sans preuve
+    const plu = p.plu;
+    const technique = !plu ? { niveau: 'inconnu', cert: 'inconnu', texte: 'PLU en cours de recherche · raccordement électrique à vérifier' }
+      : plu.type ? { niveau: /^U/.test(plu.type) ? 'moyen' : 'faible', cert: 'probable', texte: `${plu.libelle || plu.type} (${plu.sens}) · règlement à lire avant toute démarche · électricité à vérifier` }
+      : { niveau: 'inconnu', cert: 'inconnu', texte: plu.texte || 'zonage non trouvé' };
+    if (p.nature === 'giratoire') { technique.niveau = 'faible'; technique.texte += ' · domaine public routier : autorisation d’occupation nécessaire'; }
+    // Accès au décideur
+    const pr = p.parcelle && p.parcelle.proprietaires && p.parcelle.proprietaires[0];
+    const decideur = pr ? { niveau: 'moyen', cert: 'probable', texte: `${pr.nom} (propriétaire de la parcelle sous le point)${m.gest ? ' · gestionnaire : ' + F.gestionnaire.val : ''}` }
+      : m.gest ? { niveau: 'moyen', cert: F.gestionnaire.cert, texte: F.gestionnaire.val }
+      : p.nature === 'giratoire' ? { niveau: 'moyen', cert: 'probable', texte: 'Commune ou Département' }
+      : { niveau: 'faible', cert: 'inconnu', texte: 'aucun interlocuteur identifié pour l’instant' };
+    // Qualité des informations
+    const n = p.faits.length, ok = p.faits.filter(f => f.cert === 'verifie' || f.cert === 'probable').length;
+    const information = { niveau: niveau(ok / n), cert: 'verifie', texte: `${ok} fait(s) vérifié(s) ou probable(s) sur ${n}`, part: Math.round(100 * ok / n) };
+    return { potentiel, physique, logistique, technique, decideur, information };
+  }
+
+  function verifications(p) {
+    const F = Object.fromEntries(p.faits.map(f => [f.k, f])), v = [];
+    if (p.posCert === 'estime') v.push('Repérer sur place l’entrée ou le parvis exact (la position est le centre du bâtiment).');
+    v.push('Constater la visibilité depuis l’axe et le flux à 18 h–21 h, le créneau qui fait 70 % des ventes de Baillet.');
+    if (F.soir.cert === 'inconnu') v.push('Relever les horaires du soir des commerces voisins.');
+    if (!p.parcelle || !p.parcelle.proprietaires || !p.parcelle.proprietaires.length) v.push('Identifier le propriétaire : relevé cadastral ou gestionnaire de la zone.');
+    if (F.gestionnaire.cert !== 'probable') v.push('Identifier le gestionnaire du site (accueil du magasin, syndic de la zone, mairie).');
+    if (!p.plu || !p.plu.type) v.push('Vérifier l’urbanisme auprès de la mairie (zonage non obtenu).');
+    else v.push(`Lire le règlement de la zone ${p.plu.type} du PLU (implantation, enseigne, emprise).`);
+    v.push('Repérer un point de raccordement électrique et l’emprise disponible (environ 2 m²).');
+    if (p.nature === 'giratoire') v.push('Demander à la commune ou au Département une autorisation d’occupation du domaine public.');
+    return v;
+  }
+  const raison = p => {
+    const x = p.dims, morceaux = [];
+    if (x.potentiel.niveau !== 'faible') morceaux.push(`potentiel ${x.potentiel.niveau}`);
+    if (p.mesures.soir) morceaux.push(`${p.mesures.soir} lieu(x) ouvert(s) le soir`);
+    if (p.mesures.places) morceaux.push(`${fr(p.mesures.places)} places`);
+    if (NATURES[p.nature].tester) morceaux.push('typologie à tester');
+    return morceaux.join(' · ');
+  };
+
+  /* ---------- Persistance (tables existantes) ---------- */
+  function ligne(p, etudeId) {
+    const nat = NATURES[p.nature];
+    return { etude_id: etudeId, lieu_id: p.id, prescore: p.dims.potentiel.note, raison: raison(p),
+      evaluation: { lieu: { nom: p.nom, typologie: nat.typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '', preuve: p.posCert === 'verifie' ? 'A' : p.posCert === 'estime' ? 'C' : 'B', sources: [{ src: p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap', id: p.osm || '' }], infos: { osm: p.tags || {} } },
+        pre: null, analyse: null, nouveau: false,
+        dims: { logistique: { niveau: p.dims.logistique.niveau === 'faible' ? 'hors' : 'ok', texte: p.dims.logistique.texte } },
+        exploration: { v: VERSION, nature: p.nature, nom: p.nom, posCert: p.posCert, faits: p.faits, mesures: p.mesures, dims: p.dims, verifs: p.verifs, route: p.route || null, plu: p.plu || null, parcelle: p.parcelle || null, tags: p.tags || {}, aire: p.aire || 0 } } };
+  }
+  async function enregistrerLieux(pistes) {
+    const rows = pistes.map(p => ({ cle: p.cle, nom: String(p.nom).slice(0, 200), typologie: NATURES[p.nature].typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '',
+      niveau_preuve: p.posCert === 'verifie' ? 'A' : p.posCert === 'estime' ? 'C' : 'B', sources: [{ src: p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap', id: p.osm || '' }], infos: { osm: p.tags || {} }, updated_at: new Date().toISOString() }));
+    const out = [];
+    for (let i = 0; i < rows.length; i += 100) out.push(...await GA.repo.upserter('lieux', rows.slice(i, i + 100), 'cle'));
+    const id = Object.fromEntries(out.map(r => [r.cle, r.id]));
+    pistes.forEach(p => { p.id = id[p.cle]; });
+  }
+  const sauver = (pistes, etudeId) => GA.repo.upserter('etude_lieux', pistes.filter(p => p.id).map(p => ligne(p, etudeId)), 'etude_id,lieu_id');
+
+  async function existante(zoneId) {
+    const es = (await GA.repo.lister('etudes', { order: 'created_at' })).filter(e => e.params && e.params.type === 'exploration' && e.params.zone_id === zoneId);
+    return es[0] || null;
+  }
+  // Recharge une exploration enregistrée : rien n'est redemandé aux sources.
+  async function charger(etude) {
+    const rows = await GA.repo.lister('etude_lieux', { eq: { etude_id: etude.id } });
+    return rows.filter(r => r.evaluation && r.evaluation.exploration).map(r => {
+      const x = r.evaluation.exploration, l = r.evaluation.lieu || {};
+      return { id: r.lieu_id, etude_id: etude.id, cle: '', nature: x.nature, nom: x.nom, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, posCert: x.posCert, tags: x.tags, aire: x.aire,
+        faits: x.faits, mesures: x.mesures, dims: x.dims, verifs: x.verifs, route: x.route, plu: x.plu, parcelle: x.parcelle, decision: r.decision || '', decision_motif: r.decision_motif || '' };
+    });
+  }
+
+  /* ---------- Vérifications une à une (route, PLU, parcelle) ---------- */
+  function majFait(p, k, val, cert, src) { const f = p.faits.find(x => x.k === k); if (f) Object.assign(f, { val, cert, src }); else p.faits.push(fait(k, k, val, cert, src)); }
+  async function verifier(p, R) {
+    if (!p.route) {
+      try {
+        const l = await M().distanceLabo(p.lat, p.lon, R);
+        if (l) { p.route = l; majFait(p, 'route', `${String(l.km).replace('.', ',')} km par la route, ${l.min} min (${l.site})`, 'verifie', 'Itinéraire IGN (Géoplateforme)'); }
+      } catch (e) { /* service indisponible : l'estimation reste affichée */ }
+    }
+    if (!p.plu) {
+      try {
+        const r = await M().getJson(GPU + '?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [p.lon, p.lat] })), 2);
+        const f = r.features && r.features[0];
+        if (f) {
+          const t = f.properties.typezone || '';
+          const sens = { U: 'zone urbaine', AUc: 'à urbaniser', AUs: 'à urbaniser, fermée', A: 'zone agricole', N: 'zone naturelle' }[t] || t;
+          p.plu = { type: t, libelle: f.properties.libelle || '', libelong: f.properties.libelong || '', sens, source: 'Géoportail de l’urbanisme' };
+          majFait(p, 'plu', `zone ${f.properties.libelle || t} (${sens})${f.properties.libelong ? ' : ' + f.properties.libelong : ''} — compatibilité non établie, règlement à lire`, 'probable', 'Géoportail de l’urbanisme (document numérisé)');
+        } else { p.plu = { type: '', texte: 'aucun document d’urbanisme numérisé à ce point' }; majFait(p, 'plu', p.plu.texte + ' : à demander en mairie', 'inconnu', 'Géoportail de l’urbanisme'); }
+      } catch (e) { /* réessayé à la prochaine ouverture */ }
+    }
+    if (!p.parcelle) {
+      try {
+        const r = await M().getJson(APICARTO + '?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [p.lon, p.lat] })), 2);
+        const f = r.features && r.features[0];
+        if (f) {
+          const pr = f.properties, data = await M().loadOpt('data/parcelles-pm/' + pr.code_insee + '.json');
+          const info = data && data.parcelles[pr.idu.slice(5)];
+          const proprietaires = ((info && info.o) || []).map(o => ({ siren: o[0] || null, nom: o[1], forme: o[3] || o[2] || '', droit: o[4] || '' }));
+          p.parcelle = { idu: pr.idu, commune: pr.nom_com || '', surface: info && info.c || null, adresse: info && info.a || '', proprietaires };
+          if (!p.commune && pr.nom_com) p.commune = pr.nom_com;
+          majFait(p, 'proprietaire', proprietaires.length ? `${proprietaires.map(o => o.nom).join(', ')} — parcelle ${pr.idu}${info && info.c ? ', ' + fr(info.c) + ' m²' : ''}` : data ? `parcelle ${pr.idu} : propriétaire non publié (personne physique ou absent du fichier des personnes morales)` : `parcelle ${pr.idu} : fichier des propriétaires non disponible pour cette commune`,
+            proprietaires.length ? 'probable' : 'inconnu', proprietaires.length ? 'DGFiP, fichier des personnes morales ; vérifier que la parcelle est bien celle de l’emplacement' : 'Cadastre (API Carto)');
+        } else { p.parcelle = { idu: '', proprietaires: [] }; majFait(p, 'proprietaire', 'aucune parcelle cadastrale au point (voirie ou domaine public probable)', 'estime', 'Cadastre (API Carto)'); }
+      } catch (e) { /* réessayé à la prochaine ouverture */ }
+    }
+  }
+
+  /* ---------- Exploration ---------- */
+  // ouvrir() renvoie l'état tout de suite (exploration réutilisée ou démarrage), puis notifie à chaque avancée.
+  async function explorer(zone, { relancer = false, onMaj = () => {}, signal = { stop: false } } = {}) {
+    const etat = { zone, etude: null, pistes: [], etape: 'Préparation', fini: false, sources: {}, reutilisee: false };
+    const R = await M().getReglages();
+    // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
+    let lab = null;
+    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
+    if (!lab) { const s = (R.sites || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    const labo = lab ? { km: d(zone.lat, zone.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || R.distanceMaxKm || 10 } : null;
+    const laboDe = p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: labo.max } : null;
+    // 1. Exploration récente de la même zone : réutilisée telle quelle, on complète seulement les vérifications manquantes.
+    const prev = await existante(zone.id).catch(() => null);
+    const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
+    if (prev && recente && !relancer) {
+      etat.etude = prev; etat.reutilisee = true; etat.pistes = await charger(prev);
+      etat.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); });
+      etat.etape = 'Exploration du ' + new Date(prev.created_at).toLocaleDateString('fr-FR') + ' réutilisée'; onMaj(etat);
+    } else {
+      etat.etude = await GA.repo.inserer('etudes', { nom: `Exploration ${zone.id} · ${zone.nom}`, statut: 'terminee',
+        params: { type: 'exploration', zone_id: zone.id, zone_nom: zone.nom, centre: { lat: zone.lat, lon: zone.lon, label: zone.nom }, rayon_km: RAYON / 1000, typologies: [], version: VERSION },
+        synthese: { exploration: 'en_cours', nb: 0 } });
+      // 2. Fichiers locaux : immédiat.
+      etat.etape = 'Lecture des données déjà disponibles'; onMaj(etat);
+      const [g, pk, tmja] = await Promise.all([M().loadOpt('data/gares.json'), M().loadOpt('data/parkings.json'), M().loadOpt('data/tmja.json')]);
+      const locaux = {
+        gares: ((g && g.gares) || []).filter(([, a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([nom, lat, lon, freq]) => ({ nom, lat, lon, freq })),
+        parkings: ((pk && pk.parkings) || []).filter(([a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([lat, lon, cap, nom]) => ({ lat, lon, cap, nom })) };
+      // Population : carroyage INSEE du Val-d'Oise (département de toutes les zones de la carte), si le point est couvert.
+      let carreaux = null;
+      try {
+        const c = await M().loadOpt('data/carreaux/95.json');
+        if (c && c.carreaux.some(x => Math.abs(x[0] - zone.lat) < 0.01 && d(zone.lat, zone.lon, x[0], x[1]) < 1000)) carreaux = c.carreaux;
+      } catch (e) {}
+      let base = construire(zone, [], locaux);
+      base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
+      base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
+      etat.pistes = base.pistes; etat.sources.locales = { ok: true, trouves: base.pistes.length }; onMaj(etat);
+      // 3. OpenStreetMap : une seule requête pour toute la zone.
+      etat.etape = 'Recherche des micro-emplacements (OpenStreetMap)'; onMaj(etat);
+      let els = null;
+      try { els = await M().overpass(requete(zone.lat, zone.lon)); etat.sources.osm = { ok: true, objets: els.length }; }
+      catch (e) { etat.sources.osm = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
+      if (signal.stop) return etat;
+      if (els) {
+        base = construire(zone, els, locaux);
+        base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
+        base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
+        etat.pistes = base.pistes; etat.ctx = { zones: base.ctx.zones, pizzas: base.ctx.pizzas.length, generateurs: base.ctx.gens.length };
+      }
+      etat.etape = etat.pistes.length ? `${etat.pistes.length} micro-emplacements repérés` : 'Aucun micro-emplacement trouvé dans les sources'; onMaj(etat);
+      // 4. Enregistrement des pistes (résultats partiels conservés).
+      try { await enregistrerLieux(etat.pistes); await sauver(etat.pistes, etat.etude.id); }
+      catch (e) { etat.sources.enregistrement = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
+      await GA.repo.modifier('etudes', etat.etude.id, { synthese: { exploration: 'verifications', nb: etat.pistes.length, sources: etat.sources, zones: (etat.ctx && etat.ctx.zones || []).map(z => z.nom).filter(Boolean) } }).catch(() => {});
+    }
+    // 5. Vérifications une à une, des pistes les plus prometteuses aux autres ; chacune est enregistrée aussitôt.
+    const ordre = [...etat.pistes].sort((a, b) => b.dims.potentiel.note - a.dims.potentiel.note).filter(p => !p.route || !p.plu || !p.parcelle);
+    let n = 0;
+    for (const p of ordre) {
+      if (signal.stop) break;
+      etat.etape = `Vérifications : ${++n} sur ${ordre.length} · ${p.nom}`; onMaj(etat);
+      await verifier(p, R);
+      p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p);
+      if (p.id) await sauver([p], etat.etude.id).catch(() => {});
+      onMaj(etat);
+    }
+    if (!signal.stop) {
+      etat.fini = true; etat.etape = etat.reutilisee && !ordre.length ? etat.etape : 'Exploration terminée';
+      if (!etat.reutilisee || ordre.length) await GA.repo.modifier('etudes', etat.etude.id, { synthese: Object.assign({}, etat.etude.synthese || {}, { exploration: 'terminee', nb: etat.pistes.length, sources: etat.sources }) }).catch(() => {});
+      onMaj(etat);
+    }
+    return etat;
+  }
+
+  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION };
+})();

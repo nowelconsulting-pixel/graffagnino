@@ -1081,6 +1081,95 @@ fieldset.fld>span{display:block}
 .rf-fin{margin:12px 0 0;font-size:13px;color:var(--mute);font-style:italic}
 @media (min-width:1100px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ck-col .rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Explorer cette zone : micro-emplacements (js/ui/exploration-view.js) */
+body.ap-open .modal-wrap{z-index:70}   /* une confirmation demandée depuis un écran plein (exploration, radar) passe devant lui */
+.ex-ov{position:fixed;inset:0;z-index:60;background:var(--bg);animation:fade .2s}
+.ex-ov[hidden]{display:none}
+.ex-in{height:100%;display:flex;flex-direction:column}
+.ex-top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ex-tt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 280px}
+.ex-tt b{font:600 19px/1.2 var(--display)}
+.ex-etat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;max-width:min(520px,100%)}
+.ex-etat span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-spin{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid var(--lime-line);border-top-color:var(--lime);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ex-ok{color:var(--lime);font-weight:800}.ex-err{color:var(--danger)}
+.ex-vues{display:none}
+.ex-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
+.ex-panneau{overflow:auto;padding:14px 16px 24px;background:var(--card);border-right:1px solid var(--line)}
+.ex-carte{position:relative;min-height:0}
+#ex-map{position:absolute;inset:0}
+.ex-fonds{position:absolute;z-index:500;top:10px;right:10px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh-1)}
+.ex-fonds button{border:0;background:none;padding:8px 12px;font:600 12.5px var(--font);cursor:pointer;color:var(--mute);min-height:36px}
+.ex-fonds button.on{background:var(--lime);color:#fff}
+.ex-leg{position:absolute;z-index:500;left:10px;bottom:22px;display:flex;flex-wrap:wrap;gap:6px 12px;background:#ffffffe6;border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;font-weight:600}
+.ex-leg span{display:inline-flex;align-items:center;gap:5px}
+.lv{width:11px;height:11px;border-radius:50%;display:inline-block}.lv.fort{background:var(--lime)}.lv.moyen{background:var(--gold)}.lv.faible{background:#8a8f98}.lv.crm{background:var(--tomato);border-radius:3px}
+.ex-pin{display:grid!important;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px var(--font);box-shadow:0 2px 6px #0005}
+.ex-pin.fort{background:var(--lime)}.ex-pin.moyen{background:var(--gold)}.ex-pin.faible,.ex-pin.inconnu{background:#8a8f98}
+.ex-pin.on{outline:4px solid #ffffffcc;transform:scale(1.25)}
+.ex-pin.garde{border-color:var(--gold);border-width:3px}.ex-pin.ecarte{opacity:.45}
+.ex-crm{background:var(--tomato);border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px #0005}
+.ex-tools{display:flex;flex-direction:column;gap:10px}
+.ex-tri{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ex-tri select{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:0 10px;font:inherit}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ex-chips .chip{min-height:34px;padding:4px 12px;font-size:12.5px;cursor:pointer}
+.ex-chips .chip.on{background:var(--lime);color:#fff;border-color:var(--lime)}
+.ex-attente{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:14px;border:1px dashed var(--lime-line);border-radius:14px;background:var(--lime-soft)}
+.ex-attente div{display:flex;flex-direction:column;gap:4px}.ex-attente .ex-spin{margin-top:3px}
+.ex-note{font-size:12.5px;color:var(--mute);margin:10px 0}
+.ex-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ex-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card-2);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.ex-row:hover{border-color:var(--lime-line);background:var(--lime-soft)}
+.ex-row.off{opacity:.55}
+.ex-rang{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px;background:#8a8f98}
+.ex-rang.fort{background:var(--lime)}.ex-rang.moyen{background:var(--gold)}
+.ex-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ex-rt b{font-size:14px;overflow-wrap:anywhere}
+.ex-g{color:var(--gold-ink)}
+.ex-dims{display:flex;gap:4px}
+.dm{font-style:normal;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:#ecebe6;color:#7a7c74}
+.dm.fort{background:var(--lime);color:#fff}.dm.moyen{background:var(--lime-soft);color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime-line)}.dm.faible{background:#f6e3dd;color:#9c3a26}
+.ex-pot{flex:none;display:flex;flex-direction:column;align-items:center}
+.ex-pot b{font:600 20px/1 var(--display);color:var(--lime)}.ex-pot small{font-size:10.5px;color:var(--mute)}
+.ex-pot.big{background:var(--lime-soft);border:1px solid var(--lime-line);border-radius:14px;padding:8px 12px}.ex-pot.big b{font-size:28px}
+.ex-fiche{display:flex;flex-direction:column;gap:12px}
+.ex-fh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ex-fh h2{margin:2px 0;font:600 22px/1.2 var(--display)}
+.ex-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ex-acts .btn.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
+.ex-h3{margin:8px 0 0;font:600 15px var(--font)}
+.ex-dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ex-dim{border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;background:var(--card-2)}
+.ex-dim.fort{border-color:var(--lime-line);background:var(--lime-soft)}
+.ex-dl{font-size:11.5px;color:var(--mute);font-weight:600}.ex-dim b{font-size:14px}.ex-dt{font-size:12.5px;color:#4d5246;line-height:1.4}
+.ex-c{display:inline-block;align-self:flex-start;margin-left:6px;font-size:10.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;border-radius:999px;padding:2px 7px;vertical-align:1px}
+.ex-dim .ex-c{margin-left:0}
+.ex-c.ok{background:var(--lime);color:#fff}.ex-c.pb{background:var(--lime-soft);color:var(--lime)}.ex-c.es{background:var(--gold-soft);color:var(--gold-ink)}.ex-c.in{background:#ecebe6;color:#5f6159}
+.ex-faits{margin:0;display:flex;flex-direction:column}
+.ex-faits div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.ex-faits dt{font-size:12.5px;color:var(--mute);font-weight:600}
+.ex-faits dd{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.ex-faits small,.ex-inter small{display:block;font-size:11.5px;color:var(--faint)}
+.ex-verifs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45}
+.ex-inter{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ga-explo{margin-top:8px;width:100%;min-height:36px;border:0;border-radius:8px;background:#2c5e24;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+@media (max-width:760px){
+  .ex-top{padding:8px 12px;gap:8px}.ex-tt b{font-size:16px}.ex-etat{order:3;max-width:100%;flex:1 1 100%}
+  .ex-vues{display:flex;gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  .ex-vues button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);font:700 13px var(--font);cursor:pointer}
+  .ex-vues button.on{background:var(--lime);color:#fff;border-color:var(--lime)}
+  .ex-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+  .ex-body[data-vue="liste"] .ex-carte{display:none}
+  .ex-body[data-vue="carte"] .ex-panneau{display:none}
+  .ex-panneau{border-right:0;padding:12px}
+  .ex-dgrid{grid-template-columns:1fr}
+  .ex-faits div{grid-template-columns:1fr;gap:2px}
+  .ex-acts .btn{flex:1 1 45%}
+}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -3316,8 +3405,416 @@ GA.moteur = (function () {
     return { etude: true, score: z.sc, lo: z.lo, hi: z.hi, couverture: z.cov, labo: { km: z.vd, site: 'Laboratoire' }, conforme: z.conf, alerte: z.alert, malus: [], date: '2026-11-25' };
   }
 
-  return { analyser, scoreFinal, scoreProfil, malusProximite, depuisZone, getReglages, setReglages, TERRAIN, DEFAUT, inGeom, VERSION,
+  return { analyser, distanceLabo, scoreFinal, scoreProfil, malusProximite, depuisZone, getReglages, setReglages, TERRAIN, DEFAUT, inGeom, VERSION,
     ouvertLeSoir, ouvertApres, overpass, sirene, getJson, loadOpt, aire, segDist, bbox, MILIEU, GRANDES_SURFACES, DEPS_CARREAUX };
+})();
+
+</script>
+<script>
+/* js/services/exploration.js */
+/* Exploration d'implantation : depuis une zone, repérer les micro-emplacements physiques où poser un distributeur.
+   Réutilise les sources et briques existantes (OpenStreetMap via moteur.overpass, fichiers locaux, prix des carburants,
+   itinéraire IGN, PLU du Géoportail de l'urbanisme, cadastre + DGFiP personnes morales, identification des acteurs).
+
+   Principes :
+   - lecture progressive : fichiers locaux tout de suite, OpenStreetMap ensuite (une seule requête par exploration),
+     puis vérifications une à une (route, PLU, parcelle), chacune enregistrée dès qu'elle est obtenue ;
+   - aucune note globale : six dimensions séparées, chacune avec son niveau de certitude ;
+   - chaque fait est marqué vérifié, probable, estimé ou inconnu, avec sa source ; jamais de disponibilité foncière,
+     d'autorisation ou de conformité au PLU présentée comme acquise ;
+   - stockage dans les tables existantes (etudes, lieux, etude_lieux) : aucune migration ; rien n'entre dans le CRM
+     sans décision de l'utilisateur. */
+window.GA = window.GA || {};
+
+GA.exploration = (function () {
+  const VERSION = 'explo-1';
+  const RAYON = 700;                 // m autour du centre de la zone
+  const VALIDITE_J = 30;             // une exploration plus récente est réutilisée telle quelle
+  const M = () => GA.moteur, S = () => GA.sourcing;
+  const APICARTO = 'https://apicarto.ign.fr/api/cadastre/parcelle';
+  const GPU = 'https://apicarto.ign.fr/api/gpu/zone-urba';
+  const d = (a, b, c, e) => S().dist(a, b, c, e);
+  const fr = n => Math.round(n).toLocaleString('fr-FR');
+
+  /* ---------- Faits et certitude ---------- */
+  const CERT = { verifie: 'Vérifié', probable: 'Probable', estime: 'Estimé', inconnu: 'Inconnu' };
+  const fait = (k, lab, val, cert, src) => ({ k, lab, val, cert, src: src || '' });
+
+  /* ---------- Natures de micro-emplacements ---------- */
+  const NATURES = {
+    parking: { lab: 'Parking', typo: 'parking' },
+    abords: { lab: 'Abords d’enseigne', typo: 'commercial' },
+    station: { lab: 'Abords de station-service', typo: 'station' },
+    recharge: { lab: 'Bornes de recharge', typo: 'autre', tester: true },
+    lavage: { lab: 'Station de lavage', typo: 'autre', tester: true },
+    giratoire: { lab: 'Giratoire d’accès', typo: 'autre', tester: true },
+    gare: { lab: 'Gare', typo: 'gare' },
+  };
+  const ANCRES = /^(supermarket|hypermarket|doityourself|hardware|garden_centre|mall|department_store|furniture|sports)$/;
+  const GENERATEURS = /^(fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|fuel|theatre)$/;
+
+  function requete(lat, lon) {
+    const a = `(around:${RAYON},${lat},${lon})`;
+    return `[out:json][timeout:90];(
+nwr["amenity"~"^(fuel|charging_station|car_wash|fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|vending_machine|theatre)$"]${a};
+nwr["shop"]${a};
+nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
+nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
+node["highway"="bus_stop"]${a};
+node["amenity"="parking_entrance"]${a};
+nwr["cuisine"~"pizza"](around:1200,${lat},${lon});
+nwr["vending"~"pizza"](around:1200,${lat},${lon});
+);out tags center;
+(nwr["amenity"="parking"]${a};way["junction"="roundabout"]${a};way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${a};);out tags geom;`;
+  }
+  const centre = e => e.center ? [e.center.lat, e.center.lon] : e.lat != null ? [e.lat, e.lon]
+    : e.geometry && e.geometry.length ? [e.geometry.reduce((s, p) => s + p.lat, 0) / e.geometry.length, e.geometry.reduce((s, p) => s + p.lon, 0) / e.geometry.length] : null;
+  const nomDe = t => t.name || t.brand || t.operator || '';
+
+  /* ---------- Construction des pistes à partir d'OpenStreetMap et des fichiers locaux ---------- */
+  function construire(zone, els, locaux) {
+    const ctx = { gens: [], pizzas: [], routes: [], arrets: [], zones: [] };
+    const pistes = [];
+    for (const e of els) {
+      const t = e.tags || {}, c = centre(e); if (!c) continue;
+      const [la, lo] = c;
+      if (/pizza/.test(t.cuisine || '') || /pizza/.test(t.vending || '')) { ctx.pizzas.push({ lat: la, lon: lo, nom: nomDe(t) || 'Pizza', distributeur: !!t.vending }); continue; }
+      if (t.highway === 'bus_stop') { ctx.arrets.push({ lat: la, lon: lo }); continue; }
+      if (t.landuse) { ctx.zones.push({ lat: la, lon: lo, nom: t.name || '', type: t.landuse }); continue; }
+      if (t.highway && e.geometry && !t.junction) { ctx.routes.push({ classe: t.highway, ref: t.ref || '', nom: t.name || '', geom: e.geometry }); continue; }
+      const cle = 'osm:' + e.type[0] + e.id, base = { cle, lat: la, lon: lo, osm: e.type + '/' + e.id, tags: t };
+      if (t.amenity === 'parking') {
+        const aire = e.geometry && e.type === 'way' ? M().aire(e.geometry) : 0;
+        pistes.push(Object.assign(base, { nature: 'parking', aire, nomOsm: t.name || '', posCert: 'probable' }));
+      } else if (t.junction === 'roundabout') {
+        pistes.push(Object.assign(base, { nature: 'giratoire', nomOsm: t.name || '', posCert: 'probable' }));
+      } else if (t.amenity === 'fuel') {
+        pistes.push(Object.assign(base, { nature: 'station', nomOsm: nomDe(t), posCert: 'probable' }));
+        ctx.gens.push({ lat: la, lon: lo, nom: nomDe(t) || 'Station-service', type: 'fuel', oh: t.opening_hours || '' });
+      } else if (t.amenity === 'charging_station') {
+        pistes.push(Object.assign(base, { nature: 'recharge', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'car_wash') {
+        pistes.push(Object.assign(base, { nature: 'lavage', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'vending_machine') {
+        ctx.gens.push({ lat: la, lon: lo, nom: 'Distributeur automatique' + (t.vending ? ' (' + t.vending + ')' : ''), type: 'vending', oh: '' });
+      } else {
+        const type = t.shop || t.amenity || t.leisure || '';
+        const nom = nomDe(t);
+        ctx.gens.push({ lat: la, lon: lo, nom: nom || type, type, oh: t.opening_hours || '', nomme: !!nom });
+        if (nom && (ANCRES.test(t.shop || '') || /^(fast_food|cinema)$/.test(t.amenity || '') || /^(fitness_centre|sports_centre|bowling_alley)$/.test(t.leisure || '')))
+          pistes.push(Object.assign(base, { cle: 'explo:abords:' + e.type[0] + e.id, nature: 'abords', nomOsm: nom, ancre: type, posCert: 'estime' }));
+      }
+    }
+    for (const g of locaux.gares) pistes.push({ cle: 'sncf:' + g.nom, lat: g.lat, lon: g.lon, nature: 'gare', nomOsm: 'Gare de ' + g.nom, tags: {}, posCert: 'verifie', freq: g.freq });
+    for (const p of locaux.parkings) {
+      const x = pistes.find(q => q.nature === 'parking' && d(q.lat, q.lon, p.lat, p.lon) < 60);
+      if (x) { x.bnls = p; x.posCert = 'verifie'; continue; }
+      pistes.push({ cle: 'bnls:' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5), lat: p.lat, lon: p.lon, nature: 'parking', nomOsm: p.nom ? 'Parking ' + p.nom : '', tags: {}, bnls: p, posCert: 'verifie' });
+    }
+    // Les petits parkings voisins forment souvent un même espace : on garde le plus grand de chaque groupe de 50 m.
+    const gardes = [];
+    pistes.sort((a, b) => (b.aire || 0) - (a.aire || 0));
+    for (const p of pistes) {
+      if (p.nature === 'parking' && !p.bnls && p.aire && p.aire < 250) continue;
+      if (gardes.some(q => q.nature === p.nature && d(q.lat, q.lon, p.lat, p.lon) < (p.nature === 'parking' ? 50 : 30))) continue;
+      gardes.push(p);
+    }
+    return { pistes: gardes, ctx };
+  }
+
+  /* ---------- Faits calculés localement ---------- */
+  function distRoute(lat, lon, r) {
+    let best = Infinity;
+    for (let i = 1; i < r.geom.length; i++) best = Math.min(best, M().segDist(lat, lon, r.geom[i - 1].lat, r.geom[i - 1].lon, r.geom[i].lat, r.geom[i].lon));
+    return best;
+  }
+  function enrichirLocal(p, ctx, tmja, carreaux, labo) {
+    const t = p.tags || {}, F = [];
+    const nature = NATURES[p.nature];
+    const proches = ctx.gens.filter(g => d(p.lat, p.lon, g.lat, g.lon) <= 200);
+    const nommes = proches.filter(g => g.nomme !== false && g.type !== 'vending');
+    const ancre = ctx.gens.filter(g => g.nomme && (ANCRES.test(g.type) || GENERATEURS.test(g.type)))
+      .map(g => ({ g, m: d(p.lat, p.lon, g.lat, g.lon) })).sort((a, b) => a.m - b.m)[0];
+    // Nom lisible : nom propre, sinon rattaché à l'enseigne la plus proche.
+    let nom = p.nomOsm;
+    if (p.nature === 'abords') nom = 'Abords de ' + p.nomOsm;
+    else if (p.nature === 'station') nom = 'Station-service' + (p.nomOsm ? ' ' + p.nomOsm : '');
+    else if (!nom) nom = nature.lab + (ancre && ancre.m < 180 ? ' près de ' + ancre.g.nom : ' sans nom');
+    if (p.nature === 'parking') { const pl = (p.bnls && p.bnls.cap) || +t.capacity || (p.aire ? Math.round(p.aire / 25) : 0); if (pl) nom += ` (${p.bnls || +t.capacity ? '' : '≈ '}${pl} places)`; }
+    p.nom = nom;
+    F.push(fait('position', 'Position', `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, p.posCert,
+      p.posCert === 'estime' ? 'Centre du bâtiment de l’enseigne (OpenStreetMap) : l’entrée et le parvis restent à repérer sur place' : p.posCert === 'verifie' ? 'Source officielle' : 'Objet cartographié dans OpenStreetMap'));
+    F.push(fait('nature', 'Nature du lieu', nature.lab + (p.nature === 'parking' ? (t.access === 'customers' ? ' réservé aux clients' : t.access === 'private' ? ' privé' : t.parking === 'multi-storey' ? ' en ouvrage' : t.parking === 'underground' ? ' souterrain' : '') : ''), p.posCert === 'verifie' ? 'verifie' : 'probable', p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap'));
+    // Justification
+    const just = [];
+    if (ancre && ancre.m <= 250) just.push(`${ancre.g.nom} à ${fr(ancre.m)} m`);
+    if (p.nature === 'recharge') just.push('temps d’attente de 20 à 40 min pendant la recharge (typologie à tester)');
+    if (p.nature === 'lavage') just.push('clients immobilisés quelques minutes (typologie à tester)');
+    if (p.nature === 'giratoire') just.push('point de passage obligé de la zone : visibilité');
+    F.push(fait('signal', 'Ce qui justifie l’intérêt', just.join(' · ') || 'aucun générateur nommé à 250 m', just.length ? 'probable' : 'inconnu', 'OpenStreetMap'));
+    // Accès et visibilité
+    const grandes = ctx.routes.filter(r => /motorway|trunk|primary|secondary/.test(r.classe)).map(r => ({ r, m: distRoute(p.lat, p.lon, r) })).sort((a, b) => a.m - b.m)[0];
+    let trafic = null;
+    if (tmja) for (const [route, a1, o1, a2, o2, v] of tmja.troncons) {
+      if (Math.abs(a1 - p.lat) > 0.02 && Math.abs(a2 - p.lat) > 0.02) continue;
+      const m = M().segDist(p.lat, p.lon, a1, o1, a2, o2);
+      if (m <= 500 && (!trafic || v > trafic.v)) trafic = { route, v, m };
+    }
+    F.push(fait('visibilite', 'Accès et visibilité', grandes ? `${grandes.r.ref || grandes.r.nom || 'axe principal'} à ${fr(grandes.m)} m` : 'pas d’axe principal à 700 m', grandes ? 'estime' : 'inconnu', 'Calcul sur le tracé des routes (OpenStreetMap) ; visibilité réelle à constater sur place'));
+    if (trafic) F.push(fait('trafic', 'Trafic routier', `${trafic.route} : ${fr(trafic.v)} véhicules par jour, à ${fr(trafic.m)} m`, 'verifie', 'DGITM, trafic moyen journalier annuel'));
+    // Stationnement
+    let places = null;
+    if (p.bnls && p.bnls.cap) { places = p.bnls.cap; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'verifie', 'Base nationale des lieux de stationnement')); }
+    else if (+t.capacity) { places = +t.capacity; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'probable', 'OpenStreetMap (capacité déclarée)')); }
+    else if (p.aire) { places = Math.round(p.aire / 25); F.push(fait('stationnement', 'Stationnement', `environ ${fr(places)} places (${fr(p.aire)} m²)`, 'estime', 'Surface du parking ÷ 25 m² par place')); }
+    else if (p.nature === 'station') F.push(fait('stationnement', 'Stationnement', 'arrêt possible sur l’emprise de la station', 'estime', 'Configuration habituelle d’une station-service'));
+    else if (p.nature === 'giratoire') F.push(fait('stationnement', 'Stationnement', 'arrêt sur la chaussée interdit : nécessite un parking ou une contre-allée voisine', 'probable', 'Code de la route'));
+    else F.push(fait('stationnement', 'Stationnement', 'non renseigné', 'inconnu', ''));
+    // Environnement commercial et soirée
+    F.push(fait('environnement', 'Environnement commercial', nommes.length ? `${nommes.length} commerce(s) ou service(s) à 200 m : ${nommes.slice(0, 4).map(g => g.nom).join(', ')}` : 'aucun commerce cartographié à 200 m', nommes.length ? 'probable' : 'estime', 'OpenStreetMap'));
+    const avecHoraires = proches.filter(g => g.oh), soir = avecHoraires.filter(g => M().ouvertApres(g.oh, 20));
+    F.push(fait('soir', 'Activité en soirée', avecHoraires.length ? (soir.length ? `${soir.length} lieu(x) ouvert(s) après 20 h à 200 m : ${soir.slice(0, 3).map(g => g.nom).join(', ')}` : `aucun des ${avecHoraires.length} lieu(x) aux horaires connus n’est ouvert après 20 h`) : 'horaires non renseignés autour', avecHoraires.length ? 'probable' : 'inconnu', 'Horaires OpenStreetMap'));
+    // Concurrence
+    const conc = ctx.pizzas.map(z => ({ z, m: d(p.lat, p.lon, z.lat, z.lon) })).filter(x => x.m <= 1000).sort((a, b) => a.m - b.m);
+    F.push(fait('concurrence', 'Concurrence pizza', conc.length ? `${conc.length} à 1 km, la plus proche : ${conc[0].z.nom} à ${fr(conc[0].m)} m${conc.some(x => x.z.distributeur) ? ' (dont un distributeur)' : ''}` : 'aucune cartographiée à 1 km', conc.length ? 'probable' : 'estime', 'OpenStreetMap ; l’absence sur la carte ne prouve pas l’absence sur le terrain'));
+    // Habitants
+    let hab = null;
+    if (carreaux) { hab = 0; for (const c of carreaux) { if (Math.abs(c[0] - p.lat) > 0.008) continue; if (d(p.lat, p.lon, c[0], c[1]) <= 800) hab += c[2]; } F.push(fait('habitants', 'Habitants à 800 m', fr(hab), 'estime', 'INSEE, carroyage 200 m')); }
+    const arrets = ctx.arrets.filter(a => d(p.lat, p.lon, a.lat, a.lon) <= 300).length;
+    if (arrets) F.push(fait('bus', 'Arrêts de bus à 300 m', String(arrets), 'probable', 'OpenStreetMap'));
+    // Distance au laboratoire : estimation en attendant l'itinéraire
+    if (labo) F.push(fait('route', 'Distance au laboratoire', `environ ${(labo.km * 1.3).toFixed(1).replace('.', ',')} km (à vol d’oiseau ${labo.km.toFixed(1).replace('.', ',')} km)`, 'estime', 'Estimation, en attente de l’itinéraire IGN'));
+    // Gestionnaire / exploitant
+    const gest = t.operator || t.brand || (p.nature !== 'giratoire' && ancre && ancre.m <= 150 ? ancre.g.nom : '');
+    F.push(fait('gestionnaire', 'Exploitant ou gestionnaire', p.nature === 'giratoire' ? 'Commune ou Département (domaine public routier)' : gest ? gest + (t.operator || t.brand ? '' : ' (enseigne voisine, à confirmer)') : 'non identifié', p.nature === 'giratoire' ? 'probable' : gest ? (t.operator || t.brand ? 'probable' : 'estime') : 'inconnu', p.nature === 'giratoire' ? 'Gestion habituelle des giratoires' : 'OpenStreetMap'));
+    F.push(fait('proprietaire', 'Propriétaire foncier', 'en cours de recherche', 'inconnu', 'Cadastre + DGFiP (personnes morales)'));
+    F.push(fait('plu', 'Urbanisme (PLU)', 'en cours de recherche', 'inconnu', 'Géoportail de l’urbanisme'));
+    F.push(fait('foncier', 'Disponibilité de l’espace', 'non connue : à vérifier avec le propriétaire ou le gestionnaire', 'inconnu', 'Aucune source ne l’établit'));
+    F.push(fait('electricite', 'Raccordement électrique', 'non connu : à vérifier sur place', 'inconnu', ''));
+    p.faits = F;
+    p.mesures = { nommes: nommes.length, soir: avecHoraires.length ? soir.length : null, conc500: conc.filter(x => x.m <= 500).length, conc1000: conc.length, hab, trafic: trafic && trafic.v, axe: grandes ? grandes.m : null, places, arrets, gest: !!gest };
+    return p;
+  }
+
+  /* ---------- Six dimensions, sans note globale ---------- */
+  const palier = (v, paliers) => { for (const [s, n] of paliers) if (v >= s) return n; return 0; };
+  const niveau = n => n == null ? 'inconnu' : n >= 0.66 ? 'fort' : n >= 0.4 ? 'moyen' : 'faible';
+  function dimensions(p, labo) {
+    const m = p.mesures, F = Object.fromEntries(p.faits.map(f => [f.k, f]));
+    // Potentiel commercial : l'activité du soir pèse le plus (70 % des ventes de Baillet après 18 h), sans exclure le reste.
+    const parts = [];
+    if (m.soir != null) parts.push([35, palier(m.soir, [[3, 1], [2, 0.75], [1, 0.5], [0, 0.15]])]);
+    parts.push([25, palier(m.nommes, [[10, 1], [5, 0.75], [2, 0.5], [1, 0.3], [0, 0.1]])]);
+    if (m.hab != null) parts.push([20, palier(m.hab, [[6000, 1], [3000, 0.75], [1500, 0.5], [500, 0.3], [0, 0.1]])]);
+    parts.push([20, Math.min(1, (m.trafic ? (m.trafic >= 40000 ? 0.7 : 0.5) : 0.2) + (m.arrets ? 0.2 : 0) + (m.axe != null && m.axe < 150 ? 0.2 : 0))]);
+    const w = parts.reduce((s, x) => s + x[0], 0);
+    let pot = parts.reduce((s, x) => s + x[0] * x[1], 0) / w;
+    pot = Math.max(0, pot - Math.min(0.2, m.conc500 * 0.08 + (m.conc1000 - m.conc500) * 0.03));
+    const potentiel = { note: Math.round(pot * 100), niveau: niveau(pot), cert: 'estime',
+      texte: [F.soir && F.soir.val, F.environnement.val, F.concurrence.val].filter(Boolean).join(' · '), couverture: Math.round(100 * w / 100) };
+    // Qualité physique
+    let q = null, qt = '';
+    if (p.nature === 'parking') { const pl = m.places; q = pl == null ? 0.4 : pl >= 80 ? 0.85 : pl >= 30 ? 0.65 : 0.4; if (/private/.test((p.tags || {}).access || '')) q -= 0.2; qt = (F.stationnement || {}).val || ''; }
+    else if (p.nature === 'station') { q = 0.65; qt = 'emprise de station, arrêt facile'; }
+    else if (p.nature === 'abords') { q = 0.55; qt = 'parvis ou abords à repérer : position estimée'; }
+    else if (p.nature === 'recharge') { q = 0.55; qt = 'arrêt de longue durée sur place'; }
+    else if (p.nature === 'lavage') { q = 0.5; qt = 'arrêt de courte durée'; }
+    else if (p.nature === 'giratoire') { q = 0.2; qt = 'pas d’arrêt possible sur l’anneau : seulement un abord'; }
+    else if (p.nature === 'gare') { q = 0.6; qt = 'parvis de gare, domaine du gestionnaire'; }
+    if (q != null && m.axe != null && m.axe < 60) { q = Math.min(1, q + 0.1); qt += ' · en bord d’axe principal'; }
+    const physique = { niveau: niveau(q), cert: p.posCert === 'estime' ? 'estime' : 'probable', texte: qt };
+    // Faisabilité logistique (distance au laboratoire)
+    const lr = p.route;
+    const max = (labo && labo.max) || 10;
+    const logistique = lr ? { niveau: lr.km <= max ? (lr.km <= max * 0.8 ? 'fort' : 'moyen') : 'faible', cert: 'verifie', texte: `${String(lr.km).replace('.', ',')} km par la route, ${lr.min} min (limite ${max} km)` }
+      : labo ? { niveau: labo.km * 1.3 <= max ? 'moyen' : 'faible', cert: 'estime', texte: `environ ${(labo.km * 1.3).toFixed(1).replace('.', ',')} km estimés (limite ${max} km)` } : { niveau: 'inconnu', cert: 'inconnu', texte: 'aucun laboratoire déclaré' };
+    // Faisabilité technique et réglementaire : jamais « conforme » sans preuve
+    const plu = p.plu;
+    const technique = !plu ? { niveau: 'inconnu', cert: 'inconnu', texte: 'PLU en cours de recherche · raccordement électrique à vérifier' }
+      : plu.type ? { niveau: /^U/.test(plu.type) ? 'moyen' : 'faible', cert: 'probable', texte: `${plu.libelle || plu.type} (${plu.sens}) · règlement à lire avant toute démarche · électricité à vérifier` }
+      : { niveau: 'inconnu', cert: 'inconnu', texte: plu.texte || 'zonage non trouvé' };
+    if (p.nature === 'giratoire') { technique.niveau = 'faible'; technique.texte += ' · domaine public routier : autorisation d’occupation nécessaire'; }
+    // Accès au décideur
+    const pr = p.parcelle && p.parcelle.proprietaires && p.parcelle.proprietaires[0];
+    const decideur = pr ? { niveau: 'moyen', cert: 'probable', texte: `${pr.nom} (propriétaire de la parcelle sous le point)${m.gest ? ' · gestionnaire : ' + F.gestionnaire.val : ''}` }
+      : m.gest ? { niveau: 'moyen', cert: F.gestionnaire.cert, texte: F.gestionnaire.val }
+      : p.nature === 'giratoire' ? { niveau: 'moyen', cert: 'probable', texte: 'Commune ou Département' }
+      : { niveau: 'faible', cert: 'inconnu', texte: 'aucun interlocuteur identifié pour l’instant' };
+    // Qualité des informations
+    const n = p.faits.length, ok = p.faits.filter(f => f.cert === 'verifie' || f.cert === 'probable').length;
+    const information = { niveau: niveau(ok / n), cert: 'verifie', texte: `${ok} fait(s) vérifié(s) ou probable(s) sur ${n}`, part: Math.round(100 * ok / n) };
+    return { potentiel, physique, logistique, technique, decideur, information };
+  }
+
+  function verifications(p) {
+    const F = Object.fromEntries(p.faits.map(f => [f.k, f])), v = [];
+    if (p.posCert === 'estime') v.push('Repérer sur place l’entrée ou le parvis exact (la position est le centre du bâtiment).');
+    v.push('Constater la visibilité depuis l’axe et le flux à 18 h–21 h, le créneau qui fait 70 % des ventes de Baillet.');
+    if (F.soir.cert === 'inconnu') v.push('Relever les horaires du soir des commerces voisins.');
+    if (!p.parcelle || !p.parcelle.proprietaires || !p.parcelle.proprietaires.length) v.push('Identifier le propriétaire : relevé cadastral ou gestionnaire de la zone.');
+    if (F.gestionnaire.cert !== 'probable') v.push('Identifier le gestionnaire du site (accueil du magasin, syndic de la zone, mairie).');
+    if (!p.plu || !p.plu.type) v.push('Vérifier l’urbanisme auprès de la mairie (zonage non obtenu).');
+    else v.push(`Lire le règlement de la zone ${p.plu.type} du PLU (implantation, enseigne, emprise).`);
+    v.push('Repérer un point de raccordement électrique et l’emprise disponible (environ 2 m²).');
+    if (p.nature === 'giratoire') v.push('Demander à la commune ou au Département une autorisation d’occupation du domaine public.');
+    return v;
+  }
+  const raison = p => {
+    const x = p.dims, morceaux = [];
+    if (x.potentiel.niveau !== 'faible') morceaux.push(`potentiel ${x.potentiel.niveau}`);
+    if (p.mesures.soir) morceaux.push(`${p.mesures.soir} lieu(x) ouvert(s) le soir`);
+    if (p.mesures.places) morceaux.push(`${fr(p.mesures.places)} places`);
+    if (NATURES[p.nature].tester) morceaux.push('typologie à tester');
+    return morceaux.join(' · ');
+  };
+
+  /* ---------- Persistance (tables existantes) ---------- */
+  function ligne(p, etudeId) {
+    const nat = NATURES[p.nature];
+    return { etude_id: etudeId, lieu_id: p.id, prescore: p.dims.potentiel.note, raison: raison(p),
+      evaluation: { lieu: { nom: p.nom, typologie: nat.typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '', preuve: p.posCert === 'verifie' ? 'A' : p.posCert === 'estime' ? 'C' : 'B', sources: [{ src: p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap', id: p.osm || '' }], infos: { osm: p.tags || {} } },
+        pre: null, analyse: null, nouveau: false,
+        dims: { logistique: { niveau: p.dims.logistique.niveau === 'faible' ? 'hors' : 'ok', texte: p.dims.logistique.texte } },
+        exploration: { v: VERSION, nature: p.nature, nom: p.nom, posCert: p.posCert, faits: p.faits, mesures: p.mesures, dims: p.dims, verifs: p.verifs, route: p.route || null, plu: p.plu || null, parcelle: p.parcelle || null, tags: p.tags || {}, aire: p.aire || 0 } } };
+  }
+  async function enregistrerLieux(pistes) {
+    const rows = pistes.map(p => ({ cle: p.cle, nom: String(p.nom).slice(0, 200), typologie: NATURES[p.nature].typo, lat: p.lat, lon: p.lon, adresse: p.adresse || '', commune: p.commune || '',
+      niveau_preuve: p.posCert === 'verifie' ? 'A' : p.posCert === 'estime' ? 'C' : 'B', sources: [{ src: p.bnls ? 'Base nationale des lieux de stationnement' : 'OpenStreetMap', id: p.osm || '' }], infos: { osm: p.tags || {} }, updated_at: new Date().toISOString() }));
+    const out = [];
+    for (let i = 0; i < rows.length; i += 100) out.push(...await GA.repo.upserter('lieux', rows.slice(i, i + 100), 'cle'));
+    const id = Object.fromEntries(out.map(r => [r.cle, r.id]));
+    pistes.forEach(p => { p.id = id[p.cle]; });
+  }
+  const sauver = (pistes, etudeId) => GA.repo.upserter('etude_lieux', pistes.filter(p => p.id).map(p => ligne(p, etudeId)), 'etude_id,lieu_id');
+
+  async function existante(zoneId) {
+    const es = (await GA.repo.lister('etudes', { order: 'created_at' })).filter(e => e.params && e.params.type === 'exploration' && e.params.zone_id === zoneId);
+    return es[0] || null;
+  }
+  // Recharge une exploration enregistrée : rien n'est redemandé aux sources.
+  async function charger(etude) {
+    const rows = await GA.repo.lister('etude_lieux', { eq: { etude_id: etude.id } });
+    return rows.filter(r => r.evaluation && r.evaluation.exploration).map(r => {
+      const x = r.evaluation.exploration, l = r.evaluation.lieu || {};
+      return { id: r.lieu_id, etude_id: etude.id, cle: '', nature: x.nature, nom: x.nom, lat: l.lat, lon: l.lon, adresse: l.adresse, commune: l.commune, posCert: x.posCert, tags: x.tags, aire: x.aire,
+        faits: x.faits, mesures: x.mesures, dims: x.dims, verifs: x.verifs, route: x.route, plu: x.plu, parcelle: x.parcelle, decision: r.decision || '', decision_motif: r.decision_motif || '' };
+    });
+  }
+
+  /* ---------- Vérifications une à une (route, PLU, parcelle) ---------- */
+  function majFait(p, k, val, cert, src) { const f = p.faits.find(x => x.k === k); if (f) Object.assign(f, { val, cert, src }); else p.faits.push(fait(k, k, val, cert, src)); }
+  async function verifier(p, R) {
+    if (!p.route) {
+      try {
+        const l = await M().distanceLabo(p.lat, p.lon, R);
+        if (l) { p.route = l; majFait(p, 'route', `${String(l.km).replace('.', ',')} km par la route, ${l.min} min (${l.site})`, 'verifie', 'Itinéraire IGN (Géoplateforme)'); }
+      } catch (e) { /* service indisponible : l'estimation reste affichée */ }
+    }
+    if (!p.plu) {
+      try {
+        const r = await M().getJson(GPU + '?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [p.lon, p.lat] })), 2);
+        const f = r.features && r.features[0];
+        if (f) {
+          const t = f.properties.typezone || '';
+          const sens = { U: 'zone urbaine', AUc: 'à urbaniser', AUs: 'à urbaniser, fermée', A: 'zone agricole', N: 'zone naturelle' }[t] || t;
+          p.plu = { type: t, libelle: f.properties.libelle || '', libelong: f.properties.libelong || '', sens, source: 'Géoportail de l’urbanisme' };
+          majFait(p, 'plu', `zone ${f.properties.libelle || t} (${sens})${f.properties.libelong ? ' : ' + f.properties.libelong : ''} — compatibilité non établie, règlement à lire`, 'probable', 'Géoportail de l’urbanisme (document numérisé)');
+        } else { p.plu = { type: '', texte: 'aucun document d’urbanisme numérisé à ce point' }; majFait(p, 'plu', p.plu.texte + ' : à demander en mairie', 'inconnu', 'Géoportail de l’urbanisme'); }
+      } catch (e) { /* réessayé à la prochaine ouverture */ }
+    }
+    if (!p.parcelle) {
+      try {
+        const r = await M().getJson(APICARTO + '?geom=' + encodeURIComponent(JSON.stringify({ type: 'Point', coordinates: [p.lon, p.lat] })), 2);
+        const f = r.features && r.features[0];
+        if (f) {
+          const pr = f.properties, data = await M().loadOpt('data/parcelles-pm/' + pr.code_insee + '.json');
+          const info = data && data.parcelles[pr.idu.slice(5)];
+          const proprietaires = ((info && info.o) || []).map(o => ({ siren: o[0] || null, nom: o[1], forme: o[3] || o[2] || '', droit: o[4] || '' }));
+          p.parcelle = { idu: pr.idu, commune: pr.nom_com || '', surface: info && info.c || null, adresse: info && info.a || '', proprietaires };
+          if (!p.commune && pr.nom_com) p.commune = pr.nom_com;
+          majFait(p, 'proprietaire', proprietaires.length ? `${proprietaires.map(o => o.nom).join(', ')} — parcelle ${pr.idu}${info && info.c ? ', ' + fr(info.c) + ' m²' : ''}` : data ? `parcelle ${pr.idu} : propriétaire non publié (personne physique ou absent du fichier des personnes morales)` : `parcelle ${pr.idu} : fichier des propriétaires non disponible pour cette commune`,
+            proprietaires.length ? 'probable' : 'inconnu', proprietaires.length ? 'DGFiP, fichier des personnes morales ; vérifier que la parcelle est bien celle de l’emplacement' : 'Cadastre (API Carto)');
+        } else { p.parcelle = { idu: '', proprietaires: [] }; majFait(p, 'proprietaire', 'aucune parcelle cadastrale au point (voirie ou domaine public probable)', 'estime', 'Cadastre (API Carto)'); }
+      } catch (e) { /* réessayé à la prochaine ouverture */ }
+    }
+  }
+
+  /* ---------- Exploration ---------- */
+  // ouvrir() renvoie l'état tout de suite (exploration réutilisée ou démarrage), puis notifie à chaque avancée.
+  async function explorer(zone, { relancer = false, onMaj = () => {}, signal = { stop: false } } = {}) {
+    const etat = { zone, etude: null, pistes: [], etape: 'Préparation', fini: false, sources: {}, reutilisee: false };
+    const R = await M().getReglages();
+    // Laboratoire : celui du réseau (Administration), sinon celui des réglages du moteur.
+    let lab = null;
+    try { lab = S().labos()[0] || null; } catch (e) { /* aucun laboratoire dans le réseau */ }
+    if (!lab) { const s = (R.sites || []).find(x => x.laboratoire); if (s) lab = { ...s, distance_max_km: R.distanceMaxKm }; }
+    const labo = lab ? { km: d(zone.lat, zone.lon, lab.lat, lab.lon) / 1000, max: lab.distance_max_km || R.distanceMaxKm || 10 } : null;
+    const laboDe = p => lab ? { km: d(p.lat, p.lon, lab.lat, lab.lon) / 1000, max: labo.max } : null;
+    // 1. Exploration récente de la même zone : réutilisée telle quelle, on complète seulement les vérifications manquantes.
+    const prev = await existante(zone.id).catch(() => null);
+    const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
+    if (prev && recente && !relancer) {
+      etat.etude = prev; etat.reutilisee = true; etat.pistes = await charger(prev);
+      etat.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); });
+      etat.etape = 'Exploration du ' + new Date(prev.created_at).toLocaleDateString('fr-FR') + ' réutilisée'; onMaj(etat);
+    } else {
+      etat.etude = await GA.repo.inserer('etudes', { nom: `Exploration ${zone.id} · ${zone.nom}`, statut: 'terminee',
+        params: { type: 'exploration', zone_id: zone.id, zone_nom: zone.nom, centre: { lat: zone.lat, lon: zone.lon, label: zone.nom }, rayon_km: RAYON / 1000, typologies: [], version: VERSION },
+        synthese: { exploration: 'en_cours', nb: 0 } });
+      // 2. Fichiers locaux : immédiat.
+      etat.etape = 'Lecture des données déjà disponibles'; onMaj(etat);
+      const [g, pk, tmja] = await Promise.all([M().loadOpt('data/gares.json'), M().loadOpt('data/parkings.json'), M().loadOpt('data/tmja.json')]);
+      const locaux = {
+        gares: ((g && g.gares) || []).filter(([, a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([nom, lat, lon, freq]) => ({ nom, lat, lon, freq })),
+        parkings: ((pk && pk.parkings) || []).filter(([a, o]) => d(zone.lat, zone.lon, a, o) <= RAYON).map(([lat, lon, cap, nom]) => ({ lat, lon, cap, nom })) };
+      // Population : carroyage INSEE du Val-d'Oise (département de toutes les zones de la carte), si le point est couvert.
+      let carreaux = null;
+      try {
+        const c = await M().loadOpt('data/carreaux/95.json');
+        if (c && c.carreaux.some(x => Math.abs(x[0] - zone.lat) < 0.01 && d(zone.lat, zone.lon, x[0], x[1]) < 1000)) carreaux = c.carreaux;
+      } catch (e) {}
+      let base = construire(zone, [], locaux);
+      base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
+      base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
+      etat.pistes = base.pistes; etat.sources.locales = { ok: true, trouves: base.pistes.length }; onMaj(etat);
+      // 3. OpenStreetMap : une seule requête pour toute la zone.
+      etat.etape = 'Recherche des micro-emplacements (OpenStreetMap)'; onMaj(etat);
+      let els = null;
+      try { els = await M().overpass(requete(zone.lat, zone.lon)); etat.sources.osm = { ok: true, objets: els.length }; }
+      catch (e) { etat.sources.osm = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
+      if (signal.stop) return etat;
+      if (els) {
+        base = construire(zone, els, locaux);
+        base.pistes.forEach(p => enrichirLocal(p, base.ctx, tmja, carreaux, laboDe(p)));
+        base.pistes.forEach(p => { p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p); });
+        etat.pistes = base.pistes; etat.ctx = { zones: base.ctx.zones, pizzas: base.ctx.pizzas.length, generateurs: base.ctx.gens.length };
+      }
+      etat.etape = etat.pistes.length ? `${etat.pistes.length} micro-emplacements repérés` : 'Aucun micro-emplacement trouvé dans les sources'; onMaj(etat);
+      // 4. Enregistrement des pistes (résultats partiels conservés).
+      try { await enregistrerLieux(etat.pistes); await sauver(etat.pistes, etat.etude.id); }
+      catch (e) { etat.sources.enregistrement = { ok: false, erreur: String(e.message || e).slice(0, 120) }; }
+      await GA.repo.modifier('etudes', etat.etude.id, { synthese: { exploration: 'verifications', nb: etat.pistes.length, sources: etat.sources, zones: (etat.ctx && etat.ctx.zones || []).map(z => z.nom).filter(Boolean) } }).catch(() => {});
+    }
+    // 5. Vérifications une à une, des pistes les plus prometteuses aux autres ; chacune est enregistrée aussitôt.
+    const ordre = [...etat.pistes].sort((a, b) => b.dims.potentiel.note - a.dims.potentiel.note).filter(p => !p.route || !p.plu || !p.parcelle);
+    let n = 0;
+    for (const p of ordre) {
+      if (signal.stop) break;
+      etat.etape = `Vérifications : ${++n} sur ${ordre.length} · ${p.nom}`; onMaj(etat);
+      await verifier(p, R);
+      p.dims = dimensions(p, laboDe(p)); p.verifs = verifications(p);
+      if (p.id) await sauver([p], etat.etude.id).catch(() => {});
+      onMaj(etat);
+    }
+    if (!signal.stop) {
+      etat.fini = true; etat.etape = etat.reutilisee && !ordre.length ? etat.etape : 'Exploration terminée';
+      if (!etat.reutilisee || ordre.length) await GA.repo.modifier('etudes', etat.etude.id, { synthese: Object.assign({}, etat.etude.synthese || {}, { exploration: 'terminee', nb: etat.pistes.length, sources: etat.sources }) }).catch(() => {});
+      onMaj(etat);
+    }
+    return etat;
+  }
+
+  return { explorer, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION };
 })();
 
 </script>
@@ -5348,7 +5845,7 @@ GA.opportunitesView = (function () {
       <td class="t-act">
         <button class="btn ghost" data-act="calc">${a && !a.etude ? 'Recalculer' : 'Calculer'}</button>
         ${l.type === 'fiche' ? '<button class="btn ghost" data-act="open">Fiche</button>' : ''}
-        <button class="btn ghost" data-act="map">Carte</button></td></tr>`;
+        <button class="btn ghost" data-act="map">Carte</button>${l.type === 'zone' ? '<button class="btn ghost" data-act="explorer">Explorer</button>' : ''}</td></tr>`;
   }
 
   async function render() {
@@ -5384,6 +5881,7 @@ GA.opportunitesView = (function () {
 
   async function action(l, act, b) {
     if (act === 'open') return GA.app.openProspect(l.id);
+    if (act === 'explorer') return GA.explorationView.ouvrir(l.id);
     if (act === 'map') return l.type === 'zone' ? GA.mapView.focusZone(l.id) : GA.mapView.focusProspect(l.p);
     b.disabled = true; const label = b.textContent; b.textContent = 'Calcul…';
     if (l.type === 'fiche') {
@@ -6463,6 +6961,246 @@ GA.radar = (function () {
 
 </script>
 <script>
+/* js/ui/exploration-view.js */
+/* « Explorer cette zone » : les micro-emplacements d'une zone apparaissent sur la carte au fil de l'exploration,
+   classés selon la dimension choisie (jamais une note globale), avec leur fiche : faits et certitude, prochaines
+   vérifications, interlocuteurs potentiels. Garder / écarter / créer l'opportunité CRM restent des décisions de l'utilisateur.
+   Moteur : js/services/exploration.js. */
+window.GA = window.GA || {};
+
+GA.explorationView = (function () {
+  const { esc, run } = GA.ui;
+  const X = () => GA.exploration;
+  let ov = null, st = null, carte = null, couche = null, marqueurs = {}, rendu = 0;
+
+  const DIMS = [
+    ['potentiel', 'Potentiel commercial', 'P'], ['physique', 'Qualité physique', 'Q'], ['logistique', 'Faisabilité logistique', 'L'],
+    ['technique', 'Technique et réglementaire', 'T'], ['decideur', 'Accès au décideur', 'D'], ['information', 'Qualité des informations', 'I'],
+  ];
+  const NIV = { fort: 3, moyen: 2, faible: 1, inconnu: 0 };
+  const NIV_LAB = { fort: 'Fort', moyen: 'Moyen', faible: 'Faible', inconnu: 'Inconnu' };
+  const CERT_CLS = { verifie: 'ok', probable: 'pb', estime: 'es', inconnu: 'in' };
+  const FILTRES = [['tous', 'Toutes'], ['parking', 'Parkings'], ['abords', 'Abords d’enseigne'], ['station', 'Stations'], ['tester', 'À tester'], ['gardees', 'Gardées']];
+
+  /* ---------- Ouverture ---------- */
+  async function ouvrir(zoneId, opts = {}) {
+    const zone = GA.ZONES.find(z => z.id === zoneId);
+    if (!zone) { GA.ui.toast('Zone introuvable.', 'err'); return; }
+    if (st && st.signal) st.signal.stop = true;
+    st = { zone, etat: null, sel: null, tri: 'potentiel', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {} };
+    if (!ov) { ov = document.createElement('div'); ov.className = 'ex-ov'; document.body.appendChild(ov); document.addEventListener('keydown', clavier); }
+    ov.hidden = false; document.body.classList.add('ap-open');
+    coquille();
+    const s = st;
+    try {
+      await X().explorer(zone, { relancer: !!opts.relancer, signal: s.signal, onMaj: e => { if (st !== s) return; s.etat = e; planifier(); } });
+    } catch (err) {
+      if (st === s) { s.erreur = String(err.message || err); planifier(); }
+    }
+  }
+  function fermer() {
+    if (st && st.signal) st.signal.stop = true;
+    if (carte) { carte.remove(); carte = null; couche = null; marqueurs = {}; }
+    if (ov) { ov.hidden = true; ov.innerHTML = ''; }
+    document.body.classList.remove('ap-open'); st = null;
+  }
+  function clavier(e) {
+    if (!ov || ov.hidden || !st || document.querySelector('.modal-wrap')) return;
+    if (e.key === 'Escape') { if (st.sel) { st.sel = null; rendreTout(); } else fermer(); }
+  }
+  function planifier() { if (rendu) return; rendu = requestAnimationFrame(() => { rendu = 0; rendreTout(); }); }
+
+  /* ---------- Structure ---------- */
+  function coquille() {
+    const z = st.zone;
+    ov.innerHTML = `<div class="ex-in">
+      <header class="ex-top"><button class="icon-btn" data-fermer aria-label="Fermer l’exploration">✕</button>
+        <div class="ex-tt"><span class="eyebrow">Explorer cette zone</span><b>${esc(z.id)} · ${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')} · rayon ${X().RAYON} m</span></div>
+        <div class="ex-etat" id="ex-etat" role="status" aria-live="polite"></div>
+        <button class="btn ghost" id="ex-relancer" hidden>Relancer l’exploration</button></header>
+      <div class="ex-vues" role="tablist" aria-label="Affichage"><button role="tab" data-vue="liste" class="on">Liste</button><button role="tab" data-vue="carte">Carte</button></div>
+      <div class="ex-body"><section class="ex-panneau" id="ex-panneau" aria-label="Micro-emplacements"></section>
+        <div class="ex-carte"><div id="ex-map" aria-label="Carte des micro-emplacements"></div>
+          <div class="ex-fonds"><button data-fond="photo" class="on">Photo aérienne</button><button data-fond="plan">Plan</button></div>
+          <div class="ex-leg"><span><i class="lv fort"></i>potentiel fort</span><span><i class="lv moyen"></i>moyen</span><span><i class="lv faible"></i>faible</span><span><i class="lv crm"></i>déjà au CRM</span></div></div></div></div>`;
+    ov.querySelector('[data-fermer]').addEventListener('click', fermer);
+    ov.querySelector('#ex-relancer').addEventListener('click', async () => {
+      if (!await GA.ui.confirmBox('Relancer l’exploration', 'Interroger à nouveau les sources pour cette zone ? L’exploration actuelle et vos décisions restent enregistrées.', 'Relancer')) return;
+      ouvrir(st.zone.id, { relancer: true });
+    });
+    ov.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => {
+      st.vue = b.dataset.vue; ov.querySelectorAll('[data-vue]').forEach(x => x.classList.toggle('on', x === b));
+      ov.querySelector('.ex-body').dataset.vue = st.vue; if (carte) setTimeout(() => carte.invalidateSize(), 50);
+    }));
+    ov.querySelector('.ex-body').dataset.vue = 'liste';
+    initCarte();
+    rendreTout();
+  }
+
+  /* ---------- Carte (Leaflet, déjà chargée par l'application) ---------- */
+  const FONDS = {
+    photo: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
+    plan: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
+  };
+  function initCarte() {
+    if (!window.L) return;
+    const z = st.zone;
+    carte = L.map(ov.querySelector('#ex-map'), { zoomControl: true, attributionControl: true }).setView([z.lat, z.lon], 16);
+    let fond = L.tileLayer(FONDS.photo, { maxZoom: 19, attribution: 'IGN Géoplateforme' }).addTo(carte);
+    ov.querySelectorAll('[data-fond]').forEach(b => b.addEventListener('click', () => {
+      carte.removeLayer(fond); fond = L.tileLayer(FONDS[b.dataset.fond], { maxZoom: 19, attribution: 'IGN Géoplateforme' }).addTo(carte);
+      ov.querySelectorAll('[data-fond]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    L.circle([z.lat, z.lon], { radius: X().RAYON, color: '#ffffff', weight: 2, dashArray: '6 6', fill: false }).addTo(carte);
+    couche = L.layerGroup().addTo(carte); marqueurs = {};
+    // Dossiers CRM déjà ouverts dans la zone : on les voit pour ne pas les redécouvrir.
+    for (const p of GA.store.prospects || []) {
+      if (p.lat == null || GA.sourcing.dist(z.lat, z.lon, p.lat, p.lon) > X().RAYON + 200) continue;
+      L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'ex-crm', html: '', iconSize: [14, 14] }), title: 'Dossier CRM : ' + p.nom })
+        .bindTooltip('Dossier CRM : ' + esc(p.nom)).on('click', () => GA.app.openProspect(p.id)).addTo(carte);
+    }
+  }
+  function majCarte(liste) {
+    if (!carte) return;
+    const vus = new Set();
+    liste.forEach((p, i) => {
+      const k = cle(p); vus.add(k);
+      const niv = p.dims.potentiel.niveau, on = st.sel && st.sel === k, dec = p.decision === 'retenu' ? ' garde' : p.decision === 'ecarte' ? ' ecarte' : '';
+      const html = `<span>${i + 1}</span>`, cls = `ex-pin ${niv}${on ? ' on' : ''}${dec}`;
+      let m = marqueurs[k];
+      if (!m) {
+        m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: cls, html, iconSize: [28, 28] }), title: p.nom, keyboard: true })
+          .bindTooltip(esc(p.nom)).on('click', () => { st.sel = k; rendreTout(); }).addTo(couche);
+        marqueurs[k] = m;
+      } else m.setIcon(L.divIcon({ className: cls, html, iconSize: [28, 28] }));
+      m.setZIndexOffset(on ? 1000 : 0);
+    });
+    Object.keys(marqueurs).forEach(k => { if (!vus.has(k)) { couche.removeLayer(marqueurs[k]); delete marqueurs[k]; } });
+  }
+
+  /* ---------- Liste ---------- */
+  function cle(p) { return p.cle || p.id || (p.lat + ',' + p.lon); }
+  function trier(pistes) {
+    const k = st.tri;
+    const val = p => k === 'potentiel' ? p.dims.potentiel.note : k === 'information' ? p.dims.information.part : NIV[p.dims[k].niveau] * 100 + p.dims.potentiel.note / 100;
+    return pistes.filter(p => st.filtre === 'tous' || (st.filtre === 'tester' ? X().NATURES[p.nature].tester : st.filtre === 'gardees' ? p.decision === 'retenu' : p.nature === st.filtre))
+      .sort((a, b) => (a.decision === 'ecarte') - (b.decision === 'ecarte') || val(b) - val(a));
+  }
+  function pastilles(p) {
+    return `<span class="ex-dims">${DIMS.map(([k, lab, c]) => `<i class="dm ${p.dims[k].niveau}" title="${esc(lab)} : ${NIV_LAB[p.dims[k].niveau]}">${c}</i>`).join('')}</span>`;
+  }
+  function etatHtml() {
+    const e = st.etat;
+    if (st.erreur) return `<span class="ex-err">Exploration interrompue : ${esc(st.erreur)}</span>`;
+    if (!e) return '<span class="ex-spin" aria-hidden="true"></span><span>Préparation…</span>';
+    return `${e.fini ? '<span class="ex-ok" aria-hidden="true">✓</span>' : '<span class="ex-spin" aria-hidden="true"></span>'}<span>${esc(e.etape)}</span>`;
+  }
+  function listeHtml(liste) {
+    const e = st.etat, total = e ? e.pistes.length : 0;
+    const osmKo = e && e.sources && e.sources.osm && !e.sources.osm.ok;
+    return `<div class="ex-tools">
+        <label class="ex-tri"><span>Classer par</span><select id="ex-tri">${DIMS.map(([k, lab]) => `<option value="${k}" ${st.tri === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>
+        <div class="ex-chips" role="group" aria-label="Filtrer">${FILTRES.map(([k, lab]) => `<button class="chip ${st.filtre === k ? 'on' : ''}" data-f="${k}">${esc(lab)}</button>`).join('')}</div></div>
+      <p class="ex-note">Six dimensions séparées, sans note globale. Le potentiel commercial privilégie l’activité du soir (70 % des pizzas de Baillet vendues après 18 h) sans écarter les autres profils.</p>
+      ${osmKo ? `<div class="bandeau warn small">OpenStreetMap n’a pas répondu (${esc(e.sources.osm.erreur || '')}) : seules les données locales sont affichées. Relancez l’exploration plus tard.</div>` : ''}
+      ${!total && !(e && e.fini) && !st.erreur ? `<div class="ex-attente"><span class="ex-spin" aria-hidden="true"></span><div><b>Recherche des parkings, enseignes, stations et accès de la zone</b><span class="muted small">OpenStreetMap répond en 10 à 30 secondes. Les pistes s’afficheront ici et sur la carte ; les vérifications (route, PLU, propriétaire) suivent une à une, pendant que vous consultez les premières.</span></div></div>` : ''}
+      ${!total && e && e.fini ? `<div class="empty-state"><p>Les sources ne permettent pas d’identifier un emplacement précis ici.</p><p class="muted">Ce qui manque : parkings, enseignes ou stations cartographiés dans un rayon de ${X().RAYON} m. Vérification proposée : un passage sur place pour repérer parkings, entrées et commerces ouverts le soir, puis « + Emplacement » sur la carte.</p></div>` : ''}
+      <ol class="ex-list">${liste.map((p, i) => `<li><button class="ex-row${p.decision === 'ecarte' ? ' off' : ''}" data-k="${esc(cle(p))}">
+        <span class="ex-rang ${p.dims.potentiel.niveau}">${i + 1}</span>
+        <span class="ex-rt"><b>${esc(p.nom)}</b><span class="muted small">${esc(X().NATURES[p.nature].lab)}${X().NATURES[p.nature].tester ? ' · <em>à tester</em>' : ''}${p.decision === 'retenu' ? ' · <strong class="ex-g">gardée</strong>' : p.decision === 'ecarte' ? ' · écartée' : ''}</span>${pastilles(p)}</span>
+        <span class="ex-pot"><b>${p.dims.potentiel.note}</b><small>potentiel</small></span></button></li>`).join('')}</ol>
+      ${total ? `<p class="muted small">${total} micro-emplacement(s) dans la zone${liste.length !== total ? ', ' + liste.length + ' affiché(s)' : ''}. Rien n’est ajouté au CRM sans votre décision.</p>` : ''}`;
+  }
+
+  /* ---------- Fiche ---------- */
+  function ficheHtml(p) {
+    const N = X().NATURES[p.nature], F = p.faits || [];
+    const acteurs = st.acteurs[p.id];
+    const ROLE = { proprietaire: 'Propriétaire', exploitant: 'Exploitant', gestionnaire: 'Gestionnaire', collectivite: 'Collectivité', enseigne: 'Enseigne' };
+    const interloc = [];
+    const fg = F.find(f => f.k === 'gestionnaire'), fp = F.find(f => f.k === 'proprietaire');
+    if (fg && fg.cert !== 'inconnu') interloc.push(['Exploitant ou gestionnaire', fg.val, fg.cert, fg.src]);
+    if (p.parcelle && p.parcelle.proprietaires && p.parcelle.proprietaires.length) p.parcelle.proprietaires.forEach(o => interloc.push(['Propriétaire foncier', o.nom + (o.forme ? ' (' + o.forme + ')' : ''), 'probable', 'DGFiP, parcelle ' + p.parcelle.idu]));
+    else if (fp) interloc.push(['Propriétaire foncier', fp.val, fp.cert, fp.src]);
+    const itin = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+    return `<div class="ex-fiche">
+      <button class="link" data-retour>← Toutes les pistes</button>
+      <div class="ex-fh"><div><span class="eyebrow">${esc(N.lab)}${N.tester ? ' · typologie à tester' : ''}</span><h2>${esc(p.nom)}</h2>
+        <span class="muted small">${esc([p.commune, p.parcelle && p.parcelle.adresse].filter(Boolean).join(' · ') || st.zone.com || '')} · ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span></div>
+        <div class="ex-pot big"><b>${p.dims.potentiel.note}</b><small>potentiel</small></div></div>
+      <div class="ex-acts">
+        <button class="btn ${p.decision === 'retenu' ? 'on' : 'primary'}" data-dec="retenu">${p.decision === 'retenu' ? '✓ Gardée' : 'Garder cette piste'}</button>
+        <button class="btn" data-dec="ecarte">${p.decision === 'ecarte' ? 'Écartée' : 'Écarter'}</button>
+        <button class="btn" data-crm ${p.decision === 'ecarte' ? 'disabled' : ''}>Créer l’opportunité CRM</button>
+        <a class="btn ghost" href="${itin}" target="_blank" rel="noopener">Itinéraire</a></div>
+      <h3 class="ex-h3">Pourquoi cet emplacement</h3>
+      <div class="ex-dgrid">${DIMS.map(([k, lab]) => { const x = p.dims[k]; return `<div class="ex-dim ${x.niveau}"><span class="ex-dl">${esc(lab)}</span><b>${NIV_LAB[x.niveau]}${k === 'potentiel' ? ' · ' + x.note + '/100' : ''}</b><span class="ex-dt">${esc(x.texte || '')}</span><span class="ex-c ${CERT_CLS[x.cert] || 'in'}">${esc(X().CERT[x.cert] || x.cert)}</span></div>`; }).join('')}</div>
+      <h3 class="ex-h3">Ce que l’on sait</h3>
+      <dl class="ex-faits">${F.map(f => `<div><dt>${esc(f.lab)}</dt><dd>${esc(f.val)}<span class="ex-c ${CERT_CLS[f.cert]}">${esc(X().CERT[f.cert])}</span>${f.src ? `<small>${esc(f.src)}</small>` : ''}</dd></div>`).join('')}</dl>
+      <h3 class="ex-h3">Prochaines vérifications</h3>
+      <ul class="ex-verifs">${(p.verifs || []).map(v => `<li>${esc(v)}</li>`).join('')}</ul>
+      <h3 class="ex-h3">Interlocuteurs potentiels</h3>
+      <ul class="ex-inter">${interloc.map(([r, n, c, s]) => `<li><b>${esc(r)}</b> · ${esc(n)} <span class="ex-c ${CERT_CLS[c] || 'in'}">${esc(X().CERT[c] || c)}</span><small>${esc(s || '')}</small></li>`).join('') || '<li class="muted">Aucun interlocuteur identifié pour l’instant.</li>'}
+        ${acteurs ? acteurs.map(a => `<li><b>${esc(ROLE[a.role] || a.role)}</b> · ${esc(a.nom)} <span class="ex-c ${a.certitude === 'verifie' ? 'ok' : a.certitude === 'probable' ? 'pb' : 'es'}">${esc(a.certitude === 'hypothese' ? 'Hypothèse' : X().CERT[a.certitude] || a.certitude)}</span><small>${esc(a.source || '')}</small></li>`).join('') : ''}</ul>
+      ${p.id && !acteurs ? '<button class="btn" data-acteurs>Identifier les acteurs (SIRENE, cadastre, commune)</button>' : ''}
+      <p class="muted small">Disponibilité de l’espace, autorisation et conformité au PLU ne sont jamais considérées comme acquises : elles se vérifient sur place et auprès des interlocuteurs.</p></div>`;
+  }
+
+  function objetSourcing(p) {
+    const N = X().NATURES[p.nature];
+    return { id: p.id, etude_id: st.etat.etude.id, nom: p.nom, lat: p.lat, lon: p.lon, typologie: N.typo, adresse: p.adresse || '', commune: p.commune || (p.parcelle && p.parcelle.commune) || '',
+      prescore: p.dims.potentiel.note, dims: p.dims, raison: 'Exploration de zone ' + st.zone.id + ' : ' + DIMS.map(([k, lab]) => lab.toLowerCase() + ' ' + NIV_LAB[p.dims[k].niveau].toLowerCase()).join(', '),
+      ev: {}, infos: { osm: p.tags || {} } };
+  }
+
+  /* ---------- Rendu et événements ---------- */
+  function rendreTout() {
+    if (!st || !ov || ov.hidden) return;
+    const et = ov.querySelector('#ex-etat'); if (et) et.innerHTML = etatHtml();
+    const rel = ov.querySelector('#ex-relancer'); if (rel) rel.hidden = !(st.etat && st.etat.reutilisee);
+    const pistes = st.etat ? st.etat.pistes : [];
+    const liste = trier(pistes);
+    const pan = ov.querySelector('#ex-panneau');
+    const p = st.sel && pistes.find(x => cle(x) === st.sel);
+    const scroll = pan.scrollTop;
+    pan.innerHTML = p ? ficheHtml(p) : listeHtml(liste);
+    if (!p) pan.scrollTop = scroll;
+    majCarte(liste);
+    lier(pan, p);
+  }
+  function lier(pan, p) {
+    const tri = pan.querySelector('#ex-tri'); if (tri) tri.addEventListener('change', e => { st.tri = e.target.value; rendreTout(); });
+    pan.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { st.filtre = b.dataset.f; rendreTout(); }));
+    pan.querySelectorAll('.ex-row').forEach(b => b.addEventListener('click', () => {
+      st.sel = b.dataset.k; rendreTout(); pan.scrollTop = 0;
+      const x = (st.etat.pistes || []).find(q => cle(q) === st.sel); if (x && carte) carte.panTo([x.lat, x.lon]);
+    }));
+    const ret = pan.querySelector('[data-retour]'); if (ret) ret.addEventListener('click', () => { st.sel = null; rendreTout(); });
+    if (!p) return;
+    pan.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => {
+      if (!p.id) { GA.ui.toast('Cette piste n’est pas encore enregistrée : patientez quelques secondes.', 'err'); return; }
+      const dec = p.decision === b.dataset.dec ? '' : b.dataset.dec;
+      const ok = await run(() => GA.sourcing.decider(st.etat.etude.id, p.id, dec, dec === 'ecarte' ? 'Écartée lors de l’exploration de zone' : ''), dec === 'retenu' ? 'Piste gardée' : dec === 'ecarte' ? 'Piste écartée' : 'Décision retirée');
+      if (ok) { p.decision = dec; rendreTout(); }
+    }));
+    const ac = pan.querySelector('[data-acteurs]'); if (ac) ac.addEventListener('click', async () => {
+      ac.disabled = true;
+      const r = await run(() => GA.sourcing.identifierActeurs(objetSourcing(p), t => { ac.textContent = t; }));
+      if (r) { st.acteurs[p.id] = r; rendreTout(); } else { ac.disabled = false; ac.textContent = 'Identifier les acteurs (SIRENE, cadastre, commune)'; }
+    });
+    const crm = pan.querySelector('[data-crm]'); if (crm) crm.addEventListener('click', async () => {
+      if (!p.id) return;
+      if (!await GA.ui.confirmBox('Créer l’opportunité CRM', `Créer le dossier « ${p.nom} » dans le CRM, au statut « À découvrir », avec les éléments de l’exploration et les interlocuteurs identifiés ?`, 'Créer le dossier')) return;
+      const dossier = await run(() => GA.sourcing.creerDossier(objetSourcing(p), st.acteurs[p.id] || []), 'Opportunité CRM créée');
+      if (dossier) { p.decision = 'retenu'; await GA.app.reload().catch(() => {}); rendreTout(); }
+    });
+  }
+
+  return { ouvrir, fermer };
+})();
+
+</script>
+<script>
 /* js/ui/dashboard-view.js */
 /* Cockpit : mon objectif, mon action du moment, mes opportunités, mes victoires, ma progression.
    Une seule action principale (l'action du moment). La vue d'équipe détaillée reste disponible, repliée.
@@ -6855,7 +7593,8 @@ GA.sourcingView = (function () {
     $('#et-new', root).addEventListener('click', assistant);
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
-      $('[data-open]', c).addEventListener('click', () => ouvrir(id));
+      const ex = st.etudes.find(e => e.id === id);
+      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration' ? GA.explorationView.ouvrir(ex.params.zone_id) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {

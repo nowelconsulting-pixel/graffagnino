@@ -212,6 +212,26 @@ Configuration (une seule fois, par le propriétaire du dépôt) :
    La fonction `netlify/functions/etudes-demarrer.mjs` (`/api/etudes/demarrer`) vérifie que l'appelant est connecté,
    puis déclenche le worker. Sans ce jeton, l'étude démarre au prochain passage planifié (toutes les 5 min ; GitHub peut le retarder de 5 à 15 min).
 
+## Explorer une zone : les micro-emplacements
+
+« Explorer cette zone » se lance depuis la fiche d'une zone sur la carte, depuis l'onglet Zones de Trouver, ou depuis la liste des études.
+Le moteur (`js/services/exploration.js`) cherche dans un rayon de 700 m les espaces physiques où poser un distributeur :
+parkings (surface et places estimées), abords des enseignes génératrices de fréquentation, stations-service, giratoires d'accès,
+bornes de recharge et stations de lavage (typologies à tester), gares.
+
+- **Lecture progressive :** une seule requête OpenStreetMap par zone, puis, piste par piste, l'itinéraire IGN jusqu'au laboratoire,
+  le zonage PLU (Géoportail de l'urbanisme) et la parcelle avec son propriétaire personne morale (cadastre et DGFiP).
+  Chaque résultat est enregistré dès qu'il est obtenu.
+- **Six dimensions séparées, sans note globale :** potentiel commercial, qualité physique, faisabilité logistique,
+  faisabilité technique et réglementaire, accès au décideur, qualité des informations. Le potentiel commercial donne le plus de poids
+  aux lieux ouverts après 20 h (70 % des pizzas de Baillet sont vendues après 18 h), sans exclure les autres profils.
+- **Certitude :** chaque fait est marqué Vérifié, Probable, Estimé ou Inconnu, avec sa source. Disponibilité de l'espace, autorisation
+  et conformité au PLU ne sont jamais présentées comme acquises.
+- **Fiche :** faits, prochaines vérifications, interlocuteurs potentiels, et « Identifier les acteurs » (SIRENE, cadastre, commune).
+  Les décisions possibles sont : garder, écarter, créer l'opportunité CRM. Rien n'entre au CRM automatiquement.
+- **Réutilisation :** une exploration de moins de 30 jours est rouverte sans nouvelle requête ; seules les vérifications manquantes sont complétées.
+  Elle est enregistrée comme une étude (`params.type = 'exploration'`), dans les tables existantes, sans migration.
+
 ## Administration
 
 Utilisateurs · **Réseau** (laboratoires avec distance maximale de livraison, distributeurs en service / suspendus / retirés / projets) ·

@@ -83,7 +83,8 @@ GA.sourcingView = (function () {
     $('#et-new', root).addEventListener('click', assistant);
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
-      $('[data-open]', c).addEventListener('click', () => ouvrir(id));
+      const ex = st.etudes.find(e => e.id === id);
+      $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration' ? GA.explorationView.ouvrir(ex.params.zone_id) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {

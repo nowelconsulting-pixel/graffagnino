@@ -487,6 +487,6 @@ GA.moteur = (function () {
     return { etude: true, score: z.sc, lo: z.lo, hi: z.hi, couverture: z.cov, labo: { km: z.vd, site: 'Laboratoire' }, conforme: z.conf, alerte: z.alert, malus: [], date: '2026-11-25' };
   }
 
-  return { analyser, scoreFinal, scoreProfil, malusProximite, depuisZone, getReglages, setReglages, TERRAIN, DEFAUT, inGeom, VERSION,
+  return { analyser, distanceLabo, scoreFinal, scoreProfil, malusProximite, depuisZone, getReglages, setReglages, TERRAIN, DEFAUT, inGeom, VERSION,
     ouvertLeSoir, ouvertApres, overpass, sirene, getJson, loadOpt, aire, segDist, bbox, MILIEU, GRANDES_SURFACES, DEPS_CARREAUX };
 })();

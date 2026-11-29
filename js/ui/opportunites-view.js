@@ -55,7 +55,7 @@ GA.opportunitesView = (function () {
       <td class="t-act">
         <button class="btn ghost" data-act="calc">${a && !a.etude ? 'Recalculer' : 'Calculer'}</button>
         ${l.type === 'fiche' ? '<button class="btn ghost" data-act="open">Fiche</button>' : ''}
-        <button class="btn ghost" data-act="map">Carte</button></td></tr>`;
+        <button class="btn ghost" data-act="map">Carte</button>${l.type === 'zone' ? '<button class="btn ghost" data-act="explorer">Explorer</button>' : ''}</td></tr>`;
   }
 
   async function render() {
@@ -91,6 +91,7 @@ GA.opportunitesView = (function () {
 
   async function action(l, act, b) {
     if (act === 'open') return GA.app.openProspect(l.id);
+    if (act === 'explorer') return GA.explorationView.ouvrir(l.id);
     if (act === 'map') return l.type === 'zone' ? GA.mapView.focusZone(l.id) : GA.mapView.focusProspect(l.p);
     b.disabled = true; const label = b.textContent; b.textContent = 'Calcul…';
     if (l.type === 'fiche') {

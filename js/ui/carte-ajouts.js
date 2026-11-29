@@ -219,6 +219,18 @@
   css2.textContent = '.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);
 
+  /* ---- « Explorer cette zone » dans la fiche d'une zone de la carte ---- */
+  if (typeof markers !== 'undefined') map.on('popupopen', e => {
+    const id = Object.keys(markers).find(k => markers[k] === e.popup._source);
+    if (!id || !GA.explorationView) return;
+    const el = e.popup.getElement() && e.popup.getElement().querySelector('.pop');
+    if (!el || el.querySelector('.ga-explo')) return;
+    const b = document.createElement('button'); b.className = 'ga-explo'; b.type = 'button'; b.textContent = 'Explorer cette zone';
+    b.title = 'Repérer les micro-emplacements physiques de la zone';
+    b.onclick = () => GA.explorationView.ouvrir(id);
+    el.appendChild(b); e.popup._updateLayout(); e.popup._updatePosition();
+  });
+
   window.__gaFiches = { refresh() { refresh(); refreshReseau(); }, showLieux, focus(p) { if (p.lat != null) { map.flyTo([p.lat, p.lon], 17, { duration: 0.6 }); } } };
   refresh(); refreshReseau();
 })();
