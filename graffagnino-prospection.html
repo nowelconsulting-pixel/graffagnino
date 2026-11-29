@@ -1064,6 +1064,23 @@ fieldset.fld>span{display:block}
 .ec-kv b{color:var(--ink)}
 .ec-a{flex-wrap:wrap}
 
+
+/* Le réseau prend forme (Cockpit) : réalisations cumulées, jamais de baisse ni de retard */
+.rf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rf-ind{background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:2px}
+.rf-ind b{font:600 30px/1.05 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.rf-ind span{font-size:12.5px;color:var(--mute);font-weight:600}
+.rf-emplacements b{color:var(--lime)}
+.rf-opportunites b{color:#b5741a}
+.rf-last{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:14px;border-radius:16px;background:var(--lime-soft);border:1px solid var(--lime-line)}
+.rf-last .rf-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--lime);font-size:18px;box-shadow:var(--sh-1)}
+.rf-last>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rf-last b{font:600 17px/1.25 var(--display);color:var(--ink)}
+.rf-quoi{font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.rf-last small{font-size:12px;color:var(--mute)}
+.rf-fin{margin:12px 0 0;font-size:13px;color:var(--mute);font-style:italic}
+@media (min-width:1100px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ck-col .rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -1557,6 +1574,11 @@ GA.createSupabaseRepository = function (client) {
 
     /* ---- Tables V2 (contacts, journal, réseau, secteurs, objectifs, sourcing) : accès générique ---- */
     async jeton() { const { data } = await client.auth.getSession(); return data && data.session ? data.session.access_token : null; },
+    async compter(table) {
+      const { count, error } = await client.from(table).select('id', { count: 'exact', head: true });
+      if (error) throw new Error(error.message);
+      return count;
+    },
     async schemaVersion() {
       const { data, error } = await client.from('parametres').select('valeur').eq('cle', 'schema_version').maybeSingle();
       if (error) return 0;
@@ -6450,6 +6472,7 @@ window.GA = window.GA || {};
 GA.dashboardView = (function () {
   const { $, $$, esc, avatar, zoneChip, run, fmtDate } = GA.ui;
   let data = { ex: [], ev: [] }, idx = 0, decouverte = null, absence, brief = '', etudes = [];
+  let nbLieux = null;   // lieux uniques du référentiel des études (null si non lisible)
 
   const joursAvant = iso => iso ? Math.ceil((new Date(iso + 'T23:59:59').getTime() - Date.now()) / 86400000) : null;
   const gagne = p => p.statut === 'signe' || p.statut === 'installe';
@@ -6538,20 +6561,67 @@ GA.dashboardView = (function () {
         : '<div class="wins-empty">Les grandes étapes du réseau s’inscriront ici : première étude, premier rendez-vous, première signature…</div>'}</section>`;
   }
 
-  /* E. Ma progression */
+  /* E. Le réseau prend forme */
+  // Réalisations commerciales cumulées de toute l'équipe, lues dans le CRM : rien ne baisse, rien ne mesure la présence.
+  const ETAPES_OUVERTES = ['repere', 'qualifie', 'interlocuteur', 'discussion', 'negociation', 'accord'];
+  const pasDeReponse = e => /^Pas de réponse/i.test(e.commentaire || '');
+  function reseauChiffres(P) {
+    const C = GA.store.contacts || [], today = GA.svc.today();
+    const ex = data.ex.filter(e => P.some(p => p.id === e.prospect_id));
+    // Emplacements repérés : référentiel des études (lieux uniques) + dossiers créés hors étude.
+    const emplacements = (nbLieux != null ? nbLieux : 0) + P.filter(p => !p.lieu_id || nbLieux == null).length;
+    // Contacts établis : interlocuteurs qui ont répondu (intérêt exprimé), et à défaut un interlocuteur par site
+    // où un échange réel a eu lieu (appel abouti, rendez-vous, visite, proposition, ou étape « Échange » franchie).
+    const repondu = C.filter(c => ['reserve', 'interesse', 'tres_interesse'].includes(c.interet));
+    const avecRepondu = new Set(repondu.map(c => c.prospect_id));
+    const echange = new Set(ex.filter(e => ['rdv', 'visite', 'proposition'].includes(e.type) || (e.type === 'appel' && !pasDeReponse(e))).map(e => e.prospect_id));
+    P.forEach(p => { const s = p.statut === 'abandonne' ? p.statut_avant_abandon : p.statut; if (GA.pipe.ordre(s) >= 4) echange.add(p.id); });
+    const contacts = repondu.length + [...echange].filter(id => !avecRepondu.has(id)).length;
+    const opportunites = P.filter(p => ETAPES_OUVERTES.includes(p.statut)).length;
+    const visites = ex.filter(e => e.type === 'visite' && String(e.date).slice(0, 10) <= today).length;
+    return { emplacements, contacts, opportunites, visites };
+  }
+  // Dernière avancée : l'événement commercial positif le plus récent, tel qu'il est enregistré.
+  function derniereAvancee(P) {
+    const nom = id => (P.find(p => p.id === id) || {}).nom, out = [];
+    const add = (t, ic, titre, quoi, pid) => { if (t) out.push({ t: String(t), ic, titre, quoi, pid }); };
+    const ETAPE = { interlocuteur: ['◉', 'Décideur identifié'], discussion: ['☎', 'Échange engagé'], negociation: ['↗', 'Négociation engagée'], accord: ['✓', 'Accord obtenu'], signe: ['★', 'Implantation signée'], installe: ['★', 'Distributeur installé'] };
+    for (const e of data.ev) {
+      if (!nom(e.prospect_id)) continue;
+      if (e.type === 'statut' && e.apres && e.avant && ETAPE[e.apres.statut] && GA.pipe.ordre(e.apres.statut) > GA.pipe.ordre(e.avant.statut))
+        add(e.created_at, ETAPE[e.apres.statut][0], ETAPE[e.apres.statut][1], nom(e.prospect_id), e.prospect_id);
+      if (e.type === 'creation') add(e.created_at, '⌖', 'Nouvel emplacement repéré', nom(e.prospect_id), e.prospect_id);
+      if (e.type === 'contact_ajout' && e.apres && (e.apres.pouvoir === 'decideur' || ['decideur', 'proprietaire', 'directeur'].includes(e.apres.role)))
+        add(e.created_at, '◉', 'Décideur identifié', (e.apres.nom || e.apres.entreprise ? (e.apres.nom || e.apres.entreprise) + ' · ' : '') + nom(e.prospect_id), e.prospect_id);
+      if (e.type === 'contact_modif' && e.apres && ['interesse', 'tres_interesse'].includes(e.apres.interet) && (!e.avant || e.avant.interet !== e.apres.interet))
+        add(e.created_at, '♥', 'Intérêt exprimé', nom(e.prospect_id), e.prospect_id);
+    }
+    const premier = {};
+    [...data.ex].sort((a, b) => String(a.created_at || a.date).localeCompare(String(b.created_at || b.date))).forEach(x => {
+      if (!nom(x.prospect_id)) return;
+      const t = x.created_at || x.date + 'T12:00:00';
+      if (x.type === 'visite') add(t, '⌖', 'Visite réalisée', nom(x.prospect_id), x.prospect_id);
+      else if (/^Rendez-vous fixé/.test(x.commentaire || '')) add(t, '◷', 'Rendez-vous obtenu', nom(x.prospect_id), x.prospect_id);
+      else if (x.type === 'rdv') add(t, '◷', 'Rendez-vous réalisé', nom(x.prospect_id), x.prospect_id);
+      else if (x.type === 'proposition') add(t, '€', 'Proposition envoyée', nom(x.prospect_id), x.prospect_id);
+      else if (x.type === 'appel' && !pasDeReponse(x) && !premier[x.prospect_id]) add(t, '☎', 'Premier contact établi', nom(x.prospect_id), x.prospect_id);
+      if (x.type !== 'note' && !pasDeReponse(x)) premier[x.prospect_id] = true;
+    });
+    const et = etudes.filter(e => e.statut === 'terminee' && e.synthese && e.synthese.nb);
+    et.forEach(e => add(e.termine_le || e.updated_at || e.created_at, '◎', 'Emplacements identifiés', plur(e.synthese.nb, 'emplacement') + ' · ' + ((e.params && e.params.centre && e.params.centre.label) ? 'autour de ' + e.params.centre.label : e.nom), null));
+    return out.sort((a, b) => b.t.localeCompare(a.t))[0] || null;
+  }
   function progressionHtml(P) {
-    const s = GA.elan.stats(GA.auth.current().id, data);
-    const max = Math.max(1, ...s.jours.map(j => j.n));
-    const signes = P.filter(gagne).length;
-    const pct = Math.min(100, Math.round(100 * s.semaine / s.objectif));
-    const js = GA.elan.jalons(data), vus = GA.elan.jalonsVus() || [];
-    const ok = js.filter(j => j.ok), next = js.find(j => !j.ok);
-    return `<section class="ck-sec"><header><h2>Ma progression</h2><span class="muted small">actions utiles : échanges, étapes franchies, contacts</span></header>
-      <div class="week" aria-label="Actions par jour cette semaine">${s.jours.map(j => `<div class="d ${j.today ? 'today' : ''}" title="${j.n} action(s)"><div class="bar ${j.n ? 'on' : ''}" style="height:${j.n ? 12 + 50 * j.n / max : 6}px"></div>${j.lab}</div>`).join('')}</div>
-      <div class="goalbar"><span>${s.semaine >= s.objectif ? '<b>Objectif de la semaine atteint</b> 👏' : `<b>${s.semaine}/${s.objectif}</b> cette semaine`}</span><div class="tr"><span style="width:${pct}%"></span></div></div>
-      <div class="streak">${s.joursActifsSemaine ? `Actif ${plur(s.joursActifsSemaine, 'jour')} cette semaine` : 'Une action aujourd’hui lance la semaine'} · ${plur(s.actifs30, 'jour actif', 'jours actifs')} sur 30 jours</div>
-      <h3 class="eyebrow" style="margin:18px 0 10px">Jalons du réseau · ${ok.length}/${js.length}</h3>
-      <div class="jalons-r">${ok.slice(-4).map(j => `<span class="jl ok ${vus.includes(j.k) ? '' : 'new'}">${esc(j.l)}</span>`).join('')}${next ? `<span class="jl next" title="Prochain jalon">${esc(next.l)}</span>` : ''}</div></section>`;
+    const n = reseauChiffres(P), a = derniereAvancee(P);
+    const ind = [['emplacements', n.emplacements, 'Emplacements repérés'], ['contacts', n.contacts, 'Contacts établis'], ['opportunites', n.opportunites, 'Opportunités ouvertes'], ['visites', n.visites, 'Visites réalisées']];
+    return `<section class="ck-sec rf"><header><h2>Le réseau prend forme</h2><span class="muted small">ce que l’équipe a construit, à partir du CRM</span></header>
+      <div class="rf-grid">${ind.map(([k, v, l]) => `<div class="rf-ind rf-${k}"><b data-count="${v}">${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${a ? `<div class="rf-last"><span class="rf-ic" aria-hidden="true">${a.ic}</span><div><span class="eyebrow">La dernière avancée</span>
+          <b>${esc(a.titre)}</b><span class="rf-quoi">${a.pid ? `<button class="link" data-open="${esc(a.pid)}">${esc(a.quoi)}</button>` : esc(a.quoi)}</span>
+          <small>${fmtDate(a.t.slice(0, 10))}</small></div></div>`
+        : `<div class="rf-last rf-start"><span class="rf-ic" aria-hidden="true">◎</span><div><span class="eyebrow">La première avancée</span>
+          <b>Le réseau commence ici</b><span class="rf-quoi">Lancez une étude d’implantation ou repérez un premier emplacement : il apparaîtra ici.</span></div></div>`}
+      <p class="rf-fin">Chaque emplacement identifié rapproche le réseau de sa prochaine implantation.</p></section>`;
   }
 
   function metriquesHtml(P) {
@@ -6676,7 +6746,8 @@ GA.dashboardView = (function () {
   }
 
   async function load() {
-    const [d, br] = await Promise.all([GA.elan.charger(), GA.briefing.apercu().catch(() => ''), chargerDecouverte()]);
+    const [d, br] = await Promise.all([GA.elan.charger(), GA.briefing.apercu().catch(() => ''), chargerDecouverte(),
+      (GA.repo.compter ? GA.repo.compter('lieux') : Promise.resolve(null)).then(n => { nbLieux = n; }, () => { nbLieux = null; })]);
     data = d; brief = br;
     if (location.hash === '#bord' || !location.hash) render();
     GA.elan.jalonsNouveaux();
