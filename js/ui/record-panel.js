@@ -125,7 +125,7 @@ GA.panel = (function () {
         <div class="ex-actions"><button class="btn primary" type="submit">Ajouter</button></div>
       </form>` : ''}
       <ol class="timeline">${ex.length ? ex.map(e => {
-        const t = GA.TYPES_ECHANGE.find(x => x.key === e.type) || GA.TYPES_ECHANGE[4];
+        const t = GA.TYPES_ECHANGE.find(x => x.key === e.type) || GA.TYPES_ECHANGE.find(x => x.key === 'note');
         const a = userById(e.auteur_id);
         return `<li><span class="tl-ic t-${e.type}" aria-hidden="true">${t.icon}</span><div class="tl-b">
           <div class="tl-h"><b>${t.label}</b> · ${fmtDate(e.date)} · <span class="muted">${esc(a ? a.nom : '?')}</span>

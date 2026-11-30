@@ -110,7 +110,8 @@ GA.TYPES_PROPRIETAIRE = [
 ];
 
 GA.TYPES_ECHANGE = [
-  { key: 'sms',    label: 'SMS',         icon: '✆' },
+  // Avion en papier (même symbole que Telegram), dessiné en SVG : il n'existe pas en caractère standard.
+  { key: 'sms',    label: 'SMS',         icon: '<svg class="ic-sms" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg>' },
   { key: 'appel',  label: 'Appel',       icon: '☎' },
   { key: 'email',  label: 'Email',       icon: '✉' },
   { key: 'rdv',    label: 'Rendez-vous', icon: '◷' },

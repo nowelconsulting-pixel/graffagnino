@@ -1177,6 +1177,8 @@ path.ex-sig-new{animation:sig-in .8s ease}
 @keyframes sig-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ex-pin.pop,path.ex-sig-new,.ex-pal{animation:none}path.ex-brume,.ex-dec-b span{transition:none}}
 
+.ic-sms{vertical-align:-.14em}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}

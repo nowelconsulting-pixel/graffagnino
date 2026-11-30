@@ -1191,6 +1191,8 @@ path.ex-sig-new{animation:sig-in .8s ease}
 @keyframes sig-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ex-pin.pop,path.ex-sig-new,.ex-pal{animation:none}path.ex-brume,.ex-dec-b span{transition:none}}
 
+.ic-sms{vertical-align:-.14em}
+
 /* Petits écrans */
 @media (max-width:900px){
   body.panel-open .page{padding-right:24px}
@@ -1493,7 +1495,8 @@ GA.TYPES_PROPRIETAIRE = [
 ];
 
 GA.TYPES_ECHANGE = [
-  { key: 'sms',    label: 'SMS',         icon: '✆' },
+  // Avion en papier (même symbole que Telegram), dessiné en SVG : il n'existe pas en caractère standard.
+  { key: 'sms',    label: 'SMS',         icon: '<svg class="ic-sms" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg>' },
   { key: 'appel',  label: 'Appel',       icon: '☎' },
   { key: 'email',  label: 'Email',       icon: '✉' },
   { key: 'rdv',    label: 'Rendez-vous', icon: '◷' },
@@ -4777,7 +4780,7 @@ GA.panel = (function () {
         <div class="ex-actions"><button class="btn primary" type="submit">Ajouter</button></div>
       </form>` : ''}
       <ol class="timeline">${ex.length ? ex.map(e => {
-        const t = GA.TYPES_ECHANGE.find(x => x.key === e.type) || GA.TYPES_ECHANGE[4];
+        const t = GA.TYPES_ECHANGE.find(x => x.key === e.type) || GA.TYPES_ECHANGE.find(x => x.key === 'note');
         const a = userById(e.auteur_id);
         return `<li><span class="tl-ic t-${e.type}" aria-hidden="true">${t.icon}</span><div class="tl-b">
           <div class="tl-h"><b>${t.label}</b> · ${fmtDate(e.date)} · <span class="muted">${esc(a ? a.nom : '?')}</span>
