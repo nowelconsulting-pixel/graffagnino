@@ -42,7 +42,7 @@ GA.panel = (function () {
     const ed = GA.perm.canEditProspect(me, p);
     const ex = (await GA.svc.listExchanges(p.id)).sort((a, b) => (b.date + b.created_at).localeCompare(a.date + a.created_at));
     const z = GA.svc.zone(p.zone_id);
-    const ids = GA.crmView.visibleIds(); const i = ids.indexOf(p.id);
+    const ids = navIds(); const i = ids.indexOf(p.id);
     const resp = userById(p.responsable_id);
 
     el().innerHTML = `
@@ -219,12 +219,16 @@ GA.panel = (function () {
     }));
   }
 
+  // Fiches à parcourir avec ↑ ↓ (J / K) : celles de l'écran qui a ouvert le panneau, sinon celles du pipeline.
+  let liste = null;
+  const navIds = () => liste || GA.crmView.visibleIds();
   function step(d) {
-    const ids = GA.crmView.visibleIds(); const i = ids.indexOf(currentId);
-    const n = ids[i + d]; if (n) GA.app.openProspect(n);
+    const ids = navIds(); const i = ids.indexOf(currentId);
+    const n = ids[i + d]; if (!n) return;
+    if (liste) GA.panel.open(n, { liste }); else GA.app.openProspect(n);
   }
   function close() {
-    currentId = null; el().hidden = true; el().innerHTML = '';
+    currentId = null; liste = null; el().hidden = true; el().innerHTML = '';
     document.body.classList.remove('panel-open'); markActive();
     if (location.hash.startsWith('#fiche-')) history.replaceState(null, '', '#crm');
   }
@@ -239,7 +243,8 @@ GA.panel = (function () {
   });
 
   return {
-    async open(id) { currentId = id; try { GA.elan.suivre(id); } catch (e) {} el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
+    // opts.liste : ouverture sur place depuis un autre écran (ex. À faire), sans passer par le Pipeline.
+    async open(id, opts) { liste = opts && opts.liste ? opts.liste : null; currentId = id; try { GA.elan.suivre(id); } catch (e) {} el().hidden = false; document.body.classList.add('panel-open'); await render(); markActive(); },
     close, markActive, zoneSummary,
     current: () => currentId,
   };

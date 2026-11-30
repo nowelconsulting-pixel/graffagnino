@@ -5,7 +5,7 @@ window.GA = window.GA || {};
 
 GA.elan = (function () {
   const { $, $$, esc, run, modal, fmtDate } = GA.ui;
-  const UTILES = ['appel', 'email', 'rdv', 'visite', 'proposition'];
+  const UTILES = ['sms', 'appel', 'email', 'rdv', 'visite', 'proposition'];
   const LS_REPRISE = 'ga.reprise.v1';
   let cache = { ex: [], ev: [], t: 0 };
 

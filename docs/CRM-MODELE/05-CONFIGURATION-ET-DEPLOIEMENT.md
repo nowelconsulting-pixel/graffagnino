@@ -29,7 +29,7 @@ flowchart LR
 3. **Ne jamais** utiliser ni copier la clé `secret` / `service_role`.
 4. SQL Editor › New query : exécuter les migrations (voir `04-GUIDE-DUPLICATION.md`, étape 6). Chaque fichier se colle et
    s'exécute en entier ; 006 et 007 sont des transactions (`begin … commit`).
-5. Vérifier : `select valeur from parametres where cle = 'schema_version';` doit renvoyer 7. L'application refuse de démarrer
+5. Vérifier : `select valeur from parametres where cle = 'schema_version';` doit renvoyer 8 (après `008_echange_sms.sql`). L'application refuse de démarrer
    en dessous de 6 (écran « Mise à jour de la base de données ») et refuse de lancer une étude en dessous de 7.
 6. Authentication › Providers : e-mail / mot de passe (seul mode utilisé par `js/services/auth.js`). Désactiver l'inscription
    publique si elle n'est pas voulue (**Non vérifiable depuis le dépôt** : réglage actuel de GRAFFAGNINO).

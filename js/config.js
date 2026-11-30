@@ -110,6 +110,7 @@ GA.TYPES_PROPRIETAIRE = [
 ];
 
 GA.TYPES_ECHANGE = [
+  { key: 'sms',    label: 'SMS',         icon: '✆' },
   { key: 'appel',  label: 'Appel',       icon: '☎' },
   { key: 'email',  label: 'Email',       icon: '✉' },
   { key: 'rdv',    label: 'Rendez-vous', icon: '◷' },

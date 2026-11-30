@@ -156,7 +156,9 @@ Types d'événements écrits : `creation`, `statut`, `responsable`, `blocage`, `
 
 ## 6. Interactions (`exchanges`)
 
-Types : `appel`, `email`, `rdv`, `visite`, `note`, `proposition` (contrainte `exchanges_type_check`, liste `GA.TYPES_ECHANGE`).
+Types : `sms`, `appel`, `email`, `rdv`, `visite`, `note`, `proposition` (contrainte `exchanges_type_check`, liste `GA.TYPES_ECHANGE`).
+Le type `sms` est ajouté par `supabase/008_echange_sms.sql` ; tant que `schema_version` est inférieure à 8, `js/app.js` le retire de
+la liste proposée (l'interface ne propose jamais une valeur que la base refuserait).
 Champs : `date`, `commentaire` (obligatoire), `auteur_id`, position GPS facultative (`lat`, `lon`, `precision_m`, saisie par la visite terrain).
 Un échange met à jour `prospects.updated_at` ; une proposition est journalisée.
 
@@ -164,7 +166,7 @@ Un échange met à jour `prospects.updated_at` ; une proposition est journalisé
 
 | Clé | Contenu | Écrit par |
 |---|---|---|
-| `schema_version` | Version du schéma (7 après la migration 007) ; l'application exige au moins 6 | migrations |
+| `schema_version` | Version du schéma (8 après la migration 008) ; l'application exige au moins 6, les études au moins 7, le SMS au moins 8 | migrations |
 | `seuils` | `potentiel_eleve`, `immobile_jours`, `relance_jours`, `reexamen_jours` | Administration › Réglages |
 | `moteur` | Réglages du moteur de score géographique (`js/services/moteur.js`, `setReglages`) | Administration › Réglages (`js/ui/admin-view.js`) (**S**) |
 

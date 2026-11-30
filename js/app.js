@@ -79,7 +79,9 @@ GA.app = (function () {
   }
 
   async function enter() {
-    if ((await GA.repo.schemaVersion()) < 6) { ecranMiseAJour(); return; }
+    const version = await GA.repo.schemaVersion();
+    if (version < 6) { ecranMiseAJour(); return; }
+    if (version < 8) GA.TYPES_ECHANGE = GA.TYPES_ECHANGE.filter(t => t.key !== 'sms');   // supabase/008_echange_sms.sql
     $('#login').hidden = true; $('#app').hidden = false;
     renderUser();
     await reload();

@@ -66,18 +66,24 @@ GA.relancesView = (function () {
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
       section('En cours, sans date', g.sans, 'sans', '');
     bind();
+    GA.panel.markActive();
     const sb = $('#rel-serie'); if (sb) sb.addEventListener('click', () => GA.appel.lancerSerie([]));
   }
 
+  // La fiche s'ouvre dans un panneau à droite de la liste, sans quitter « À faire ».
+  function ouvrirFiche(id) {
+    const ids = [...new Set($$('#rel-body .rel-row').map(r => r.dataset.id))];
+    GA.panel.open(id, { liste: ids });
+  }
   function bind() {
     $$('#rel-body .rel-row').forEach(r => {
       const p = GA.store.prospects.find(x => x.id === r.dataset.id);
-      r.addEventListener('click', e => { if (!e.target.closest('button')) GA.app.openProspect(p.id); });
-      r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) GA.app.openProspect(p.id); });
+      r.addEventListener('click', e => { if (!e.target.closest('button')) ouvrirFiche(p.id); });
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) ouvrirFiche(p.id); });
       const done = $('[data-done]', r); if (done) done.addEventListener('click', () => GA.elan.fait(p));
       const ap = $('[data-appel]', r); if (ap) ap.addEventListener('click', () => GA.appel.ouvrir(p));
       const plan = $('[data-plan]', r); if (plan) plan.addEventListener('click', () => doneDialog(p, false));
-      const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => GA.app.openProspect(p.id));
+      const deb = $('[data-debloquer]', r); if (deb) deb.addEventListener('click', () => ouvrirFiche(p.id));
       $$('[data-snooze]', r).forEach(b => b.addEventListener('click', async () => {
         const base = p.date_relance && p.date_relance > GA.svc.today() ? p.date_relance : GA.svc.today();
         const d = addDays(base, +b.dataset.snooze);
