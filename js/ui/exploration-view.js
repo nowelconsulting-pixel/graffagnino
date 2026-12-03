@@ -13,10 +13,11 @@ GA.explorationView = (function () {
     ['potentiel', 'Potentiel commercial', 'P'], ['physique', 'Qualité physique', 'Q'], ['logistique', 'Faisabilité logistique', 'L'],
     ['technique', 'Technique et réglementaire', 'T'], ['decideur', 'Accès au décideur', 'D'], ['information', 'Qualité des informations', 'I'],
   ];
+  const TRIS = [['rapide', 'Installable vite'], ...DIMS];
   const NIV = { fort: 3, moyen: 2, faible: 1, inconnu: 0 };
   const NIV_LAB = { fort: 'Fort', moyen: 'Moyen', faible: 'Faible', inconnu: 'Inconnu' };
   const CERT_CLS = { verifie: 'ok', probable: 'pb', estime: 'es', inconnu: 'in' };
-  const FILTRES = [['tous', 'Toutes'], ['parking', 'Parkings'], ['abords', 'Abords d’enseigne'], ['station', 'Stations'], ['tester', 'À tester'], ['gardees', 'Gardées']];
+  const FILTRES = [['tous', 'Toutes'], ['distributeur', 'Distributeurs installés'], ['casier', 'Casiers à colis'], ['station', 'Stations'], ['supermarche', 'Supermarchés'], ['parking', 'Parkings'], ['abords', 'Abords d’enseigne'], ['tester', 'À tester'], ['gardees', 'Gardées']];
 
   /* ---------- Ouverture ---------- */
   // Zone de la carte : même exploration serveur qu'un secteur dessiné (carré couvrant le rayon de la zone).
@@ -36,7 +37,7 @@ GA.explorationView = (function () {
     const zr = e.params.zone_id && GA.ZONES.find(z => z.id === e.params.zone_id);
     const b = e.params.bbox || (zr ? X().bboxZone(zr) : X().bboxZone(e.params.centre)), a = X().aireBbox(b);
     st = { mode: 'etude', etudeId: id, bbox: b, ancienne: !e.params.bbox, zone: { id: e.params.zone_id || 'Secteur', nom: e.nom, com: (zr ? zr.com + ' · ' : '') + surfaceTxt(a.m2), lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 },
-      etat: null, row: e, sel: null, tri: 'potentiel', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {}, connus: null, vus: lireVus(id), file: [] };
+      etat: null, row: e, sel: null, tri: 'rapide', filtre: 'tous', signal: { stop: false }, vue: 'liste', acteurs: {}, connus: null, vus: lireVus(id), file: [] };
     if (!ov) { ov = document.createElement('div'); ov.className = 'ex-ov'; document.body.appendChild(ov); document.addEventListener('keydown', clavier); }
     ov.hidden = false; document.body.classList.add('ap-open');
     coquille();
@@ -189,7 +190,8 @@ GA.explorationView = (function () {
     const sig = t.signaux || [];
     for (let i = nSignaux; i < sig.length; i++) {
       const [la, lo, cat, nom] = sig[i];
-      const m = L.circleMarker([la, lo], { radius: cat === 'zone_activite' ? 7 : 4, color: '#ffffff', weight: 1.2, fillColor: COUL_SIG[cat] || '#6a6e62', fillOpacity: 0.95, className: nSignaux ? 'ex-sig-new' : '' });
+      const m = cat === 'concurrence' ? L.marker([la, lo], { icon: L.divIcon({ className: 'ex-pz-ic', html: '🍕', iconSize: [20, 20] }), keyboard: false })
+        : L.circleMarker([la, lo], { radius: cat === 'zone_activite' ? 7 : 4, color: '#ffffff', weight: 1.2, fillColor: COUL_SIG[cat] || '#6a6e62', fillOpacity: 0.95, className: nSignaux ? 'ex-sig-new' : '' });
       if (nom) m.bindTooltip(esc(nom) + ' · ' + esc(cat.replace('_', ' ')));
       m.addTo(signaux);
     }
@@ -220,7 +222,7 @@ GA.explorationView = (function () {
   function cle(p) { return p.cle || p.id || (p.lat + ',' + p.lon); }
   function trier(pistes) {
     const k = st.tri;
-    const val = p => k === 'potentiel' ? p.dims.potentiel.note : k === 'information' ? p.dims.information.part : NIV[p.dims[k].niveau] * 100 + p.dims.potentiel.note / 100;
+    const val = p => k === 'rapide' ? ((p.dims.rapide || {}).note || 0) * 100 + p.dims.potentiel.note : k === 'potentiel' ? p.dims.potentiel.note : k === 'information' ? p.dims.information.part : NIV[p.dims[k].niveau] * 100 + p.dims.potentiel.note / 100;
     return pistes.filter(p => st.filtre === 'tous' || (st.filtre === 'tester' ? X().NATURES[p.nature].tester : st.filtre === 'gardees' ? p.decision === 'retenu' : p.nature === st.filtre))
       .sort((a, b) => (a.decision === 'ecarte') - (b.decision === 'ecarte') || val(b) - val(a));
   }
@@ -238,7 +240,7 @@ GA.explorationView = (function () {
     const so = e && e.sources && e.sources.osm;
     const osmKo = so && (st.mode === 'etude' ? (so.blocs_indispo || []).length > 0 && e.fini : !so.ok);
     return `<div class="ex-tools">
-        <label class="ex-tri"><span>Classer par</span><select id="ex-tri">${DIMS.map(([k, lab]) => `<option value="${k}" ${st.tri === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>
+        <label class="ex-tri"><span>Classer par</span><select id="ex-tri">${TRIS.map(([k, lab]) => `<option value="${k}" ${st.tri === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>
         <div class="ex-chips" role="group" aria-label="Filtrer">${FILTRES.map(([k, lab]) => `<button class="chip ${st.filtre === k ? 'on' : ''}" data-f="${k}">${esc(lab)}</button>`).join('')}</div></div>
       <p class="ex-note">Six dimensions séparées, sans note globale. Le potentiel commercial privilégie l’activité du soir (70 % des pizzas de Baillet vendues après 18 h) sans écarter les autres profils.</p>
       ${osmKo ? `<div class="bandeau warn small">${st.mode === 'etude' ? `OpenStreetMap n’a pas répondu pour ${so.blocs_indispo.length} bloc(s), même après un nouvel essai : ces cellules restent non découvertes.` : `OpenStreetMap n’a pas répondu (${esc(so.erreur || '')}) : seules les données locales sont affichées. Relancez l’exploration plus tard.`}</div>` : ''}
@@ -247,7 +249,7 @@ GA.explorationView = (function () {
       ${!total && e && e.fini ? `<div class="empty-state"><p>Les sources ne permettent pas d’identifier un emplacement précis ici.</p><p class="muted">Ce qui manque : parkings, enseignes ou stations cartographiés dans un rayon de ${X().RAYON} m. Vérification proposée : un passage sur place pour repérer parkings, entrées et commerces ouverts le soir, puis « + Emplacement » sur la carte.</p></div>` : ''}
       <ol class="ex-list">${liste.map((p, i) => `<li><button class="ex-row${p.decision === 'ecarte' ? ' off' : ''}" data-k="${esc(cle(p))}">
         <span class="ex-rang ${p.dims.potentiel.niveau}">${i + 1}</span>
-        <span class="ex-rt"><b>${esc(p.nom)}</b><span class="muted small">${esc(X().NATURES[p.nature].lab)}${X().NATURES[p.nature].tester ? ' · <em>à tester</em>' : ''}${p.decision === 'retenu' ? ' · <strong class="ex-g">gardée</strong>' : p.decision === 'ecarte' ? ' · écartée' : ''}</span>${pastilles(p)}</span>
+        <span class="ex-rt"><b>${esc(p.nom)}</b><span class="muted small">${esc(X().NATURES[p.nature].lab)}${X().NATURES[p.nature].tester ? ' · <em>à tester</em>' : ''}${p.dims.rapide ? ` · installable vite ${p.dims.rapide.note}/100` : ''}${p.mesures && p.mesures.conc500 ? ' · <span class="ex-pz" title="Pizzeria ou distributeur de pizza à moins de 500 m">🍕 concurrent proche</span>' : ''}${p.decision === 'retenu' ? ' · <strong class="ex-g">gardée</strong>' : p.decision === 'ecarte' ? ' · écartée' : ''}</span>${pastilles(p)}</span>
         <span class="ex-pot"><b>${p.dims.potentiel.note}</b><small>potentiel</small></span></button></li>`).join('')}</ol>
       ${total ? `<p class="muted small">${total} micro-emplacement(s) dans la zone${liste.length !== total ? ', ' + liste.length + ' affiché(s)' : ''}. Rien n’est ajouté au CRM sans votre décision.</p>` : ''}`;
   }

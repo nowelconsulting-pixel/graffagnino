@@ -83,8 +83,9 @@ GA.exploMoteur = (function () {
         (t.ctx.giratoires = t.ctx.giratoires || []).push(...c.giratoires); (t.ctx.barrieres = t.ctx.barrieres || []).push(...c.barrieres);
         t.ctx.routes.push(...c.routes.map(r => ({ classe: r.classe, ref: r.ref, nom: r.nom, geom: r.geom.filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 25)) === 0 || k === a.length - 1).map(q => ({ lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6) })) })));
         // Signaux visibles sur la carte (dans le secteur seulement).
+        // Concurrence pizza d'abord, jamais coupée par la limite de signaux.
+        for (const z of c.pizzas) if (dans(t.bbox, z.lat, z.lon)) t.signaux.push([+z.lat.toFixed(5), +z.lon.toFixed(5), 'concurrence', z.nom, 0]);
         for (const g of c.gens) if (dans(t.bbox, g.lat, g.lon) && t.signaux.length < SIGNAUX_MAX) t.signaux.push([+g.lat.toFixed(5), +g.lon.toFixed(5), categorie(g), g.nomme === false ? '' : g.nom, STRATEGIQUES.test(g.type) ? 1 : 0]);
-        for (const z of c.pizzas) if (dans(t.bbox, z.lat, z.lon) && t.signaux.length < SIGNAUX_MAX) t.signaux.push([+z.lat.toFixed(5), +z.lon.toFixed(5), 'concurrence', z.nom, 0]);
         for (const z of c.zones) if (dans(t.bbox, z.lat, z.lon)) t.signaux.push([+z.lat.toFixed(5), +z.lon.toFixed(5), 'zone_activite', z.nom, z.nom ? 1 : 0]);
         // Pistes du bloc : dans le secteur, pas déjà trouvées (une même place peut déborder sur deux blocs).
         const cles = new Set(t.cles);
@@ -116,7 +117,8 @@ GA.exploMoteur = (function () {
     }
     if (t.phase === 'verif') {
       const pistes = await X().charger(e);
-      if (!t.ordre) t.ordre = pistes.slice().sort((a, b) => b.dims.potentiel.note - a.dims.potentiel.note).map(q => q.id);
+      const rang = q => q.dims.potentiel.note + ((q.dims.rapide || {}).note || 0);   // vérifier d'abord ce qui est installable vite
+      if (!t.ordre) t.ordre = pistes.slice().sort((a, b) => rang(b) - rang(a)).map(q => q.id);
       const faits = new Set(t.verifies);
       const lot = t.ordre.filter(id => !faits.has(id)).slice(0, LOT_VERIF).map(id => pistes.find(q => q.id === id)).filter(Boolean);
       const lab = X().laboRef(R), laboDe = X().laboPour(lab, R);

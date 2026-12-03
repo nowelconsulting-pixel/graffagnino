@@ -13,7 +13,7 @@
 window.GA = window.GA || {};
 
 GA.exploration = (function () {
-  const VERSION = 'explo-1';
+  const VERSION = 'explo-2';   // explo-2 : distributeurs installés, casiers à colis, supermarchés, tri « installable vite »
   const RAYON = 700;                 // m autour du centre de la zone
   const SECTEUR_MAX_M2 = 4e6;        // 4 km² au plus pour un secteur dessiné sur la carte
   const VALIDITE_J = 30;             // une exploration plus récente est réutilisée telle quelle
@@ -36,7 +36,17 @@ GA.exploration = (function () {
     lavage: { lab: 'Station de lavage', typo: 'autre', tester: true },
     giratoire: { lab: 'Giratoire d’accès', typo: 'autre', tester: true },
     gare: { lab: 'Gare', typo: 'gare' },
+    distributeur: { lab: 'Distributeur déjà installé', typo: 'autre' },
+    casier: { lab: 'Casier à colis', typo: 'autre' },
+    supermarche: { lab: 'Parvis de supermarché', typo: 'supermarche' },
   };
+  // Distributeurs déjà en place qui prouvent qu'un emplacement est accepté (pizza = concurrence, boissons seules = sans intérêt).
+  const DISTRIB_UTILE = /bread|baguette|food|farm|milk|egg|cheese|dairy|meat|sausage|fruit|vegetable|potato|honey|local|bakery|pastr|ice_cream|meal|grocer|seafood|oyster|fish|flower|bio|organic/i;
+  const PRODUITS = { bread: 'de pain', baguette: 'de pain', eggs: 'd’œufs', milk: 'de lait', cheese: 'de fromage', dairy: 'de produits laitiers', meat: 'de viande', fruit: 'de fruits', vegetables: 'de légumes', potatoes: 'de pommes de terre', honey: 'de miel', food: 'alimentaire', farm: 'de produits de la ferme', local_products: 'de produits locaux', ice_cream: 'de glaces', meals: 'de plats cuisinés', flowers: 'de fleurs', seafood: 'de fruits de mer', oysters: 'd’huîtres' };
+  const produitFr = v => String(v || '').split(';').map(x => PRODUITS[x.trim()] || x.trim().replace(/_/g, ' ')).slice(0, 2).join(', ');
+  const COLIS = /parcel|locker|colis/i;
+  // Enseignes dont les magasins sont en majorité tenus par un patron indépendant qui décide sur place.
+  const INDEPENDANT = /leclerc|intermarch|netto|super ?u\b|hyper ?u\b|u express|syst[eè]me u|spar|vival|proxi|g20|colruyt|coccinelle|cocci|bi1|atac|carrefour (market|contact|city|express)/i;
   const ANCRES = /^(supermarket|hypermarket|doityourself|hardware|garden_centre|mall|department_store|furniture|sports)$/;
   const GENERATEURS = /^(fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|fuel|theatre)$/;
 
@@ -46,6 +56,7 @@ GA.exploration = (function () {
     return `[out:json][timeout:90];(
 nwr["amenity"~"^(fuel|charging_station|car_wash|fast_food|restaurant|cafe|bar|pub|pharmacy|cinema|bank|post_office|vending_machine|theatre)$"]${a};
 nwr["shop"]${a};
+nwr["amenity"="parcel_locker"]${a};
 nwr["leisure"~"^(fitness_centre|sports_centre|bowling_alley|stadium)$"]${a};
 nwr["landuse"~"^(retail|commercial|industrial)$"]${a};
 node["highway"="bus_stop"]${a};
@@ -88,6 +99,11 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
         pistes.push(Object.assign(base, { nature: 'recharge', nomOsm: nomDe(t), posCert: 'probable' }));
       } else if (t.amenity === 'car_wash') {
         pistes.push(Object.assign(base, { nature: 'lavage', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'parcel_locker' || (t.amenity === 'vending_machine' && COLIS.test(t.vending || ''))) {
+        pistes.push(Object.assign(base, { nature: 'casier', nomOsm: nomDe(t), posCert: 'probable' }));
+      } else if (t.amenity === 'vending_machine' && DISTRIB_UTILE.test(t.vending || '')) {
+        pistes.push(Object.assign(base, { nature: 'distributeur', nomOsm: nomDe(t), produit: t.vending, posCert: 'probable' }));
+        ctx.gens.push({ lat: la, lon: lo, nom: 'Distributeur automatique (' + t.vending + ')', type: 'vending', oh: '' });
       } else if (t.amenity === 'vending_machine') {
         ctx.gens.push({ lat: la, lon: lo, nom: 'Distributeur automatique' + (t.vending ? ' (' + t.vending + ')' : ''), type: 'vending', oh: '' });
       } else {
@@ -95,7 +111,9 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
         const nom = nomDe(t);
         ctx.gens.push({ lat: la, lon: lo, nom: nom || type, type, oh: t.opening_hours || '', nomme: !!nom });
         if (nom && (ANCRES.test(t.shop || '') || /^(fast_food|cinema)$/.test(t.amenity || '') || /^(fitness_centre|sports_centre|bowling_alley)$/.test(t.leisure || '')))
-          pistes.push(Object.assign(base, { cle: 'explo:abords:' + e.type[0] + e.id, nature: 'abords', nomOsm: nom, ancre: type, posCert: 'estime' }));
+          pistes.push(Object.assign(base, /^(supermarket|hypermarket)$/.test(t.shop || '')
+            ? { cle: 'explo:abords:' + e.type[0] + e.id, nature: 'supermarche', nomOsm: nom, ancre: type, independant: INDEPENDANT.test(nom + ' ' + (t.brand || '')), posCert: 'estime' }
+            : { cle: 'explo:abords:' + e.type[0] + e.id, nature: 'abords', nomOsm: nom, ancre: type, posCert: 'estime' }));
       }
     }
     for (const g of locaux.gares) pistes.push({ cle: 'sncf:' + g.nom, lat: g.lat, lon: g.lon, nature: 'gare', nomOsm: 'Gare de ' + g.nom, tags: {}, posCert: 'verifie', freq: g.freq });
@@ -141,6 +159,9 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     let nom = p.nomOsm;
     if (p.nature === 'abords') nom = 'Abords de ' + p.nomOsm;
     else if (p.nature === 'station') nom = 'Station-service' + (p.nomOsm ? ' ' + p.nomOsm : '');
+    else if (p.nature === 'supermarche') nom = 'Parvis ' + p.nomOsm + (p.independant ? ' (indépendant)' : '');
+    else if (p.nature === 'casier') nom = 'Casier à colis' + (p.nomOsm ? ' ' + p.nomOsm : '') + (ancre && ancre.m <= 60 ? ' · ' + ancre.g.nom : '');
+    else if (p.nature === 'distributeur') nom = 'Distributeur ' + produitFr(p.produit) + (p.nomOsm ? ' · ' + p.nomOsm : ancre && ancre.m <= 60 ? ' · ' + ancre.g.nom : '');
     else if (!nom) nom = nature.lab + (ancre && ancre.m <= 60 ? ' à côté de ' + ancre.g.nom : ' sans nom');
     if (p.nature === 'parking') { const pl = (p.bnls && p.bnls.cap) || +t.capacity || (p.aire ? Math.round(p.aire / 25) : 0); if (pl) nom += ` (${p.bnls || +t.capacity ? '' : '≈ '}${pl} places)`; }
     p.nom = nom;
@@ -150,6 +171,9 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     // Justification
     const just = [];
     if (ancre && ancre.m <= 250) just.push(`${ancre.g.nom} à ${fr(ancre.m)} m${p.geom ? ' du bord' : ''}`);
+    if (p.nature === 'distributeur') just.push('un distributeur est déjà accepté ici : propriétaire habitué, électricité probable');
+    if (p.nature === 'casier') just.push('casier à colis : passage quotidien de clients, électricité sur place, propriétaire qui accueille déjà un équipement');
+    if (p.independant) just.push('magasin indépendant : le patron décide sur place');
     if (p.nature === 'recharge') just.push('temps d’attente de 20 à 40 min pendant la recharge (typologie à tester)');
     if (p.nature === 'lavage') just.push('clients immobilisés quelques minutes (typologie à tester)');
     if (p.nature === 'giratoire') just.push('point de passage obligé de la zone : visibilité');
@@ -171,6 +195,7 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     if (p.bnls && p.bnls.cap) { places = p.bnls.cap; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'verifie', 'Base nationale des lieux de stationnement')); }
     else if (+t.capacity) { places = +t.capacity; F.push(fait('stationnement', 'Stationnement', fr(places) + ' places', 'probable', 'OpenStreetMap (capacité déclarée)')); }
     else if (p.aire) { places = Math.round(p.aire / 25); F.push(fait('stationnement', 'Stationnement', `environ ${fr(places)} places (${fr(p.aire)} m²)`, 'estime', 'Surface du parking ÷ 25 m² par place')); }
+    else if (/^(distributeur|casier|supermarche)$/.test(p.nature)) F.push(fait('stationnement', 'Stationnement', 'arrêt minute devant l’équipement ou parking du commerce voisin (à constater)', 'estime', 'Configuration habituelle'));
     else if (p.nature === 'station') F.push(fait('stationnement', 'Stationnement', 'arrêt possible sur l’emprise de la station', 'estime', 'Configuration habituelle d’une station-service'));
     else if (p.nature === 'giratoire') F.push(fait('stationnement', 'Stationnement', 'arrêt sur la chaussée interdit : nécessite un parking ou une contre-allée voisine', 'probable', 'Code de la route'));
     else F.push(fait('stationnement', 'Stationnement', 'non renseigné', 'inconnu', ''));
@@ -232,6 +257,9 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     else if (p.nature === 'recharge') { q = 0.55; qt = 'arrêt de longue durée sur place'; }
     else if (p.nature === 'lavage') { q = 0.5; qt = 'arrêt de courte durée'; }
     else if (p.nature === 'giratoire') { q = 0.2; qt = 'pas d’arrêt possible sur l’anneau : seulement un abord'; }
+    else if (p.nature === 'distributeur') { q = 0.7; qt = 'emplacement déjà utilisé par un distributeur'; }
+    else if (p.nature === 'casier') { q = 0.65; qt = 'emplacement d’un casier à colis, déjà équipé'; }
+    else if (p.nature === 'supermarche') { q = 0.6; qt = 'parvis ou parking du magasin : position estimée'; }
     else if (p.nature === 'gare') { q = 0.6; qt = 'parvis de gare, domaine du gestionnaire'; }
     if (q != null && m.axe != null && m.axe < 60) { q = Math.min(1, q + 0.1); qt += ' · en bord d’axe principal'; }
     if (m.barriere) { q -= 0.15; qt += ' · barrière de hauteur : accès du véhicule de livraison à vérifier'; }
@@ -249,7 +277,8 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     if (p.nature === 'giratoire') { technique.niveau = 'faible'; technique.texte += ' · domaine public routier : autorisation d’occupation nécessaire'; }
     // Accès au décideur
     const pr = p.parcelle && p.parcelle.proprietaires && p.parcelle.proprietaires[0];
-    const decideur = p.concorde ? { niveau: 'fort', cert: 'probable', texte: `${p.concorde} : propriétaire de la parcelle et enseigne attenante — interlocuteur probable (magasin, puis service immobilier)` }
+    const decideur = p.independant && !p.concorde ? { niveau: 'fort', cert: 'probable', texte: `${p.nomOsm} : magasin indépendant, demander le directeur ou le patron sur place` }
+      : p.concorde ? { niveau: 'fort', cert: 'probable', texte: `${p.concorde} : propriétaire de la parcelle et enseigne attenante — interlocuteur probable (magasin, puis service immobilier)` }
       : pr ? { niveau: 'moyen', cert: 'probable', texte: `${pr.nom}, propriétaire de la parcelle — pas forcément le décideur : bailleur, gestionnaire ou locataire à identifier${m.gest ? ' · ' + F.gestionnaire.val : ''}` }
       : m.gest ? { niveau: 'moyen', cert: F.gestionnaire.cert, texte: F.gestionnaire.val }
       : p.nature === 'giratoire' ? { niveau: 'moyen', cert: 'probable', texte: 'Commune ou Département' }
@@ -257,7 +286,15 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     // Qualité des informations
     const n = p.faits.length, ok = p.faits.filter(f => f.cert === 'verifie' || f.cert === 'probable').length;
     const information = { niveau: niveau(ok / n), cert: 'verifie', texte: `${ok} fait(s) vérifié(s) ou probable(s) sur ${n}`, part: Math.round(100 * ok / n) };
-    return { potentiel, physique, logistique, technique, decideur, information };
+    // Installable vite (pour la promo machine) : accord simple et équipement facile, pas le meilleur chiffre d'affaires.
+    const NAT_RAPIDE = { distributeur: 35, casier: 25, station: 25, supermarche: p.independant ? 30 : 15, abords: 10, recharge: 10, lavage: 15, parking: 5 };
+    const r = [[NAT_RAPIDE[p.nature] || 0, 'nature du lieu'],
+      [p.concorde ? 25 : decideur.niveau === 'fort' ? 25 : m.gest ? 15 : pr ? 10 : 0, 'interlocuteur identifié'],
+      [p.independant || /^(station|distributeur|lavage)$/.test(p.nature) ? 20 : p.nature === 'supermarche' ? 5 : 0, 'décideur unique'],
+      [/^(distributeur|casier|station|recharge|lavage)$/.test(p.nature) ? 20 : /^(supermarche|abords)$/.test(p.nature) ? 10 : 0, 'électricité probable']];
+    const nr = r.reduce((s, x) => s + x[0], 0) / 100;
+    const rapide = { note: Math.round(nr * 100), niveau: niveau(nr), cert: 'estime', texte: r.filter(x => x[0]).map(x => x[1]).join(' · ') || 'rien ne facilite l’accord pour l’instant' };
+    return { potentiel, physique, logistique, technique, decideur, information, rapide };
   }
 
   function verifications(p) {
@@ -426,7 +463,7 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
   async function explorerZone(zone, { relancer = false } = {}) {
     const prev = await existante(zone.id).catch(() => null);
     const actif = prev && ['en_attente', 'en_cours', 'pause'].includes(prev.statut);
-    const recente = prev && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
+    const recente = prev && (prev.params || {}).version === VERSION && (Date.now() - new Date(prev.created_at).getTime()) / 864e5 < VALIDITE_J;
     if (prev && (actif || (recente && !relancer))) return { etude: prev, reutilisee: true };
     const e = await lancerSecteur({ bbox: bboxZone(zone), nom: `Exploration ${zone.id} · ${zone.nom}`, zone, relancer });
     return { etude: e, reutilisee: false };

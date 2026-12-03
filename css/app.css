@@ -1173,6 +1173,8 @@ body.ap-open .modal-wrap{z-index:70}   /* une confirmation demand√©e depuis un √
 path.ex-brume{transition:fill-opacity 1.1s ease,stroke-opacity 1.1s ease}
 .ex-pin.pop{animation:pin-pop .7s var(--ease)}
 @keyframes pin-pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+.ex-pz{color:#8a1f12;font-weight:600}
+.ex-pz-ic{font-size:16px;line-height:20px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 path.ex-sig-new{animation:sig-in .8s ease}
 @keyframes sig-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ex-pin.pop,path.ex-sig-new,.ex-pal{animation:none}path.ex-brume,.ex-dec-b span{transition:none}}
