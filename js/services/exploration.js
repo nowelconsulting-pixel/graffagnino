@@ -44,6 +44,9 @@ GA.exploration = (function () {
   const DISTRIB_UTILE = /bread|baguette|food|farm|milk|egg|cheese|dairy|meat|sausage|fruit|vegetable|potato|honey|local|bakery|pastr|ice_cream|meal|grocer|seafood|oyster|fish|flower|bio|organic/i;
   const PRODUITS = { bread: 'de pain', baguette: 'de pain', eggs: 'd’œufs', milk: 'de lait', cheese: 'de fromage', dairy: 'de produits laitiers', meat: 'de viande', fruit: 'de fruits', vegetables: 'de légumes', potatoes: 'de pommes de terre', honey: 'de miel', food: 'alimentaire', farm: 'de produits de la ferme', local_products: 'de produits locaux', ice_cream: 'de glaces', meals: 'de plats cuisinés', flowers: 'de fleurs', seafood: 'de fruits de mer', oysters: 'd’huîtres' };
   const produitFr = v => String(v || '').split(';').map(x => PRODUITS[x.trim()] || x.trim().replace(/_/g, ' ')).slice(0, 2).join(', ');
+  // Machine à snacks et boissons (« drinks;food ») : écartée ; un produit précis (pain, œufs…) reste retenu.
+  const distribUtile = v => { const l = String(v || '').split(';').map(x => x.trim()); const snack = l.some(x => /drink|coffee|sweet|snack|cigarette|beverage|water/.test(x));
+    return l.some(x => DISTRIB_UTILE.test(x) && !(snack && x === 'food')); };
   const COLIS = /parcel|locker|colis/i;
   // Enseignes dont les magasins sont en majorité tenus par un patron indépendant qui décide sur place.
   const INDEPENDANT = /leclerc|intermarch|netto|super ?u\b|hyper ?u\b|u express|syst[eè]me u|spar|vival|proxi|g20|colruyt|coccinelle|cocci|bi1|atac|carrefour (market|contact|city|express)/i;
@@ -101,7 +104,7 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
         pistes.push(Object.assign(base, { nature: 'lavage', nomOsm: nomDe(t), posCert: 'probable' }));
       } else if (t.amenity === 'parcel_locker' || (t.amenity === 'vending_machine' && COLIS.test(t.vending || ''))) {
         pistes.push(Object.assign(base, { nature: 'casier', nomOsm: nomDe(t), posCert: 'probable' }));
-      } else if (t.amenity === 'vending_machine' && DISTRIB_UTILE.test(t.vending || '')) {
+      } else if (t.amenity === 'vending_machine' && distribUtile(t.vending)) {
         pistes.push(Object.assign(base, { nature: 'distributeur', nomOsm: nomDe(t), produit: t.vending, posCert: 'probable' }));
         ctx.gens.push({ lat: la, lon: lo, nom: 'Distributeur automatique (' + t.vending + ')', type: 'vending', oh: '' });
       } else if (t.amenity === 'vending_machine') {

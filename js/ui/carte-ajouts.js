@@ -214,9 +214,56 @@
     if (list && list.length && (!opts || opts.fit !== false)) map.fitBounds(L.latLngBounds(list.map(x => [x.lat, x.lon])).pad(0.15));
   }
 
-  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude }, { position: 'bottomleft', collapsed: true }).addTo(map);
+  /* ---- Emplacements faciles autour des 57 zones : distributeurs installés, casiers à colis, stations, supermarchés ;
+     pizzerias et distributeurs de pizza en concurrents. Simple affichage OpenStreetMap (aucune étude ne tourne ici),
+     classé avec le critère « installable vite » du moteur d'exploration. ---- */
+  const faciles = L.layerGroup().addTo(map);
+  const PICTO = { distributeur: '🥖', casier: '📦', station: '⛽', supermarche: '🛒' };
+  const pic = (e, titre) => L.divIcon({ className: '', html: `<div class="ga-fac" title="${esc(titre)}">${e}</div>`, iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10] });
+  async function chargerFaciles() {
+    const X = GA.exploration; if (!X || !GA.moteur || !(GA.ZONES || []).length) return;
+    const CLE = 'ga.emplacementsFaciles.v1', JOURS = 7;
+    let els = null;
+    try { const c = JSON.parse(localStorage.getItem(CLE) || 'null'); if (c && Date.now() - c.t < JOURS * 864e5) els = c.els; } catch (e) { /* stockage indisponible */ }
+    if (!els) {
+      const la = GA.ZONES.map(z => z.lat), lo = GA.ZONES.map(z => z.lon), m = 0.015;
+      const bb = `(${Math.min(...la) - m},${Math.min(...lo) - m},${Math.max(...la) + m},${Math.max(...lo) + m})`;
+      const q = `[out:json][timeout:90];(nwr["amenity"~"^(parcel_locker|vending_machine|fuel)$"]${bb};nwr["shop"~"^(supermarket|hypermarket)$"]${bb};nwr["cuisine"~"pizza"]${bb};);out tags center;`;
+      try { els = (await GA.moteur.overpass(q)) || []; } catch (e) { return; }
+      if (!els.length) return;   // réponse vide = serveur saturé : on réessaiera à la prochaine ouverture, sans rien mettre en cache
+      try { localStorage.setItem(CLE, JSON.stringify({ t: Date.now(), els })); } catch (e) { /* trop gros ou bloqué : rechargé à la prochaine ouverture */ }
+    }
+    const proche = (la, lo) => { const z = nearestZone(la, lo); return z && z.d <= 1500 ? z : null; };
+    const { pistes, ctx } = X.construire({}, els, { gares: [], parkings: [] });
+    faciles.clearLayers();
+    ctx.pizzas.filter(z => proche(z.lat, z.lon)).forEach(z => L.marker([z.lat, z.lon], { icon: pic('🍕', 'Concurrent : ' + z.nom), keyboard: false }).addTo(faciles)
+      .bindPopup(`<div class="ga-pop"><b>${esc(z.nom)}</b><div class="muted">Concurrent pizza${z.distributeur ? ' · distributeur' : ''}</div></div>`));
+    pistes.filter(p => PICTO[p.nature]).forEach(p => {
+      const nz = proche(p.lat, p.lon); if (!nz) return;
+      X.enrichirLocal(p, ctx, null, null, null); const dm = X.dimensions(p, null);
+      const conc = ctx.pizzas.filter(z => GA.entreprises.distanceM(p.lat, p.lon, z.lat, z.lon) <= 500).length;
+      const mk = L.marker([p.lat, p.lon], { icon: pic(PICTO[p.nature], p.nom), zIndexOffset: dm.rapide.note * 10 }).addTo(faciles);
+      mk.bindPopup(`<div class="ga-pop"><b>${esc(p.nom)}</b><div class="muted">${esc(X.NATURES[p.nature].lab)} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+        <div style="margin-top:4px"><b>Installable vite : ${dm.rapide.note}/100</b> <span class="muted">(${esc(dm.rapide.texte)})</span></div>
+        ${conc ? `<div style="margin-top:4px;color:#8a1f12">🍕 ${conc} concurrent(s) pizza à moins de 500 m</div>` : ''}
+        <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`);
+      mk.on('popupopen', () => {
+        const b = mk.getPopup().getElement().querySelector('[data-fiche]'); if (!b) return;
+        b.onclick = () => {
+          mk.closePopup();
+          const n = L.marker([p.lat, p.lon]).addTo(map);
+          n.bindPopup(newForm(p.lat, p.lon, ''), { closeOnClick: false }).openPopup();
+          const i = n.getPopup().getElement().querySelector('input[name=nom]'); if (i) i.value = p.nom;
+          bindForm(n, p.lat, p.lon);
+        };
+      });
+    });
+  }
+  chargerFaciles();
+
+  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude, 'Emplacements faciles et concurrents 🍕': faciles }, { position: 'bottomleft', collapsed: true }).addTo(map);
   const css2 = document.createElement('style');
-  css2.textContent = '.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
+  css2.textContent = '.ga-fac{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;font:14px/24px system-ui,sans-serif;text-align:center}.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);
 
   /* ---- Explorer un secteur : rectangle dessiné sur la carte → étude exécutée sur le serveur ---- */
