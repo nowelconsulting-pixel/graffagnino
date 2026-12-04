@@ -63,16 +63,14 @@ GA.svc = (function () {
     changeStatus(id, statut) { return this.updateProspect(id, { statut }); },
 
     /* ---- Pipeline V2 ---- */
-    // Faire avancer (ou reculer) un dossier ; la prochaine action est obligatoire pour une étape ouverte.
+    // Faire avancer (ou reculer) un dossier ; commentaire et prochaine action sont facultatifs.
     async changerEtape(p, cible, { prochaine_action, date_relance, commentaire } = {}) {
       if (cible === 'abandonne') throw new Error('Utilisez « Abandonner » (motif obligatoire).');
       const recul = GA.pipe.ordre(cible) < GA.pipe.ordre(p.statut);
       if (!recul) { const m = GA.pipe.manques(p, cible); if (m.length) throw new Error('Pour passer à « ' + GA.pipe.etape(cible).label + ' » : ' + m.join(' ; ') + '.'); }
-      if (recul && !String(commentaire || '').trim()) throw new Error('Indiquez pourquoi le dossier recule.');
       const ouvert = GA.pipe.etape(cible).ouvert;
-      if (ouvert && !String(prochaine_action || '').trim()) throw new Error('Indiquez la prochaine action.');
       const patch = { statut: cible };
-      if (ouvert) Object.assign(patch, { prochaine_action, date_relance: date_relance || '' });
+      if (ouvert) Object.assign(patch, { prochaine_action: prochaine_action || '', date_relance: date_relance || '' });
       else Object.assign(patch, { prochaine_action: '', date_relance: '' });
       const r = await this.updateProspect(p.id, patch);
       if (String(commentaire || '').trim()) await this.addExchange(p.id, { type: 'note', commentaire: (recul ? 'Retour à « ' + GA.pipe.etape(cible).label + ' » : ' : '') + commentaire });

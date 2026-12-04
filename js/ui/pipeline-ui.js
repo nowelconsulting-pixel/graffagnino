@@ -174,7 +174,7 @@ GA.pipeUI = (function () {
   /* ---------- Fenêtres d'action ---------- */
   function champsAction(defAction) {
     const s = GA.pipe.seuils();
-    return `<label class="fld"><span>Prochaine action *</span><input id="pa-act" value="${esc(defAction || '')}" placeholder="Ex. : appeler le gérant pour fixer la visite"></label>
+    return `<label class="fld"><span>Prochaine action (facultatif)</span><input id="pa-act" value="${esc(defAction || '')}" placeholder="Ex. : appeler le gérant pour fixer la visite"></label>
       <label class="fld"><span>Date de relance</span><input id="pa-date" type="date" value="${GA.pipe.plusJours(s.relance_jours)}"></label>
       <div class="quick">${[[1, 'Demain'], [3, '+3 j'], [7, '+1 sem.'], [14, '+2 sem.']].map(([n, l]) => `<button type="button" class="chip" data-plus="${n}">${l}</button>`).join('')}</div>`;
   }
@@ -189,7 +189,7 @@ GA.pipeUI = (function () {
     const manq = recul ? [] : GA.pipe.manques(p, cible);
     const m = modal((recul ? 'Revenir à « ' : 'Passer à « ') + e.label + ' »', `<form id="et-form" novalidate>
       ${manq.length ? `<div class="bandeau warn">Avant de passer à cette étape : ${esc(manq.join(' ; '))}.</div>` : ''}
-      ${recul ? '<label class="fld"><span>Pourquoi le dossier recule-t-il ? *</span><input id="et-com"></label>' : '<label class="fld"><span>Commentaire (facultatif, ajouté à l’historique)</span><input id="et-com"></label>'}
+      ${recul ? '<label class="fld"><span>Pourquoi le dossier recule-t-il ? (facultatif)</span><input id="et-com"></label>' : '<label class="fld"><span>Commentaire (facultatif, ajouté à l’historique)</span><input id="et-com"></label>'}
       ${e.ouvert ? champsAction(SUGGESTIONS[cible] || p.prochaine_action) : ''}
       <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" ${manq.length ? 'disabled' : ''}>Valider</button></div></form>`);
     bindQuick(m);
