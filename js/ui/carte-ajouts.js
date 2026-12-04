@@ -235,6 +235,7 @@
   const nb = {};
   let filtres = {}; try { filtres = JSON.parse(localStorage.getItem('ga.carte.filtres') || '{}'); } catch (e) { /* préférences indisponibles */ }
   CATS.forEach(([k]) => { if (filtres[k] !== false) groupes[k].addTo(map); });
+  let ecartees = {}, voirEcartees = filtres.ecartees !== false;   // zones écartées (voir plus bas)
   const pic = (e, titre) => L.divIcon({ className: '', html: `<div class="ga-fac" title="${esc(titre)}">${e}</div>`, iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10] });
   const LAB = Object.fromEntries(CATS.map(([k, , l]) => [k, l])), ICO = Object.fromEntries(CATS.map(([k, i]) => [k, i]));
   function ficheIci(mk, lat, lon, nom) {
@@ -361,7 +362,8 @@
     const charge = Object.keys(nb).length > 0;
     p.innerHTML = `<b>Points d’intérêt</b>${CATS.map(([k, i, l, g]) => (charge && g === 'p' && !nb[k] ? '' : `${k === 'd_pain' ? '<b style="margin-top:6px">Distributeurs déjà installés' + (gvs ? ' <span class="muted">(toute la France)</span>' : '') + '</b>' : k === 'pizzeria' ? '<b style="margin-top:6px">Concurrence</b>' : ''}<label><input type="checkbox" data-k="${k}" ${map.hasLayer(groupes[k]) ? 'checked' : ''}> ${COUL[k] ? `<span style="color:${COUL[k]}">●</span> ` : ''}${i} ${esc(l)} <span class="muted">${nb[k] != null ? nb[k] : '…'}</span></label>`)).join('')}
       <div class="ga-f-act"><button type="button" data-tout="1">Tout</button> <button type="button" data-tout="0">Rien</button></div>
-      <b style="margin-top:8px">Couches de la carte</b>${couches().map((c, i) => `<label><input type="checkbox" data-c="${i}" ${c.checked ? 'checked' : ''}> ${esc(c.nom)}</label>`).join('')}`;
+      <b style="margin-top:8px">Couches de la carte</b><label><input type="checkbox" data-ec ${voirEcartees ? 'checked' : ''}> Zones écartées <span class="muted">${Object.keys(ecartees).length}</span></label>${couches().map((c, i) => `<label><input type="checkbox" data-c="${i}" ${c.checked ? 'checked' : ''}> ${esc(c.nom)}</label>`).join('')}`;
+    const ecb = p.querySelector('[data-ec]'); if (ecb) ecb.addEventListener('change', () => { voirEcartees = filtres.ecartees = ecb.checked; appliquer(); if (voirEcartees && typeof window.refresh === 'function') window.refresh(); else marquerEcartees(); });
     p.querySelectorAll('[data-c]').forEach(c => c.addEventListener('change', () => { const o = couches()[c.dataset.c]; if (o && o.checked !== c.checked) o.click(); }));
     const appliquer = () => { try { localStorage.setItem('ga.carte.filtres', JSON.stringify(filtres)); } catch (e) { /* préférence non gardée */ } };
     p.querySelectorAll('[data-k]').forEach(c => c.addEventListener('change', () => { const g = groupes[c.dataset.k]; if (c.checked) g.addTo(map); else map.removeLayer(g); filtres[c.dataset.k] = c.checked; appliquer(); }));
@@ -519,8 +521,38 @@
     const b = document.createElement('button'); b.className = 'ga-explo'; b.type = 'button'; b.textContent = 'Explorer cette zone';
     b.title = 'Repérer les micro-emplacements physiques de la zone';
     b.onclick = () => GA.explorationView.ouvrir(id);
-    el.appendChild(b); e.popup._updateLayout(); e.popup._updatePosition();
+    el.appendChild(b);
+    // Écarter la zone : rien d'intéressant après inspection. Grisée sur la carte et dans la liste, masquable par 🎯.
+    const ec = document.createElement('button'); ec.className = 'ga-explo ga-ec-btn'; ec.type = 'button';
+    const admin = GA.perm.isAdmin(GA.auth.current());
+    ec.textContent = ecartees[id] ? 'Réintégrer la zone' : 'Écarter cette zone';
+    if (!admin) { ec.disabled = true; ec.title = 'Réservé aux administrateurs'; }
+    if (ecartees[id]) { const n = document.createElement('div'); n.className = 'ga-ec-note'; n.textContent = 'Zone écartée le ' + new Date(ecartees[id].le).toLocaleDateString('fr-FR') + (ecartees[id].par ? ' par ' + ecartees[id].par : ''); el.appendChild(n); }
+    ec.onclick = async () => {
+      ec.disabled = true;
+      const v = Object.assign({}, ecartees);
+      if (v[id]) delete v[id]; else v[id] = { le: new Date().toISOString(), par: (GA.auth.current() || {}).nom || '' };
+      try { await GA.repo.setParametre('zones_ecartees', v); } catch (err) { GA.ui.toast('Enregistrement impossible : ' + err.message, 'err'); ec.disabled = false; return; }
+      ecartees = v; map.closePopup(); marquerEcartees(); GA.ui.toast(v[id] ? 'Zone ' + id + ' écartée' : 'Zone ' + id + ' réintégrée');
+    };
+    el.appendChild(ec); e.popup._updateLayout(); e.popup._updatePosition();
   });
+
+  /* ---- Zones écartées (table parametres, clé zones_ecartees) : la carte verrouillée redessine zones et liste à chaque
+     filtre, on repasse donc derrière elle à chaque changement de la liste. ---- */
+  function marquerEcartees() {
+    if (typeof markers === 'undefined') return;
+    Object.keys(markers).forEach(id => {
+      const m = markers[id], off = !!ecartees[id];
+      if (off) { m.setStyle({ fillColor: '#ced4da', color: '#868e96', weight: 1.5, fillOpacity: 0.7 }); if (!voirEcartees) zoneLayer.removeLayer(m); if (rings[id] && !voirEcartees) zoneLayer.removeLayer(rings[id]); }
+    });
+    document.querySelectorAll('#side .row[data-id]').forEach(r => { const off = !!ecartees[r.dataset.id]; r.classList.toggle('ga-ecartee', off); r.hidden = off && !voirEcartees; });
+  }
+  ['list', 'best'].forEach(k => { const n = document.getElementById(k); if (n) new MutationObserver(() => marquerEcartees()).observe(n, { childList: true }); });
+  GA.repo.getParametre('zones_ecartees').then(v => { ecartees = v || {}; marquerEcartees(); majFiltres(); }).catch(() => { /* paramètre absent : aucune zone écartée */ });
+  const css3 = document.createElement('style');
+  css3.textContent = '#side .row.ga-ecartee{opacity:.45}#side .row.ga-ecartee .nm{text-decoration:line-through}#side .row.ga-ecartee .id::after{content:" ✕";color:#868e96}.ga-ec-btn{background:#fff!important;color:#495057!important;border:1px solid #ced4da!important}.ga-ec-note{margin-top:6px;color:#868e96;font-size:12px}';
+  document.head.appendChild(css3);
 
   window.__gaFiches = { refresh() { refresh(); refreshReseau(); }, showLieux, focus(p) { if (p.lat != null) { map.flyTo([p.lat, p.lon], 17, { duration: 0.6 }); } } };
   refresh(); refreshReseau();
