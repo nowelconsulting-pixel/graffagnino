@@ -218,56 +218,138 @@
     if (list && list.length && (!opts || opts.fit !== false)) map.fitBounds(L.latLngBounds(list.map(x => [x.lat, x.lon])).pad(0.15));
   }
 
-  /* ---- Emplacements faciles autour des 57 zones : distributeurs installés, casiers à colis, stations, supermarchés ;
-     pizzerias et distributeurs de pizza en concurrents. Simple affichage OpenStreetMap (aucune étude ne tourne ici),
-     classé avec le critère « installable vite » du moteur d'exploration. ---- */
-  const faciles = L.layerGroup().addTo(map);
-  const PICTO = { distributeur: '🥖', casier: '📦', station: '⛽', supermarche: '🛒' };
+  /* ---- Points d'intérêt autour des 57 zones, filtrables par catégorie (bouton 🎯) : ce qui rend une zone attractive
+     et les concurrents pizza. Simple affichage OpenStreetMap (aucune étude ne tourne ici) ; casiers, distributeurs,
+     stations et supermarchés portent la note « installable vite » du moteur d'exploration. ---- */
+  const CATS = [['supermarche', '🛒', 'Supermarchés'], ['station', '⛽', 'Stations-service'], ['gare', '🚉', 'Gares'], ['commercial', '🏬', 'Centres commerciaux'],
+    ['loisirs', '🎬', 'Loisirs, sport, cinéma'], ['casier', '📦', 'Casiers à colis'], ['distributeur', '🥖', 'Distributeurs installés (pain, ferme…)'], ['concurrent', '🍕', 'Concurrents pizza (pizzerias, distributeurs)']];
+  const groupes = Object.fromEntries(CATS.map(([k]) => [k, L.layerGroup()]));
+  const nb = {};
+  let filtres = {}; try { filtres = JSON.parse(localStorage.getItem('ga.carte.filtres') || '{}'); } catch (e) { /* préférences indisponibles */ }
+  CATS.forEach(([k]) => { if (filtres[k] !== false) groupes[k].addTo(map); });
   const pic = (e, titre) => L.divIcon({ className: '', html: `<div class="ga-fac" title="${esc(titre)}">${e}</div>`, iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10] });
+  const LAB = Object.fromEntries(CATS.map(([k, , l]) => [k, l])), ICO = Object.fromEntries(CATS.map(([k, i]) => [k, i]));
+  function ficheIci(mk, lat, lon, nom) {
+    mk.on('popupopen', () => {
+      const b = mk.getPopup().getElement().querySelector('[data-fiche]'); if (!b) return;
+      b.onclick = () => {
+        mk.closePopup();
+        const n = L.marker([lat, lon]).addTo(map);
+        n.bindPopup(newForm(lat, lon, ''), { closeOnClick: false }).openPopup();
+        const inp = n.getPopup().getElement().querySelector('input[name=nom]'); if (inp) inp.value = nom;
+        bindForm(n, lat, lon);
+      };
+    });
+  }
+  function classer(t) {
+    if (/^(station|halt)$/.test(t.railway || '') && t.station !== 'subway') return 'gare';
+    if (t.shop === 'mall' || t.landuse === 'retail') return 'commercial';
+    if (/^(cinema|theatre)$/.test(t.amenity || '') || /^(sports_centre|bowling_alley|fitness_centre|stadium)$/.test(t.leisure || '')) return 'loisirs';
+    return null;
+  }
   async function chargerFaciles() {
     const X = GA.exploration; if (!X || !GA.moteur || !(GA.ZONES || []).length) return;
-    const CLE = 'ga.emplacementsFaciles.v1', JOURS = 7;
+    const CLE = 'ga.emplacementsFaciles.v2', JOURS = 7;
     let els = null;
     try { const c = JSON.parse(localStorage.getItem(CLE) || 'null'); if (c && Date.now() - c.t < JOURS * 864e5) els = c.els; } catch (e) { /* stockage indisponible */ }
     if (!els) {
       const la = GA.ZONES.map(z => z.lat), lo = GA.ZONES.map(z => z.lon), m = 0.015;
       const bb = `(${Math.min(...la) - m},${Math.min(...lo) - m},${Math.max(...la) + m},${Math.max(...lo) + m})`;
-      const q = `[out:json][timeout:90];(nwr["amenity"~"^(parcel_locker|vending_machine|fuel)$"]${bb};nwr["shop"~"^(supermarket|hypermarket)$"]${bb};nwr["cuisine"~"pizza"]${bb};);out tags center;`;
+      const q = `[out:json][timeout:120];(nwr["amenity"~"^(parcel_locker|vending_machine|fuel|cinema|theatre)$"]${bb};nwr["shop"~"^(supermarket|hypermarket|mall)$"]${bb};nwr["cuisine"~"pizza"]${bb};` +
+        `nwr["railway"~"^(station|halt)$"]${bb};way["landuse"="retail"]["name"]${bb};nwr["leisure"~"^(sports_centre|bowling_alley|fitness_centre|stadium)$"]["name"]${bb};);out tags center;`;
       try { els = (await GA.moteur.overpass(q)) || []; } catch (e) { return; }
       if (!els.length) return;   // réponse vide = serveur saturé : on réessaiera à la prochaine ouverture, sans rien mettre en cache
       try { localStorage.setItem(CLE, JSON.stringify({ t: Date.now(), els })); } catch (e) { /* trop gros ou bloqué : rechargé à la prochaine ouverture */ }
     }
     const proche = (la, lo) => { const z = nearestZone(la, lo); return z && z.d <= 1500 ? z : null; };
     const { pistes, ctx } = X.construire({}, els, { gares: [], parkings: [] });
-    faciles.clearLayers();
-    ctx.pizzas.filter(z => proche(z.lat, z.lon)).forEach(z => L.marker([z.lat, z.lon], { icon: pic('🍕', 'Concurrent : ' + z.nom), keyboard: false }).addTo(faciles)
-      .bindPopup(`<div class="ga-pop"><b>${esc(z.nom)}</b><div class="muted">Concurrent pizza${z.distributeur ? ' · distributeur' : ''}</div></div>`));
-    pistes.filter(p => PICTO[p.nature]).forEach(p => {
+    Object.values(groupes).forEach(g => g.clearLayers()); CATS.forEach(([k]) => { nb[k] = 0; });
+    const ajouter = (k, lat, lon, titre, html) => { const mk = L.marker([lat, lon], { icon: pic(ICO[k], titre), keyboard: false }).addTo(groupes[k]).bindPopup(html); nb[k]++; return mk; };
+    ctx.pizzas.filter(z => proche(z.lat, z.lon)).forEach(z => ajouter('concurrent', z.lat, z.lon, 'Concurrent : ' + z.nom,
+      `<div class="ga-pop"><b>${esc(z.nom)}</b><div class="muted">Concurrent pizza${z.distributeur ? ' · distributeur automatique' : ' · pizzeria'}</div></div>`));
+    pistes.filter(p => /^(casier|distributeur|station|supermarche)$/.test(p.nature)).forEach(p => {
       const nz = proche(p.lat, p.lon); if (!nz) return;
       X.enrichirLocal(p, ctx, null, null, null); const dm = X.dimensions(p, null);
       const conc = ctx.pizzas.filter(z => GA.entreprises.distanceM(p.lat, p.lon, z.lat, z.lon) <= 500).length;
-      const mk = L.marker([p.lat, p.lon], { icon: pic(PICTO[p.nature], p.nom), zIndexOffset: dm.rapide.note * 10 }).addTo(faciles);
-      mk.bindPopup(`<div class="ga-pop"><b>${esc(p.nom)}</b><div class="muted">${esc(X.NATURES[p.nature].lab)} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+      const mk = ajouter(p.nature, p.lat, p.lon, p.nom, `<div class="ga-pop"><b>${esc(p.nom)}</b><div class="muted">${esc(X.NATURES[p.nature].lab)} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
         <div style="margin-top:4px"><b>Installable vite : ${dm.rapide.note}/100</b> <span class="muted">(${esc(dm.rapide.texte)})</span></div>
         ${conc ? `<div style="margin-top:4px;color:#8a1f12">🍕 ${conc} concurrent(s) pizza à moins de 500 m</div>` : ''}
         <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`);
-      mk.on('popupopen', () => {
-        const b = mk.getPopup().getElement().querySelector('[data-fiche]'); if (!b) return;
-        b.onclick = () => {
-          mk.closePopup();
-          const n = L.marker([p.lat, p.lon]).addTo(map);
-          n.bindPopup(newForm(p.lat, p.lon, ''), { closeOnClick: false }).openPopup();
-          const i = n.getPopup().getElement().querySelector('input[name=nom]'); if (i) i.value = p.nom;
-          bindForm(n, p.lat, p.lon);
-        };
-      });
+      mk.setZIndexOffset(dm.rapide.note * 10);
+      ficheIci(mk, p.lat, p.lon, p.nom);
     });
+    const vus = new Set();
+    els.forEach(e => {
+      const t = e.tags || {}, k = classer(t); if (!k) return;
+      const lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; if (lat == null) return;
+      const nz = proche(lat, lon); if (!nz) return;
+      const nom = t.name || t.brand || LAB[k], cle = k + nom + Math.round(lat * 2000) + Math.round(lon * 2000); if (vus.has(cle)) return; vus.add(cle);   // gare cartographiée en point et en surface
+      ficheIci(ajouter(k, lat, lon, nom, `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${esc(LAB[k])} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+        <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`), lat, lon, nom);
+    });
+    majFiltres();
   }
+  // Bouton 🎯 sous le zoom : une case par catégorie, choix gardé dans le navigateur.
+  const Filtres = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
+    const d = L.DomUtil.create('div', 'leaflet-bar ga-filtres');
+    d.innerHTML = '<a href="#" role="button" class="ga-f-btn" title="Filtrer les points d’intérêt et les concurrents" aria-label="Filtrer les points d’intérêt et les concurrents" aria-expanded="false">🎯</a><div class="ga-f-panel" hidden></div>';
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    d.querySelector('.ga-f-btn').addEventListener('click', ev => { ev.preventDefault(); const p = d.querySelector('.ga-f-panel'); p.hidden = !p.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); });
+    return d;
+  } });
+  const ctlFiltres = new Filtres().addTo(map);
+  function majFiltres() {
+    const p = ctlFiltres.getContainer().querySelector('.ga-f-panel');
+    p.innerHTML = `<b>Points d’intérêt</b>${CATS.map(([k, i, l]) => `${k === 'concurrent' ? '<b style="margin-top:6px">Concurrence</b>' : ''}<label><input type="checkbox" data-k="${k}" ${map.hasLayer(groupes[k]) ? 'checked' : ''}> ${i} ${esc(l)} <span class="muted">${nb[k] != null ? nb[k] : '…'}</span></label>`).join('')}
+      <div class="ga-f-act"><button type="button" data-tout="1">Tout</button> <button type="button" data-tout="0">Rien</button></div>`;
+    const appliquer = () => { try { localStorage.setItem('ga.carte.filtres', JSON.stringify(filtres)); } catch (e) { /* préférence non gardée */ } };
+    p.querySelectorAll('[data-k]').forEach(c => c.addEventListener('change', () => { const g = groupes[c.dataset.k]; if (c.checked) g.addTo(map); else map.removeLayer(g); filtres[c.dataset.k] = c.checked; appliquer(); }));
+    p.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => { const on = b.dataset.tout === '1'; CATS.forEach(([k]) => { if (on) groupes[k].addTo(map); else map.removeLayer(groupes[k]); filtres[k] = on; }); appliquer(); majFiltres(); }));
+  }
+  majFiltres();
   chargerFaciles();
 
-  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude, 'Emplacements faciles et concurrents 🍕': faciles }, { position: 'bottomleft', collapsed: true }).addTo(map);
+  /* ---- Objectif affiché dans le panneau de gauche (Administration › Secteurs et objectifs). L'étude des 57 zones
+     de la carte verrouillée appartient à l'objectif « 2e distributeur » ; les autres objectifs montrent leurs fiches. ---- */
+  (function objectifs() {
+    const side = document.getElementById('side'), head = side && side.querySelector('header'); if (!head) return;
+    const O = (GA.store.objectifs || []).filter(o => o.statut !== 'archive');
+    const ETUDE = O.find(o => /(^|\D)2\s*(e|è|nd)|second|deuxi/i.test(o.nom));
+    const opts = (ETUDE ? [] : [['', '2e distributeur — étude des 57 zones']]).concat(O.map(o => [o.id, o.nom + (o === ETUDE ? ' — étude des 57 zones' : '') + (o.statut !== 'actif' ? ' (' + o.statut + ')' : '')]));
+    const box = document.createElement('label'); box.className = 'ga-obj-sel';
+    box.innerHTML = `<span>Objectif</span><select aria-label="Objectif affiché">${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`;
+    head.insertBefore(box, head.firstChild);
+    const panel = document.createElement('div'); panel.id = 'ga-obj'; panel.hidden = true; head.after(panel);
+    const sel = box.querySelector('select');
+    const SAT = Object.fromEntries((GA.STATUTS || []).map(s => [s.key, s]));
+    function montrer(v) {
+      const o = O.find(x => x.id === v), etude = !o || o === ETUDE;
+      [...side.children].forEach(c => { if (c !== head && c !== panel) c.style.display = etude ? '' : 'none'; });
+      [...head.children].forEach(c => { if (c !== box) c.style.display = etude ? '' : 'none'; });
+      panel.hidden = etude; if (etude) return;
+      const sect = (GA.store.secteurs || []).find(s => s.id === o.secteur_id);
+      const fiches = (GA.store.prospects || []).filter(p => p.objectif_id === o.id).sort((a, b) => ((SAT[a.statut] || {}).ordre || 99) - ((SAT[b.statut] || {}).ordre || 99));
+      const signes = fiches.filter(p => p.statut === 'signe' || p.statut === 'installe').length;
+      panel.innerHTML = `<div class="ga-obj-kpi"><div><b>${signes} / ${o.cible}</b><span>signé(s) ou installé(s)</span></div><div><b>${fiches.length}</b><span>fiche(s) rattachée(s)</span></div></div>
+        <div class="ga-obj-meta">${sect ? 'Secteur : <b>' + esc(sect.nom) + '</b> · ' : 'Tous secteurs · '}${o.date_cible ? 'échéance ' + esc(new Date(o.date_cible).toLocaleDateString('fr-FR')) : 'sans échéance'}${o.notes ? '<div>' + esc(o.notes) + '</div>' : ''}</div>
+        ${fiches.length ? `<div class="ga-obj-list">${fiches.map(p => { const s = SAT[p.statut] || { label: p.statut, color: '#868e96' };
+          return `<button type="button" data-p="${esc(p.id)}"><b>${esc(p.nom)}</b><span class="muted">${esc(p.commune || '')}</span><i style="--c:${s.color}">${esc(s.court || s.label)}</i></button>`; }).join('')}</div>`
+          : '<p class="muted">Aucune fiche rattachée à cet objectif pour l’instant : rattachez-en depuis la fiche CRM (champ « Objectif »).</p>'}`;
+      panel.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+        const p = fiches.find(x => x.id === b.dataset.p); if (!p) return;
+        if (p.lat != null && p.lon != null) map.flyTo([p.lat, p.lon], 16, { duration: 0.6 });
+        GA.app.openProspect(p.id);
+      }));
+    }
+    let v = ''; try { v = localStorage.getItem('ga.carte.objectif') || ''; } catch (e) { /* préférence indisponible */ }
+    if (!opts.some(o => o[0] === v)) v = opts[0][0];
+    sel.value = v; montrer(v);
+    sel.addEventListener('change', () => { try { localStorage.setItem('ga.carte.objectif', sel.value); } catch (e) { /* préférence non gardée */ } montrer(sel.value); });
+  })();
+
+  if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude }, { position: 'bottomleft', collapsed: true }).addTo(map);
   const css2 = document.createElement('style');
-  css2.textContent = '.ga-fac{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;font:14px/24px system-ui,sans-serif;text-align:center}.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
+  css2.textContent = '.ga-obj-sel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 12px system-ui,sans-serif;color:#495057}.ga-obj-sel select{flex:1;min-width:0;height:32px;border:1px solid #ced4da;border-radius:8px;padding:0 8px;font:600 13px system-ui,sans-serif;background:#fff}#ga-obj{padding:0 16px 16px;font:13px system-ui,sans-serif}#ga-obj .muted{color:#868e96}.ga-obj-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.ga-obj-kpi div{border:1px solid #e9ecef;border-radius:10px;padding:8px;text-align:center}.ga-obj-kpi b{display:block;font-size:20px}.ga-obj-kpi span{font-size:11.5px;color:#868e96}.ga-obj-meta{margin-bottom:10px;color:#495057}.ga-obj-list{display:flex;flex-direction:column}.ga-obj-list button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:0;border-bottom:1px solid #f1f3f5;background:none;padding:8px 2px;cursor:pointer;font:inherit}.ga-obj-list button:hover{background:#f8f9fa}.ga-obj-list i{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 8px}.ga-filtres .ga-f-btn{font-size:16px;line-height:30px!important}.ga-f-panel{position:absolute;left:40px;top:0;width:250px;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;padding:10px 12px;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:5px}.ga-f-panel[hidden]{display:none}.ga-f-panel label{display:flex;gap:6px;align-items:center;cursor:pointer}.ga-f-panel .muted{margin-left:auto;color:#868e96;font-size:12px}.ga-f-act{display:flex;gap:6px;margin-top:4px}.ga-f-act button{border:1px solid #ced4da;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer}.ga-fac{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;font:14px/24px system-ui,sans-serif;text-align:center}.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);
 
   /* ---- Explorer un secteur : rectangle dessiné sur la carte → étude exécutée sur le serveur ---- */
