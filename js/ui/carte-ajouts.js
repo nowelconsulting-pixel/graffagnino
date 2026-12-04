@@ -253,7 +253,7 @@
   function produit(v) { const l = String(v || '').split(';').map(x => x.trim()).filter(x => x && GA.exploration.distribUtile(x)); for (const c of PRODUITS) if (l.some(x => c[4].test(x))) return c[0]; return null; }
   function classer(t) {
     if (t.amenity === 'vending_machine' && !gvs && !/pizza/.test(t.vending || '') && !/parcel|locker/.test(t.vending || '')) return produit(t.vending);
-    if (/^(station|halt)$/.test(t.railway || '') && t.station !== 'subway') return 'gare';
+    if (/^(station|halt)$/.test(t.railway || '') && t.station !== 'subway' && !garesSncf) return 'gare';
     if (t.shop === 'mall' || t.landuse === 'retail') return 'commercial';
     if (/^(cinema|theatre)$/.test(t.amenity || '') || /^(sports_centre|bowling_alley|fitness_centre|stadium)$/.test(t.leisure || '')) return 'loisirs';
     return null;
@@ -266,13 +266,13 @@
     snacks: 'd_snacks', hygiene: 'd_hygiene', newspapers: 'd_journaux' };
   const COUL = { d_pain: '#b7791f', d_lait: '#4dabf7', d_oeufs: '#f2c94c', d_legumes: '#2f9e44', d_viande: '#c92a2a', d_fromage: '#e8a317', d_ferme: '#5c940d',
     d_glaces: '#f783ac', d_alim: '#e8590c', d_cafe: '#6f4e37', d_boissons: '#1971c2', d_snacks: '#9c36b5', d_hygiene: '#0ca678', d_journaux: '#495057', d_autres: '#868e96' };
-  let gvs = null;
+  let gvs = null, garesSncf = null;
   const rendu = L.canvas({ padding: 0.5 });
   function dessinerDistributeurs() {
     PRODUITS.forEach(([k]) => { groupes[k].clearLayers(); nb[k] = 0; }); groupes.distrib_pizza.clearLayers(); nb.distrib_pizza = 0;
     gvs.d.forEach(([lat, lon, kind, commune, ref]) => {
       const k = GVS[kind] || 'd_autres', nom = 'Distributeur · ' + LAB[k], nz = nearestZone(lat, lon);
-      const html = `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${k === 'distrib_pizza' ? 'Concurrent' : 'Distributeur déjà installé : emplacement qui accepte une machine'} · ${esc(commune)}${nz && nz.d <= 3000 ? ` · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)` : ''}</div>
+      const html = `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${k === 'distrib_pizza' ? 'Concurrent' : 'Distributeur déjà installé : emplacement qui accepte une machine'} · ${esc(commune)}${zoneTxt(nz)}</div>
         <div style="margin-top:6px">${ref ? `<a href="https://www.openstreetmap.org/${esc(ref)}" target="_blank" rel="noopener">Voir sur OpenStreetMap</a> · ` : ''}<button type="button" data-fiche>Créer une fiche ici</button></div></div>`;
       const mk = k === 'distrib_pizza' ? L.marker([lat, lon], { icon: pic(ICO[k], nom), keyboard: false })
         : L.circleMarker([lat, lon], { renderer: rendu, radius: 6, color: '#fff', weight: 1.5, fillColor: COUL[k], fillOpacity: 0.95 }).bindTooltip(ICO[k] + ' ' + LAB[k] + ' · ' + commune);
@@ -280,6 +280,21 @@
       ficheIci(mk, lat, lon, nom + ' · ' + commune);
     });
   }
+  // Gares : liste SNCF complète (data/gares.json, avec fréquentation), plutôt que les seules gares proches des zones.
+  async function chargerGares() {
+    try { const r = await fetch(new URL('data/gares.json', window.parent.location.href)); if (r.ok) garesSncf = (await r.json()).gares; } catch (e) { /* fichier absent : gares OpenStreetMap */ }
+    if (!garesSncf || !garesSncf.length) { garesSncf = null; return; }
+    groupes.gare.clearLayers(); nb.gare = 0;
+    garesSncf.forEach(([nom, lat, lon, voy]) => {
+      const txt = 'Gare ' + nom + ' · ' + (voy ? (voy / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M voyageurs/an' : 'fréquentation non publiée'), nz = nearestZone(lat, lon);
+      const mk = L.circleMarker([lat, lon], { renderer: rendu, radius: voy > 1e6 ? 7 : 5, color: '#111', weight: 1.5, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('🚉 ' + txt)
+        .bindPopup(`<div class="ga-pop"><b>${esc('Gare ' + nom)}</b><div class="muted">${esc(txt.replace('Gare ' + nom + ' · ', ''))}${zoneTxt(nz)}</div>
+        <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`).addTo(groupes.gare);
+      nb.gare++; ficheIci(mk, lat, lon, 'Gare ' + nom);
+    });
+    majFiltres();
+  }
+  const zoneTxt = nz => nz && nz.d <= 3000 ? ` · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)` : '';
   async function chargerDistributeurs() {
     try { const r = await fetch(new URL('data/distributeurs.json', window.parent.location.href)); if (r.ok) gvs = await r.json(); } catch (e) { /* fichier absent : on garde les distributeurs trouvés par OpenStreetMap */ }
     if (!gvs || !(gvs.d || []).length) { gvs = null; return; }
@@ -300,9 +315,9 @@
       if (!els.length) return;   // réponse vide = serveur saturé : on réessaiera à la prochaine ouverture, sans rien mettre en cache
       try { localStorage.setItem(CLE, JSON.stringify({ t: Date.now(), els })); } catch (e) { /* trop gros ou bloqué : rechargé à la prochaine ouverture */ }
     }
-    const proche = (la, lo) => { const z = nearestZone(la, lo); return z && z.d <= 1500 ? z : null; };
+    const proche = (la, lo) => nearestZone(la, lo);   // tout le secteur interrogé, plus seulement 1,5 km autour des zones
     const { pistes, ctx } = X.construire({}, els, { gares: [], parkings: [] });
-    const aGvs = k => gvs && (k[1] === '_' || k === 'distrib_pizza');   // déjà dessinés depuis le fichier France entière
+    const aGvs = k => (gvs && (k[1] === '_' || k === 'distrib_pizza')) || (garesSncf && k === 'gare');   // déjà dessinés depuis le fichier France entière
     CATS.forEach(([k]) => { if (!aGvs(k)) { groupes[k].clearLayers(); nb[k] = 0; } });
     const ajouter = (k, lat, lon, titre, html) => { const mk = L.marker([lat, lon], { icon: pic(ICO[k], titre), keyboard: false }).addTo(groupes[k]).bindPopup(html); nb[k]++; return mk; };
     // Concurrents : tout le secteur des zones (pas seulement 1,5 km autour), pour les voir tous d'un coup d'œil.
@@ -312,7 +327,7 @@
       const nz = proche(p.lat, p.lon); if (!nz) return;
       X.enrichirLocal(p, ctx, null, null, null); const dm = X.dimensions(p, null);
       const conc = ctx.pizzas.filter(z => GA.entreprises.distanceM(p.lat, p.lon, z.lat, z.lon) <= 500).length;
-      const mk = ajouter(p.nature, p.lat, p.lon, p.nom, `<div class="ga-pop"><b>${esc(p.nom)}</b><div class="muted">${esc(X.NATURES[p.nature].lab)} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+      const mk = ajouter(p.nature, p.lat, p.lon, p.nom, `<div class="ga-pop"><b>${esc(p.nom)}</b><div class="muted">${esc(X.NATURES[p.nature].lab)}${zoneTxt(nz)}</div>
         <div style="margin-top:4px"><b>Installable vite : ${dm.rapide.note}/100</b> <span class="muted">(${esc(dm.rapide.texte)})</span></div>
         ${conc ? `<div style="margin-top:4px;color:#8a1f12">🍕 ${conc} concurrent(s) pizza à moins de 500 m</div>` : ''}
         <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`);
@@ -325,7 +340,7 @@
       const lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; if (lat == null) return;
       const nz = proche(lat, lon); if (!nz) return;
       const nom = k[1] === '_' ? 'Distributeur · ' + LAB[k] + (t.operator || t.brand ? ' · ' + (t.operator || t.brand) : '') : t.name || t.brand || LAB[k], cle = k + nom + Math.round(lat * 2000) + Math.round(lon * 2000); if (vus.has(cle)) return; vus.add(cle);   // gare cartographiée en point et en surface
-      ficheIci(ajouter(k, lat, lon, nom, `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${k[1] === '_' ? 'Distributeur déjà installé : emplacement qui accepte une machine · vend ' + esc(String(t.vending).replace(/[_;]/g, ' ')) : esc(LAB[k])} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+      ficheIci(ajouter(k, lat, lon, nom, `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${k[1] === '_' ? 'Distributeur déjà installé : emplacement qui accepte une machine · vend ' + esc(String(t.vending).replace(/[_;]/g, ' ')) : esc(LAB[k])}${zoneTxt(nz)}</div>
         <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`), lat, lon, nom);
     });
     majFiltres();
@@ -335,21 +350,25 @@
     const d = L.DomUtil.create('div', 'leaflet-bar ga-filtres');
     d.innerHTML = '<a href="#" role="button" class="ga-f-btn" title="Filtrer les points d’intérêt et les concurrents" aria-label="Filtrer les points d’intérêt et les concurrents" aria-expanded="false">🎯</a><div class="ga-f-panel" hidden></div>';
     L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
-    d.querySelector('.ga-f-btn').addEventListener('click', ev => { ev.preventDefault(); const p = d.querySelector('.ga-f-panel'); p.hidden = !p.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); });
+    d.querySelector('.ga-f-btn').addEventListener('click', ev => { ev.preventDefault(); const p = d.querySelector('.ga-f-panel'); if (p.hidden) majFiltres(); p.hidden = !p.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); });
     return d;
   } });
   const ctlFiltres = new Filtres().addTo(map);
+  // Couches déjà proposées par les boutons 🗂 (zones, emplacements, gares de l'étude, pizzerias SIRENE, fiches CRM…) : même interrupteur.
+  const couches = () => [...document.querySelectorAll('.leaflet-control-layers-overlays label')].map(l => { const i = l.querySelector('input'); i.nom = l.textContent.trim(); return i; });
   function majFiltres() {
     const p = ctlFiltres.getContainer().querySelector('.ga-f-panel');
     const charge = Object.keys(nb).length > 0;
     p.innerHTML = `<b>Points d’intérêt</b>${CATS.map(([k, i, l, g]) => (charge && g === 'p' && !nb[k] ? '' : `${k === 'd_pain' ? '<b style="margin-top:6px">Distributeurs déjà installés' + (gvs ? ' <span class="muted">(toute la France)</span>' : '') + '</b>' : k === 'pizzeria' ? '<b style="margin-top:6px">Concurrence</b>' : ''}<label><input type="checkbox" data-k="${k}" ${map.hasLayer(groupes[k]) ? 'checked' : ''}> ${COUL[k] ? `<span style="color:${COUL[k]}">●</span> ` : ''}${i} ${esc(l)} <span class="muted">${nb[k] != null ? nb[k] : '…'}</span></label>`)).join('')}
-      <div class="ga-f-act"><button type="button" data-tout="1">Tout</button> <button type="button" data-tout="0">Rien</button></div>`;
+      <div class="ga-f-act"><button type="button" data-tout="1">Tout</button> <button type="button" data-tout="0">Rien</button></div>
+      <b style="margin-top:8px">Couches de la carte</b>${couches().map((c, i) => `<label><input type="checkbox" data-c="${i}" ${c.checked ? 'checked' : ''}> ${esc(c.nom)}</label>`).join('')}`;
+    p.querySelectorAll('[data-c]').forEach(c => c.addEventListener('change', () => { const o = couches()[c.dataset.c]; if (o && o.checked !== c.checked) o.click(); }));
     const appliquer = () => { try { localStorage.setItem('ga.carte.filtres', JSON.stringify(filtres)); } catch (e) { /* préférence non gardée */ } };
     p.querySelectorAll('[data-k]').forEach(c => c.addEventListener('change', () => { const g = groupes[c.dataset.k]; if (c.checked) g.addTo(map); else map.removeLayer(g); filtres[c.dataset.k] = c.checked; appliquer(); }));
     p.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => { const on = b.dataset.tout === '1'; CATS.forEach(([k]) => { if (on) groupes[k].addTo(map); else map.removeLayer(groupes[k]); filtres[k] = on; }); appliquer(); majFiltres(); }));
   }
   majFiltres();
-  chargerDistributeurs().then(chargerFaciles);
+  chargerGares().then(chargerDistributeurs).then(chargerFaciles);
 
   /* ---- Objectif affiché dans le panneau de gauche (Administration › Secteurs et objectifs). L'étude des 57 zones
      de la carte verrouillée appartient à l'objectif « 2e distributeur » ; les autres objectifs montrent leurs fiches. ---- */
