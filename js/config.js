@@ -92,7 +92,7 @@ GA.TYPOLOGIES = [
   { key: 'loisirs',      label: 'Loisirs, sport, cinéma',          icon: '🎬', color: '#c77700' },
   { key: 'hotel',        label: 'Hôtel, camping',                 icon: '🏨', color: '#a61e4d' },
   { key: 'casier',       label: 'Casier à colis (Mondial Relay, Vinted…)', icon: '📦', color: '#8a5a00' },
-  { key: 'distributeur', label: 'Distributeur déjà installé (pain, ferme…)', icon: '🥖', color: '#2b8a3e' },
+  { key: 'distributeur', label: 'Distributeur déjà installé (pain, ferme, boissons…)', icon: '🥖', color: '#2b8a3e' },
   { key: 'autre',        label: 'Autre / emplacement repéré',      icon: '📍', color: '#8a8f98' },
 ];
 GA.PROFILS = {

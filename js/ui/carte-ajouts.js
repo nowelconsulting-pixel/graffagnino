@@ -222,7 +222,15 @@
      et les concurrents pizza. Simple affichage OpenStreetMap (aucune étude ne tourne ici) ; casiers, distributeurs,
      stations et supermarchés portent la note « installable vite » du moteur d'exploration. ---- */
   const CATS = [['supermarche', '🛒', 'Supermarchés'], ['station', '⛽', 'Stations-service'], ['gare', '🚉', 'Gares'], ['commercial', '🏬', 'Centres commerciaux'],
-    ['loisirs', '🎬', 'Loisirs, sport, cinéma'], ['casier', '📦', 'Casiers à colis'], ['distributeur', '🥖', 'Distributeurs installés (pain, ferme…)'], ['concurrent', '🍕', 'Concurrents pizza (pizzerias, distributeurs)']];
+    ['loisirs', '🎬', 'Loisirs, sport, cinéma'], ['casier', '📦', 'Casiers à colis'],
+    // Distributeurs déjà installés, par produit (mêmes familles que la carte GlobalVendingSpot, données OpenStreetMap).
+    ['d_pain', '🥖', 'Pain', 'p', /bread|baguette|bakery|pastr/], ['d_lait', '🥛', 'Lait', 'p', /milk|dairy/], ['d_oeufs', '🥚', 'Œufs', 'p', /egg/],
+    ['d_legumes', '🥕', 'Fruits et légumes', 'p', /fruit|vegetable|potato|produce/], ['d_viande', '🥩', 'Viande', 'p', /meat|sausage/], ['d_fromage', '🧀', 'Fromage', 'p', /cheese/],
+    ['d_ferme', '🌾', 'Autres produits fermiers', 'p', /farm|honey|local|organic|\bbio\b|flower/], ['d_glaces', '🍦', 'Glaces', 'p', /ice_cream/],
+    ['d_alim', '🍽', 'Alimentation', 'p', /food|meal|grocer|seafood|oyster|fish/], ['d_cafe', '☕', 'Café et boissons chaudes', 'p', /coffee|hot_drink|\btea\b/],
+    ['d_boissons', '🥤', 'Boissons (et snacks)', 'p', /drink|beverage|water|juice|soda|beer|wine/], ['d_snacks', '🍫', 'Snacks et confiseries', 'p', /snack|sweet|confection|chocolate|candy/],
+    ['d_hygiene', '🧴', 'Hygiène', 'p', /condom|hygien|sanitary|toiletr/], ['d_journaux', '📰', 'Journaux', 'p', /newspaper|magazine/], ['d_autres', '🛍', 'Autres produits', 'p', /./],
+    ['pizzeria', '🍕', 'Pizzerias', 'c'], ['distrib_pizza', '🤖', 'Distributeurs de pizza', 'c']];
   const groupes = Object.fromEntries(CATS.map(([k]) => [k, L.layerGroup()]));
   const nb = {};
   let filtres = {}; try { filtres = JSON.parse(localStorage.getItem('ga.carte.filtres') || '{}'); } catch (e) { /* préférences indisponibles */ }
@@ -241,7 +249,10 @@
       };
     });
   }
+  const PRODUITS = CATS.filter(c => c[3] === 'p');
+  function produit(v) { const l = String(v || '').split(';').map(x => x.trim()).filter(x => x && GA.exploration.distribUtile(x)); for (const c of PRODUITS) if (l.some(x => c[4].test(x))) return c[0]; return null; }
   function classer(t) {
+    if (t.amenity === 'vending_machine' && !/pizza/.test(t.vending || '') && !/parcel|locker/.test(t.vending || '')) return produit(t.vending);
     if (/^(station|halt)$/.test(t.railway || '') && t.station !== 'subway') return 'gare';
     if (t.shop === 'mall' || t.landuse === 'retail') return 'commercial';
     if (/^(cinema|theatre)$/.test(t.amenity || '') || /^(sports_centre|bowling_alley|fitness_centre|stadium)$/.test(t.leisure || '')) return 'loisirs';
@@ -249,7 +260,7 @@
   }
   async function chargerFaciles() {
     const X = GA.exploration; if (!X || !GA.moteur || !(GA.ZONES || []).length) return;
-    const CLE = 'ga.emplacementsFaciles.v2', JOURS = 7;
+    const CLE = 'ga.emplacementsFaciles.v3', JOURS = 7;
     let els = null;
     try { const c = JSON.parse(localStorage.getItem(CLE) || 'null'); if (c && Date.now() - c.t < JOURS * 864e5) els = c.els; } catch (e) { /* stockage indisponible */ }
     if (!els) {
@@ -265,9 +276,10 @@
     const { pistes, ctx } = X.construire({}, els, { gares: [], parkings: [] });
     Object.values(groupes).forEach(g => g.clearLayers()); CATS.forEach(([k]) => { nb[k] = 0; });
     const ajouter = (k, lat, lon, titre, html) => { const mk = L.marker([lat, lon], { icon: pic(ICO[k], titre), keyboard: false }).addTo(groupes[k]).bindPopup(html); nb[k]++; return mk; };
-    ctx.pizzas.filter(z => proche(z.lat, z.lon)).forEach(z => ajouter('concurrent', z.lat, z.lon, 'Concurrent : ' + z.nom,
-      `<div class="ga-pop"><b>${esc(z.nom)}</b><div class="muted">Concurrent pizza${z.distributeur ? ' · distributeur automatique' : ' · pizzeria'}</div></div>`));
-    pistes.filter(p => /^(casier|distributeur|station|supermarche)$/.test(p.nature)).forEach(p => {
+    // Concurrents : tout le secteur des zones (pas seulement 1,5 km autour), pour les voir tous d'un coup d'œil.
+    ctx.pizzas.forEach(z => ajouter(z.distributeur ? 'distrib_pizza' : 'pizzeria', z.lat, z.lon, 'Concurrent : ' + z.nom,
+      `<div class="ga-pop"><b>${esc(z.nom)}</b><div class="muted">Concurrent · ${z.distributeur ? 'distributeur automatique de pizza' : 'pizzeria'}</div></div>`));
+    pistes.filter(p => /^(casier|station|supermarche)$/.test(p.nature)).forEach(p => {
       const nz = proche(p.lat, p.lon); if (!nz) return;
       X.enrichirLocal(p, ctx, null, null, null); const dm = X.dimensions(p, null);
       const conc = ctx.pizzas.filter(z => GA.entreprises.distanceM(p.lat, p.lon, z.lat, z.lon) <= 500).length;
@@ -283,8 +295,8 @@
       const t = e.tags || {}, k = classer(t); if (!k) return;
       const lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; if (lat == null) return;
       const nz = proche(lat, lon); if (!nz) return;
-      const nom = t.name || t.brand || LAB[k], cle = k + nom + Math.round(lat * 2000) + Math.round(lon * 2000); if (vus.has(cle)) return; vus.add(cle);   // gare cartographiée en point et en surface
-      ficheIci(ajouter(k, lat, lon, nom, `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${esc(LAB[k])} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
+      const nom = k[1] === '_' ? 'Distributeur · ' + LAB[k] + (t.operator || t.brand ? ' · ' + (t.operator || t.brand) : '') : t.name || t.brand || LAB[k], cle = k + nom + Math.round(lat * 2000) + Math.round(lon * 2000); if (vus.has(cle)) return; vus.add(cle);   // gare cartographiée en point et en surface
+      ficheIci(ajouter(k, lat, lon, nom, `<div class="ga-pop"><b>${esc(nom)}</b><div class="muted">${k[1] === '_' ? 'Distributeur déjà installé : emplacement qui accepte une machine · vend ' + esc(String(t.vending).replace(/[_;]/g, ' ')) : esc(LAB[k])} · zone ${esc(nz.z.id)} ${esc(nz.z.nom)} (${nz.d} m)</div>
         <div style="margin-top:6px"><button type="button" data-fiche>Créer une fiche ici</button></div></div>`), lat, lon, nom);
     });
     majFiltres();
@@ -300,7 +312,8 @@
   const ctlFiltres = new Filtres().addTo(map);
   function majFiltres() {
     const p = ctlFiltres.getContainer().querySelector('.ga-f-panel');
-    p.innerHTML = `<b>Points d’intérêt</b>${CATS.map(([k, i, l]) => `${k === 'concurrent' ? '<b style="margin-top:6px">Concurrence</b>' : ''}<label><input type="checkbox" data-k="${k}" ${map.hasLayer(groupes[k]) ? 'checked' : ''}> ${i} ${esc(l)} <span class="muted">${nb[k] != null ? nb[k] : '…'}</span></label>`).join('')}
+    const charge = Object.keys(nb).length > 0;
+    p.innerHTML = `<b>Points d’intérêt</b>${CATS.map(([k, i, l, g]) => (charge && g === 'p' && !nb[k] ? '' : `${k === 'd_pain' ? '<b style="margin-top:6px">Distributeurs déjà installés</b>' : k === 'pizzeria' ? '<b style="margin-top:6px">Concurrence</b>' : ''}<label><input type="checkbox" data-k="${k}" ${map.hasLayer(groupes[k]) ? 'checked' : ''}> ${i} ${esc(l)} <span class="muted">${nb[k] != null ? nb[k] : '…'}</span></label>`)).join('')}
       <div class="ga-f-act"><button type="button" data-tout="1">Tout</button> <button type="button" data-tout="0">Rien</button></div>`;
     const appliquer = () => { try { localStorage.setItem('ga.carte.filtres', JSON.stringify(filtres)); } catch (e) { /* préférence non gardée */ } };
     p.querySelectorAll('[data-k]').forEach(c => c.addEventListener('change', () => { const g = groupes[c.dataset.k]; if (c.checked) g.addTo(map); else map.removeLayer(g); filtres[c.dataset.k] = c.checked; appliquer(); }));
@@ -349,7 +362,7 @@
 
   if (L.control && L.control.layers) L.control.layers(null, { 'Fiches CRM': layer, 'Réseau et concurrents': reseau, 'Étude d’implantation': etude }, { position: 'bottomleft', collapsed: true }).addTo(map);
   const css2 = document.createElement('style');
-  css2.textContent = '.ga-obj-sel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 12px system-ui,sans-serif;color:#495057}.ga-obj-sel select{flex:1;min-width:0;height:32px;border:1px solid #ced4da;border-radius:8px;padding:0 8px;font:600 13px system-ui,sans-serif;background:#fff}#ga-obj{padding:0 16px 16px;font:13px system-ui,sans-serif}#ga-obj .muted{color:#868e96}.ga-obj-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.ga-obj-kpi div{border:1px solid #e9ecef;border-radius:10px;padding:8px;text-align:center}.ga-obj-kpi b{display:block;font-size:20px}.ga-obj-kpi span{font-size:11.5px;color:#868e96}.ga-obj-meta{margin-bottom:10px;color:#495057}.ga-obj-list{display:flex;flex-direction:column}.ga-obj-list button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:0;border-bottom:1px solid #f1f3f5;background:none;padding:8px 2px;cursor:pointer;font:inherit}.ga-obj-list button:hover{background:#f8f9fa}.ga-obj-list i{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 8px}.ga-filtres .ga-f-btn{font-size:16px;line-height:30px!important}.ga-f-panel{position:absolute;left:40px;top:0;width:250px;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;padding:10px 12px;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:5px}.ga-f-panel[hidden]{display:none}.ga-f-panel label{display:flex;gap:6px;align-items:center;cursor:pointer}.ga-f-panel .muted{margin-left:auto;color:#868e96;font-size:12px}.ga-f-act{display:flex;gap:6px;margin-top:4px}.ga-f-act button{border:1px solid #ced4da;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer}.ga-fac{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;font:14px/24px system-ui,sans-serif;text-align:center}.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
+  css2.textContent = '.ga-obj-sel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 12px system-ui,sans-serif;color:#495057}.ga-obj-sel select{flex:1;min-width:0;height:32px;border:1px solid #ced4da;border-radius:8px;padding:0 8px;font:600 13px system-ui,sans-serif;background:#fff}#ga-obj{padding:0 16px 16px;font:13px system-ui,sans-serif}#ga-obj .muted{color:#868e96}.ga-obj-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.ga-obj-kpi div{border:1px solid #e9ecef;border-radius:10px;padding:8px;text-align:center}.ga-obj-kpi b{display:block;font-size:20px}.ga-obj-kpi span{font-size:11.5px;color:#868e96}.ga-obj-meta{margin-bottom:10px;color:#495057}.ga-obj-list{display:flex;flex-direction:column}.ga-obj-list button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:0;border-bottom:1px solid #f1f3f5;background:none;padding:8px 2px;cursor:pointer;font:inherit}.ga-obj-list button:hover{background:#f8f9fa}.ga-obj-list i{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 8px}.ga-filtres .ga-f-btn{font-size:16px;line-height:30px!important}.ga-f-panel{position:absolute;left:40px;top:0;width:260px;max-height:calc(100vh - 140px);overflow:auto;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;padding:10px 12px;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:5px}.ga-f-panel[hidden]{display:none}.ga-f-panel label{display:flex;gap:6px;align-items:center;cursor:pointer}.ga-f-panel .muted{margin-left:auto;color:#868e96;font-size:12px}.ga-f-act{display:flex;gap:6px;margin-top:4px}.ga-f-act button{border:1px solid #ced4da;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer}.ga-fac{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;font:14px/24px system-ui,sans-serif;text-align:center}.ga-site{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center}';
   document.head.appendChild(css2);
 
   /* ---- Explorer un secteur : rectangle dessiné sur la carte → étude exécutée sur le serveur ---- */
