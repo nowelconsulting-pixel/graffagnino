@@ -7844,6 +7844,17 @@ GA.sourcingView = (function () {
     return GA.sourcing.demander({ nom: e.nom, centre: p.centre, rayon_km: p.rayon_km, profondeur: p.profondeur || 0,
       typologies: [...new Set([...(p.typologies || []), 'casier', 'distributeur'])] });
   }
+  // Zones conformes de la carte sans exploration aux règles actuelles (en cours, en file ou terminée), les plus prioritaires d'abord.
+  const zonesAExplorer = () => (GA.ZONES || []).filter(z => z.conf && !(st.etudes || []).some(e => explo(e) && e.params.zone_id === z.id && aJour(e) && e.statut !== 'echec'))
+    .sort((a, b) => (a.op || 9) - (b.op || 9) || (b.sc || 0) - (a.sc || 0));
+  async function explorerZones() {
+    const zs = zonesAExplorer();
+    if (!await GA.ui.confirmBox('Explorer les zones de la carte', `Lancer l’exploration de ${zs.length} zone(s) conforme(s) avec les nouvelles règles (casiers à colis, distributeurs installés, stations, supermarchés, parkings) ? Le serveur les traite l’une après l’autre, les plus prioritaires d’abord (quelques minutes par zone) : vous pouvez fermer l’application.`, 'Tout explorer')) return;
+    let ok = 0; const ko = [];
+    for (const z of zs) { try { await GA.exploration.lancerSecteur({ bbox: GA.exploration.bboxZone(z), nom: `Exploration ${z.id} · ${z.nom}`, zone: z, relancer: true }); ok++; } catch (err) { ko.push(z.id + ' : ' + (err.message || err)); } }
+    GA.ui.toast(`${ok} zone(s) en file d’exploration sur le serveur${ko.length ? ' · ' + ko.length + ' impossible(s) : ' + ko[0] : ''}`, ko.length ? 'err' : 'win');
+    renderListe();
+  }
   async function toutMettreAJour() {
     const liste = (st.etudes || []).filter(aMettreAJour);
     if (!await GA.ui.confirmBox('Mettre à jour les études', `Relancer ${liste.length} étude(s) avec les nouvelles règles (casiers à colis, distributeurs installés, stations, supermarchés) ? Les anciennes restent consultables : supprimez-les ensuite si vous le souhaitez. Le serveur les traite l’une après l’autre.`, 'Tout mettre à jour')) return;
@@ -7860,11 +7871,12 @@ GA.sourcingView = (function () {
     if (s !== seq || !root) return;
     const me = GA.auth.current();
     root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude d’implantation identifie les emplacements susceptibles d’accueillir un distributeur sur un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs. Elle s’exécute sur le serveur : vous pouvez fermer l’application pendant le calcul.</span>
-        <span class="grow"></span>${st.etudes.filter(aMettreAJour).length ? `<button class="btn" id="et-maj">Tout mettre à jour (${st.etudes.filter(aMettreAJour).length})</button>` : ''}<button class="btn primary" id="et-new">Nouvelle étude</button></div>
+        <span class="grow"></span>${st.etudes.filter(aMettreAJour).length ? `<button class="btn" id="et-maj">Tout mettre à jour (${st.etudes.filter(aMettreAJour).length})</button>` : ''}${zonesAExplorer().length ? `<button class="btn" id="et-zones" title="Explore toutes les zones conformes de la carte qui n’ont pas encore d’exploration aux règles actuelles">Explorer les zones de la carte (${zonesAExplorer().length})</button>` : ''}<button class="btn primary" id="et-new">Nouvelle étude</button></div>
       ${st.etudes.length ? `<div class="etudes">${st.etudes.map(e => carte(e, me)).join('')}</div>`
         : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire. Elle s’exécute sur le serveur, en quelques minutes, puis environ une minute par emplacement analysé en détail.</p></div>'}`;
     $('#et-new', root).addEventListener('click', assistant);
     const tm = $('#et-maj', root); if (tm) tm.addEventListener('click', toutMettreAJour);
+    const tz = $('#et-zones', root); if (tz) tz.addEventListener('click', explorerZones);
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
       const ex = st.etudes.find(e => e.id === id);
