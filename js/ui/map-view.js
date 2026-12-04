@@ -36,9 +36,22 @@ GA.mapView = (function () {
       const st = doc.createElement('style');
       st.id = 'ga-ajustements';
       st.textContent = '#side header > h1{display:none}' +
-        // Téléphone : la carte prend plus de place que le panneau des zones.
-        '@media (max-width:760px){#side{height:34%!important}#status{display:none}}';
+        // Boutons de calques : l'image de Leaflet manque dans le dossier de la carte, on dessine l'icône.
+        '.leaflet-control-layers-toggle{background-image:none!important;display:flex!important;align-items:center;justify-content:center;font-size:20px}.leaflet-control-layers-toggle::after{content:"🗂"}' +
+        '#ga-zones{display:none}' +
+        // Téléphone : carte plein écran ; le panneau des 57 zones s'ouvre en volet par le bouton « Zones ».
+        '@media (max-width:760px){#side{display:none}#status{display:none}.leaflet-top.leaflet-right{top:auto;bottom:96px}.leaflet-control-scale{display:none}' +
+        'body.ga-side #side{display:block;position:fixed;left:0;right:0;bottom:0;width:100%!important;height:62%!important;z-index:1500;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005}' +
+        '#ga-zones{display:block;position:fixed;z-index:1600;left:50%;transform:translateX(-50%);bottom:14px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#263F1F;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 10px #0004}' +
+        'body.ga-side #ga-zones{bottom:calc(62% + 8px)}' +
+        '.leaflet-popup-content{width:calc(100vw - 64px)!important;max-width:400px;max-height:45vh;overflow:auto;overflow-wrap:anywhere}}';
       doc.head.appendChild(st);
+      const zb = doc.createElement('button');
+      zb.id = 'ga-zones'; zb.type = 'button'; zb.textContent = '☰ Les 57 zones';
+      zb.addEventListener('click', () => { const on = doc.body.classList.toggle('ga-side'); zb.textContent = on ? '✕ Fermer la liste' : '☰ Les 57 zones'; });
+      doc.body.appendChild(zb);
+      // Une zone touchée dans la liste : le volet se referme pour laisser voir la zone sur la carte.
+      doc.getElementById('side').addEventListener('click', e => { if (e.target.closest('.row') && doc.body.classList.contains('ga-side')) zb.click(); });
       // Recherche, ajout d'emplacements et fiches CRM sur la carte (js/ui/carte-ajouts.js).
       // Chargés dans l'ordre : carte-crm.js s'appuie sur la barre et les calques créés par carte-ajouts.js.
       ['js/ui/carte-ajouts.js', 'js/ui/carte-crm.js'].forEach(src => {

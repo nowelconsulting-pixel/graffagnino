@@ -12,12 +12,16 @@
   const GA = window.parent && window.parent.GA;
   if (!GA || typeof map === 'undefined') return;
   const GEO = 'https://data.geopf.fr/geocodage';
+  // La taille du cadre change quand l'application masque le panneau des zones (téléphone) : Leaflet doit le savoir.
+  setTimeout(() => map.invalidateSize(), 0);
+  // Téléphone : une fiche ouverte sur la carte se place sous la barre d'outils et au-dessus des boutons du bas.
+  if (window.innerWidth <= 760) Object.assign(L.Popup.prototype.options, { autoPanPaddingTopLeft: L.point(10, 120), autoPanPaddingBottomRight: L.point(10, 70) });
   const esc = GA.ui.esc;
 
   /* ---- Styles ---- */
   const css = document.createElement('style');
   css.textContent = `
-  .ga-bar{position:absolute;z-index:1001;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;width:min(520px,calc(100% - 120px));font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .ga-bar{position:absolute;z-index:1001;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;width:min(820px,calc(100% - 120px));font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .ga-search{position:relative;flex:1}
   .ga-search input{width:100%;box-sizing:border-box;height:36px;border:1px solid #c9ced6;border-radius:8px;padding:0 12px;font-size:14px;box-shadow:0 2px 8px #0002;background:#fff}
   .ga-sugg{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid #c9ced6;border-radius:8px;box-shadow:0 6px 18px #0003;overflow:hidden}
@@ -276,7 +280,7 @@
     .ga-sect button.p{background:#2c5e24;border-color:#2c5e24;color:#fff;flex:1 1 100%}.ga-sect .r button:not(.p){flex:1}.ga-sect button:disabled{opacity:.5;cursor:not-allowed}
     .ga-coin{width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important;border-radius:50%;background:#fff;border:3px solid #2c5e24;box-shadow:0 1px 4px #0006;cursor:grab}
     .leaflet-container.ga-dessin{cursor:crosshair}.ga-add.sect{background:#7a4b00}.ga-add.sect.on{background:#f08c00}
-    @media (max-width:760px){.ga-bar{flex-wrap:wrap;row-gap:6px}.ga-bar .ga-search{flex:1 1 100%}.ga-add{flex:1 1 auto}.ga-add.sect .t{display:none}.ga-sect{bottom:70px}}`;
+    @media (max-width:760px){.ga-bar{flex-wrap:wrap;row-gap:6px}.ga-bar .ga-search{flex:1 1 120px;min-width:0}.ga-add{flex:0 0 auto;height:34px;padding:0 10px;font-size:12px}.ga-add.sect .t{display:none}.ga-sect{bottom:70px}}`;
     document.head.appendChild(st2);
     const btn = document.createElement('button');
     btn.className = 'ga-add sect'; btn.type = 'button'; btn.innerHTML = '▭<span class="t"> Explorer un secteur</span>'; btn.setAttribute('aria-label', 'Explorer un secteur');
