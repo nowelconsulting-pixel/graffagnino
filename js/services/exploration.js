@@ -473,7 +473,19 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
     return { etude: e, reutilisee: false };
   }
 
-  return { explorerZone, bboxZone, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
+  /* ---------- Zones écartées (parametres, clé zones_ecartees ; écriture ouverte aux utilisateurs actifs par 010) ----------
+     Partagé par la carte et l'écran d'étude : les écouteurs redessinent la carte quand l'étude écarte une zone. */
+  const ecartees = { v: null, ecoute: new Set(),
+    async liste() { if (!this.v) this.v = (await GA.repo.getParametre('zones_ecartees').catch(() => null)) || {}; return this.v; },
+    async basculer(id) {
+      this.v = null; const v = Object.assign({}, await this.liste());
+      if (v[id]) delete v[id]; else v[id] = { le: new Date().toISOString(), par: (GA.auth.current() || {}).nom || '' };
+      await GA.repo.setParametre('zones_ecartees', v); this.v = v;
+      this.ecoute.forEach(f => { try { f(v); } catch (e) { this.ecoute.delete(f); } });   // carte fermée : écouteur retiré
+      return !!v[id];
+    } };
+
+  return { zonesEcartees: ecartees, explorerZone, bboxZone, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
     // Briques partagées avec le moteur serveur des secteurs (exploration-moteur.js) et la carte
     requete, verifier, enregistrerLieux, distribUtile, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
 })();

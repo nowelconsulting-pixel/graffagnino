@@ -129,7 +129,8 @@ GA.explorationView = (function () {
       <header class="ex-top"><button class="icon-btn" data-fermer aria-label="Fermer l’exploration">✕</button>
         <div class="ex-tt"><span class="eyebrow">${st.mode === 'etude' ? 'Exploration de secteur' : 'Explorer cette zone'}</span><b>${esc(z.nom)}</b><span class="muted small">${esc(z.com || '')}${st.mode === 'etude' ? '' : ' · rayon ' + X().RAYON + ' m'}</span></div>
         <div class="ex-etat" id="ex-etat" role="status" aria-live="polite"></div>
-        <button class="btn ghost" id="ex-relancer" hidden>Relancer l’exploration</button></header>
+        <button class="btn ghost" id="ex-relancer" hidden>Relancer l’exploration</button>
+        ${GA.ZONES.some(x => x.id === z.id) ? '<button class="btn ghost" id="ex-ecarter" title="Rien d’intéressant : la zone est grisée sur la carte">Écarter cette zone</button>' : ''}</header>
       <div class="ex-vues" role="tablist" aria-label="Affichage"><button role="tab" data-vue="liste" class="on">Liste</button><button role="tab" data-vue="carte">Carte</button></div>
       <div class="ex-body"><section class="ex-panneau" id="ex-panneau" aria-label="Micro-emplacements"></section>
         <div class="ex-carte"><div id="ex-map" aria-label="Carte des micro-emplacements"></div>
@@ -140,6 +141,17 @@ GA.explorationView = (function () {
       if (!await GA.ui.confirmBox('Relancer l’exploration', 'Interroger à nouveau les sources pour cette zone ? L’exploration actuelle et vos décisions restent enregistrées.', 'Relancer')) return;
       ouvrir(st.zone.id, { relancer: true });
     });
+    const ec = ov.querySelector('#ex-ecarter');
+    if (ec) {
+      const Z = X().zonesEcartees, zid = st.zone.id, lib = v => { ec.textContent = v ? 'Réintégrer la zone' : 'Écarter cette zone'; };
+      Z.liste().then(v => lib(v[zid]));
+      ec.addEventListener('click', async () => {
+        ec.disabled = true;
+        const r = await run(() => Z.basculer(zid));
+        ec.disabled = false; if (r == null) return;
+        lib(r); GA.ui.toast(r ? 'Zone ' + zid + ' écartée : grisée sur la carte' : 'Zone ' + zid + ' réintégrée');
+      });
+    }
     ov.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => {
       st.vue = b.dataset.vue; ov.querySelectorAll('[data-vue]').forEach(x => x.classList.toggle('on', x === b));
       ov.querySelector('.ex-body').dataset.vue = st.vue; if (carte) setTimeout(() => carte.invalidateSize(), 50);

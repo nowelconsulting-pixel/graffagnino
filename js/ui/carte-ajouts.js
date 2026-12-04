@@ -524,21 +524,17 @@
     el.appendChild(b);
     // Écarter la zone : rien d'intéressant après inspection. Grisée sur la carte et dans la liste, masquable par 🎯.
     const ec = document.createElement('button'); ec.className = 'ga-explo ga-ec-btn'; ec.type = 'button';
-    const admin = GA.perm.isAdmin(GA.auth.current());
     ec.textContent = ecartees[id] ? 'Réintégrer la zone' : 'Écarter cette zone';
-    if (!admin) { ec.disabled = true; ec.title = 'Réservé aux administrateurs'; }
     if (ecartees[id]) { const n = document.createElement('div'); n.className = 'ga-ec-note'; n.textContent = 'Zone écartée le ' + new Date(ecartees[id].le).toLocaleDateString('fr-FR') + (ecartees[id].par ? ' par ' + ecartees[id].par : ''); el.appendChild(n); }
     ec.onclick = async () => {
       ec.disabled = true;
-      const v = Object.assign({}, ecartees);
-      if (v[id]) delete v[id]; else v[id] = { le: new Date().toISOString(), par: (GA.auth.current() || {}).nom || '' };
-      try { await GA.repo.setParametre('zones_ecartees', v); } catch (err) { GA.ui.toast('Enregistrement impossible : ' + err.message, 'err'); ec.disabled = false; return; }
-      ecartees = v; map.closePopup(); marquerEcartees(); GA.ui.toast(v[id] ? 'Zone ' + id + ' écartée' : 'Zone ' + id + ' réintégrée');
+      let r; try { r = await GA.exploration.zonesEcartees.basculer(id); } catch (err) { GA.ui.toast('Enregistrement impossible : ' + err.message, 'err'); ec.disabled = false; return; }
+      map.closePopup(); GA.ui.toast(r ? 'Zone ' + id + ' écartée' : 'Zone ' + id + ' réintégrée');
     };
     el.appendChild(ec); e.popup._updateLayout(); e.popup._updatePosition();
   });
 
-  /* ---- Zones écartées (table parametres, clé zones_ecartees) : la carte verrouillée redessine zones et liste à chaque
+  /* ---- Zones écartées (GA.exploration.zonesEcartees, table parametres) : la carte verrouillée redessine zones et liste à chaque
      filtre, on repasse donc derrière elle à chaque changement de la liste. ---- */
   function marquerEcartees() {
     if (typeof markers === 'undefined') return;
@@ -549,7 +545,10 @@
     document.querySelectorAll('#side .row[data-id]').forEach(r => { const off = !!ecartees[r.dataset.id]; r.classList.toggle('ga-ecartee', off); r.hidden = off && !voirEcartees; });
   }
   ['list', 'best'].forEach(k => { const n = document.getElementById(k); if (n) new MutationObserver(() => marquerEcartees()).observe(n, { childList: true }); });
-  GA.repo.getParametre('zones_ecartees').then(v => { ecartees = v || {}; marquerEcartees(); majFiltres(); }).catch(() => { /* paramètre absent : aucune zone écartée */ });
+  // Même liste que l'écran d'étude : une zone écartée depuis l'étude se grise ici aussitôt.
+  const majEcartees = v => { ecartees = v || {}; if (typeof window.refresh === 'function') window.refresh(); else marquerEcartees(); majFiltres(); };
+  GA.exploration.zonesEcartees.liste().then(majEcartees);
+  GA.exploration.zonesEcartees.ecoute.add(majEcartees);
   const css3 = document.createElement('style');
   css3.textContent = '#side .row.ga-ecartee{opacity:.45}#side .row.ga-ecartee .nm{text-decoration:line-through}#side .row.ga-ecartee .id::after{content:" ✕";color:#868e96}.ga-ec-btn{background:#fff!important;color:#495057!important;border:1px solid #ced4da!important}.ga-ec-note{margin-top:6px;color:#868e96;font-size:12px}';
   document.head.appendChild(css3);
