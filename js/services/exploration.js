@@ -474,5 +474,5 @@ nwr["vending"~"pizza"]${bb ? pz(bb) : `(around:1200,${lat},${lon})`};
 
   return { explorerZone, bboxZone, existante, charger, dimensions, verifications, construire, enrichirLocal, CERT, NATURES, RAYON, VALIDITE_J, VERSION,
     // Briques partagées avec le moteur serveur des secteurs (exploration-moteur.js) et la carte
-    requete, verifier, enregistrerLieux, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
+    requete, verifier, enregistrerLieux, distribUtile, sauver, laboRef, laboPour, lancerSecteur, aireBbox, SECTEUR_MAX_M2 };
 })();

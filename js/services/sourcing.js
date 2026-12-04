@@ -21,7 +21,7 @@ GA.sourcing = (function () {
   const APICARTO = 'https://apicarto.ign.fr/api/cadastre/parcelle';
   const GEO = 'https://geo.api.gouv.fr/communes';
   const REVERSE = 'https://data.geopf.fr/geocodage/reverse';
-  const VERSION = 1;
+  const VERSION = 2;   // 2 : casiers à colis et distributeurs déjà installés
 
   const OSM = {
     supermarche: ['nwr["shop"~"^(supermarket|hypermarket)$"]'],
@@ -31,14 +31,19 @@ GA.sourcing = (function () {
     parking: ['nwr["amenity"="parking"]["capacity"]', 'nwr["amenity"="parking"]["parking"~"multi-storey|underground"]', 'nwr["amenity"="parking"]["park_ride"~"yes|bus|train"]'],
     loisirs: ['nwr["leisure"~"^(sports_centre|stadium|water_park|ice_rink|bowling_alley)$"]["name"]', 'nwr["amenity"~"^(cinema|theatre)$"]'],
     hotel: ['nwr["tourism"~"^(hotel|motel|camp_site)$"]'],
+    casier: ['nwr["amenity"="parcel_locker"]', 'nwr["amenity"="vending_machine"]["vending"~"parcel|locker"]'],
+    distributeur: ['nwr["amenity"="vending_machine"]["vending"]'],
   };
   const NAF_EXPLOITANT = {
     supermarche: /^47\.1/, station: /^47\.30/, gare: /^(49\.10|52\.21)/, commercial: /^(68\.|47\.)/,
-    parking: /^52\.21/, loisirs: /^(93\.|59\.14|90\.)/, hotel: /^55\./,
+    parking: /^52\.21/, loisirs: /^(93\.|59\.14|90\.)/, hotel: /^55\./, casier: /^(53\.|82\.92)/, distributeur: /^(10\.|01\.|47\.)/,
   };
 
   /* ---------------- Détection ---------------- */
   function typoDe(t) {
+    if (t.amenity === 'parcel_locker' || (t.amenity === 'vending_machine' && /parcel|locker|colis/i.test(t.vending || ''))) return 'casier';
+    // Même tri que l'exploration : pain, ferme, œufs… oui ; boissons, snacks, pizza non.
+    if (t.amenity === 'vending_machine') return GA.exploration && GA.exploration.distribUtile(t.vending) ? 'distributeur' : null;
     if (/^(supermarket|hypermarket)$/.test(t.shop)) return 'supermarche';
     if (t.amenity === 'fuel') return 'station';
     if (/^(station|halt)$/.test(t.railway)) return 'gare';
@@ -117,7 +122,7 @@ GA.sourcing = (function () {
     list.sort((a, b) => rang[a.preuve] - rang[b.preuve]);
     const out = [];
     for (const l of list) {
-      const seuil = l.typologie === 'gare' ? 300 : l.typologie === 'commercial' ? 250 : 120;
+      const seuil = l.typologie === 'gare' ? 300 : l.typologie === 'commercial' ? 250 : /^(casier|distributeur)$/.test(l.typologie) ? 25 : 120;   // deux casiers de marques différentes côte à côte restent deux emplacements
       const x = out.find(o => o.typologie === l.typologie && dist(o.lat, o.lon, l.lat, l.lon) < seuil);
       if (!x) { out.push(Object.assign({}, l, { sources: l.sources.slice(), infos: Object.assign({}, l.infos) })); continue; }
       x.sources.push(...l.sources); Object.assign(x.infos, l.infos, x.infos);
@@ -397,7 +402,7 @@ GA.sourcing = (function () {
     return p;
   }
 
-  return { demander, reveiller, pause, reprendre, etudeParId, listeEtudes, chargerEtude, decider, analyserLieu, supprimerEtude, acteursDe, identifierActeurs, creerDossier,
+  return { VERSION, demander, reveiller, pause, reprendre, etudeParId, listeEtudes, chargerEtude, decider, analyserLieu, supprimerEtude, acteursDe, identifierActeurs, creerDossier,
     // Briques utilisées par le moteur d'exécution serveur (etude-moteur.js)
     dimensions, raison, logistique, labos, fusionner, prescore, fluxPropre, typoDe, nomOsm, adresseOsm, detecterCarburants, detecterLocaux, anterieures,
     dist, OSM, VERSION, REVERSE };

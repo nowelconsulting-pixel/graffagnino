@@ -69,7 +69,29 @@ GA.sourcingView = (function () {
       ${e.statut === 'terminee' && e.termine_le ? `<div class="small muted">Terminée à ${heure(e.termine_le)}${e.demarre_le ? ' · durée ' + Math.max(1, Math.round((new Date(e.termine_le) - new Date(e.demarre_le)) / 60000)) + ' min' : ''}</div>` : ''}
       <div class="ec-a"><button class="btn" data-open>${e.statut === 'terminee' ? 'Ouvrir' : 'Voir les résultats déjà obtenus'}</button>
         ${encours ? '<button class="btn ghost" data-pause>Mettre en pause</button>' : ''}${e.statut === 'pause' || e.statut === 'echec' ? '<button class="btn" data-reprendre>Reprendre</button>' : ''}
+        ${aMettreAJour(e) ? '<button class="btn" data-maj title="Relance l’étude sur le même territoire avec les règles actuelles : casiers à colis, distributeurs installés…">Mettre à jour (nouvelles règles)</button>' : ''}
         ${GA.perm.isAdmin(me) || e.created_by === me.id ? '<button class="btn ghost" data-del>Supprimer</button>' : ''}</div></div>`;
+  }
+  /* ---------- Mise à jour avec les règles de sourcing actuelles ---------- */
+  const explo = e => (e.params || {}).type === 'exploration';
+  const aJour = e => explo(e) ? (e.params || {}).version === GA.exploration.VERSION : ((e.params || {}).version || 1) >= GA.sourcing.VERSION;
+  const memeTerritoire = (a, b) => explo(a) === explo(b) && (explo(a) ? a.params.cle === b.params.cle
+    : !!(a.params.centre && b.params.centre) && a.params.centre.lat === b.params.centre.lat && a.params.centre.lon === b.params.centre.lon && a.params.rayon_km === b.params.rayon_km);
+  // Étude faite avec d'anciennes règles, terminée ou arrêtée, et pas déjà refaite.
+  const aMettreAJour = e => !aJour(e) && ['terminee', 'echec', 'pause'].includes(e.statut) && !(st.etudes || []).some(x => x !== e && aJour(x) && memeTerritoire(x, e));
+  function regenerer(e) {
+    const p = e.params || {};
+    if (explo(e)) return GA.exploration.lancerSecteur({ bbox: p.bbox, nom: e.nom, zone: p.zone_id ? (GA.ZONES || []).find(z => z.id === p.zone_id) || { id: p.zone_id, nom: p.zone_nom || '' } : null, relancer: true });
+    return GA.sourcing.demander({ nom: e.nom, centre: p.centre, rayon_km: p.rayon_km, profondeur: p.profondeur || 0,
+      typologies: [...new Set([...(p.typologies || []), 'casier', 'distributeur'])] });
+  }
+  async function toutMettreAJour() {
+    const liste = (st.etudes || []).filter(aMettreAJour);
+    if (!await GA.ui.confirmBox('Mettre à jour les études', `Relancer ${liste.length} étude(s) avec les nouvelles règles (casiers à colis, distributeurs installés, stations, supermarchés) ? Les anciennes restent consultables : supprimez-les ensuite si vous le souhaitez. Le serveur les traite l’une après l’autre.`, 'Tout mettre à jour')) return;
+    let ok = 0; const ko = [];
+    for (const e of liste) { try { await regenerer(e); ok++; } catch (err) { ko.push(e.nom + ' : ' + (err.message || err)); } }
+    GA.ui.toast(`${ok} étude(s) relancée(s) sur le serveur${ko.length ? ' · ' + ko.length + ' impossible(s) : ' + ko[0] : ''}`, ko.length ? 'err' : 'win');
+    renderListe();
   }
 
   let seq = 0;   // évite qu'un chargement lent écrase un écran ouvert entre-temps
@@ -79,16 +101,18 @@ GA.sourcingView = (function () {
     if (s !== seq || !root) return;
     const me = GA.auth.current();
     root.innerHTML = `<div class="opp-tools"><span class="muted">Une étude d’implantation identifie les emplacements susceptibles d’accueillir un distributeur sur un territoire (supermarchés, stations, gares, parkings…), les pré-classe, puis analyse en détail les meilleurs. Elle s’exécute sur le serveur : vous pouvez fermer l’application pendant le calcul.</span>
-        <span class="grow"></span><button class="btn primary" id="et-new">Nouvelle étude</button></div>
+        <span class="grow"></span>${st.etudes.filter(aMettreAJour).length ? `<button class="btn" id="et-maj">Tout mettre à jour (${st.etudes.filter(aMettreAJour).length})</button>` : ''}<button class="btn primary" id="et-new">Nouvelle étude</button></div>
       ${st.etudes.length ? `<div class="etudes">${st.etudes.map(e => carte(e, me)).join('')}</div>`
         : '<div class="empty-state"><p>Aucune étude pour l’instant.</p><p class="muted">Lancez une première étude autour du laboratoire. Elle s’exécute sur le serveur, en quelques minutes, puis environ une minute par emplacement analysé en détail.</p></div>'}`;
     $('#et-new', root).addEventListener('click', assistant);
+    const tm = $('#et-maj', root); if (tm) tm.addEventListener('click', toutMettreAJour);
     $$('.etude-card', root).forEach(c => {
       const id = c.dataset.id;
       const ex = st.etudes.find(e => e.id === id);
       $('[data-open]', c).addEventListener('click', () => ex && ex.params && ex.params.type === 'exploration'
         ? GA.explorationView.ouvrirEtude(id) : ouvrir(id));
       const pz = $('[data-pause]', c); if (pz) pz.addEventListener('click', async () => { if (await run(() => GA.sourcing.pause(id), 'Étude mise en pause : elle s’arrête après l’étape en cours')) renderListe(); });
+      const mj = $('[data-maj]', c); if (mj) mj.addEventListener('click', async () => { if (ex && await run(() => regenerer(ex).then(() => true), 'Étude relancée avec les nouvelles règles : suivez-la dans la liste')) renderListe(); });
       const rp = $('[data-reprendre]', c); if (rp) rp.addEventListener('click', async () => { if (await run(() => GA.sourcing.reprendre(id), 'Étude remise en file : le serveur la reprend là où elle s’est arrêtée')) renderListe(); });
       const d = $('[data-del]', c); if (d) d.addEventListener('click', async () => {
         if (!await GA.ui.confirmBox('Supprimer l’étude', 'Supprimer cette étude et ses décisions ? Les emplacements restent dans le référentiel et les opportunités CRM déjà créées ne sont pas touchées.', 'Supprimer', true)) return;
