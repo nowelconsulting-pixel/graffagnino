@@ -11,7 +11,8 @@ GA.createSupabaseRepository = function (client) {
     'montant_unite', 'electricite', 'emplacement_precis', 'conditions_particulieres', 'typologie'];
   // Colonnes date, identifiant ou nombre : une valeur vide est enregistrée comme null.
   const NULLABLES = ['date_relance', 'zone_id', 'responsable_id', 'reexamen_le', 'date_accord', 'date_signature', 'date_installation',
-    'secteur_id', 'objectif_id', 'lieu_id', 'motif_abandon', 'statut_avant_abandon', 'montant', 'duree_mois'];
+    'secteur_id', 'objectif_id', 'lieu_id', 'motif_abandon', 'statut_avant_abandon', 'montant', 'duree_mois',
+    'motif_perte', 'volume_semaine', 'prix_unitaire_ht', 'logistique', 'date_degustation', 'date_premiere_commande'];   // + B2B (011)
   const PROFIL = ['nom', 'fonction', 'telephone', 'role', 'actif'];
   const BUCKET = 'documents';
   const MOTEUR_ABSENT = 'Moteur de score pas encore activé : exécutez supabase/004_moteur.sql dans Supabase.';
@@ -39,6 +40,7 @@ GA.createSupabaseRepository = function (client) {
     if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Connexion au serveur impossible. Vérifiez votre connexion internet.';
     if (/jwt expired|invalid jwt/i.test(m)) return 'Votre session a expiré : reconnectez-vous.';
     if (/'(analyse|terrain_\w+)' column|column .*\b(analyse|terrain_\w+)\b/i.test(m)) return 'Moteur de score pas encore activé : exécutez supabase/004_moteur.sql dans Supabase.';
+    if (/b2b_(comptes|echanges)/.test(m) && /could not find the table|does not exist|schema cache/i.test(m)) return GA.B2B_ABSENT;
     if (/could not find the table|relation .* does not exist|schema cache/i.test(m)) return 'Base de données à mettre à jour : exécutez supabase/006_v2_crm_sourcing.sql dans Supabase.';
     if (/prospects_abandon_motif/.test(m)) return 'Choisissez un motif d’abandon.';
     if (/contacts_un_principal/.test(m)) return 'Il y a déjà un contact principal sur cette fiche.';

@@ -122,6 +122,32 @@ GA.TYPES_ECHANGE = [
   { key: 'proposition', label: 'Proposition', icon: '€' },
 ];
 
+// Section B2B restaurateurs (pizzas en marque blanche) : listes identiques aux contraintes de supabase/011_b2b.sql.
+GA.B2B_STATUTS = [
+  { key: 'interesse',             label: 'Intéressé',                court: 'Intéressé',   color: '#8a94a0', ordre: 1, ouvert: true },
+  { key: 'degustation_a_prevoir', label: 'Dégustation à organiser',  court: 'Dégustation', color: '#7d6bd6', ordre: 2, ouvert: true },
+  { key: 'degustation_faite',     label: 'Dégustation faite',        court: 'Dégusté',     color: '#2f8fc4', ordre: 3, ouvert: true },
+  { key: 'proposition',           label: 'Proposition envoyée',      court: 'Proposition', color: '#2f6fd8', ordre: 4, ouvert: true },
+  { key: 'negociation',           label: 'Négociation',              court: 'Négociation', color: '#e07a1f', ordre: 5, ouvert: true },
+  { key: 'commande_test',         label: 'Commande test',            court: 'Test',        color: '#c79100', ordre: 6, ouvert: true },
+  { key: 'client',                label: 'Client actif',             court: 'Client',      color: '#1e6b34', ordre: 7, ouvert: false },
+  { key: 'perdu',                 label: 'Sans suite',               court: 'Sans suite',  color: '#8a8f98', ordre: 8, ouvert: false },
+];
+GA.B2B_TYPES = [
+  { key: 'pizzeria', label: 'Pizzeria' }, { key: 'restaurant', label: 'Restaurant' }, { key: 'brasserie', label: 'Brasserie / bar' },
+  { key: 'snack', label: 'Snack / restauration rapide' }, { key: 'hotel', label: 'Hôtel' }, { key: 'traiteur', label: 'Traiteur / événementiel' },
+  { key: 'collective', label: 'Restauration collective' }, { key: 'autre', label: 'Autre' },
+];
+GA.B2B_MOTIFS_PERTE = [
+  { key: 'prix', label: 'Prix' }, { key: 'qualite', label: 'Qualité ou goût' }, { key: 'volume', label: 'Volume trop faible' },
+  { key: 'logistique', label: 'Logistique ou livraison impossible' }, { key: 'fournisseur', label: 'Fournisseur actuel conservé' },
+  { key: 'sans_reponse', label: 'Sans réponse' }, { key: 'autre', label: 'Autre' },
+];
+GA.B2B_ABSENT = 'Section B2B pas encore activée : exécutez supabase/011_b2b.sql dans Supabase.';
+GA.B2B_LOGISTIQUE = [
+  { key: 'livraison', label: 'Livraison par Graffagnino' }, { key: 'retrait_labo', label: 'Retrait au laboratoire' }, { key: 'a_definir', label: 'À définir' },
+];
+
 GA.ROLES = [
   { key: 'admin', label: 'Administrateur' },
   { key: 'user',  label: 'Utilisateur' },
