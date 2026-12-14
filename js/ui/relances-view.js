@@ -26,6 +26,25 @@ GA.relancesView = (function () {
     };
   }
 
+  // Relances B2B échues ou du jour (supabase/011_b2b.sql) : liste à part, le calcul des emplacements ne change pas.
+  function b2bDues(seulMoi) {
+    const today = GA.svc.today(), me = GA.auth.current();
+    return GA.store.b2b.filter(c => GA.b2b.estOuvert(c) && c.date_relance && c.date_relance <= today && (!seulMoi || c.responsable_id === me.id))
+      .sort((a, b) => a.date_relance.localeCompare(b.date_relance) || a.nom.localeCompare(b.nom));
+  }
+  function b2bSection(list) {
+    if (!list.length) return '';
+    const today = GA.svc.today();
+    return `<section class="rel-sec retard"><h2>Restaurateurs B2B à relancer <span class="kcount">${list.length}</span></h2>${list.map(c => {
+      const u = userById(c.responsable_id), s = GA.b2b.etape(c.statut);
+      return `<div class="rel-row" data-b2b="${esc(c.id)}" tabindex="0"><div class="rel-main">
+        <div class="rel-t"><b>${esc(c.nom)}</b> <span class="tag">B2B</span> <span class="pill" style="--c:${s.color}">${esc(s.label)}</span></div>
+        <div class="rel-n">${c.prochaine_action ? esc(c.prochaine_action) : '<span class="muted">Prochaine étape à définir</span>'}</div>
+        <div class="rel-m">${c.date_relance < today ? `<span class="late">Prévu ${late(c.date_relance)} (${fmtDate(c.date_relance)})</span>` : 'Aujourd’hui'} · ${avatar(u, 'sm')} ${u ? esc(u.nom) : '<span class="muted">Non attribué</span>'}${c.commune ? ' · ' + esc(c.commune) : ''}</div>
+      </div></div>`;
+    }).join('')}</section>`;
+  }
+
   function late(d) {
     const n = Math.round((new Date(GA.svc.today() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
     return n === 1 ? 'hier' : 'il y a ' + n + ' jours';
@@ -55,12 +74,14 @@ GA.relancesView = (function () {
     if (!who) who = GA.store.prospects.some(p => p.responsable_id === GA.auth.current().id) ? 'me' : 'all';
     $$('#rel-who button').forEach(b => b.classList.toggle('on', b.dataset.who === who));
     const g = groups();
-    const n = g.retard.length + g.jour.length;
+    const b2b = b2bDues(who === 'me');
+    const n = g.retard.length + g.jour.length + b2b.length;
     $('#rel-count').textContent = n ? `${n} action${n > 1 ? 's' : ''} à mener aujourd’hui` : 'Tout est à jour pour aujourd’hui 👌';
     const nAppels = GA.appel.candidats().length;
     $('#rel-body').innerHTML = (nAppels > 1 ? `<div class="rel-serie"><div><b>Enchaîner quelques appels</b><span class="muted small">${Math.min(3, nAppels)} prêts, les plus utiles d’abord · vous pouvez vous arrêter à tout moment</span></div><button class="btn primary" id="rel-serie">📞 Commencer</button></div>` : '') +
       section('Aujourd’hui', g.jour, 'jour', 'Rien de prévu aujourd’hui : profitez-en pour prendre de l’avance.') +
       section('À relancer', g.retard, 'retard', 'Toutes les relances sont à jour.') +
+      b2bSection(b2b) +
       section('Dossiers en pause à reprendre', g.bloques, 'bloques', '') +
       section('Prochaine étape à définir', g.sansAction, 'sansAction', '') +
       section('7 prochains jours', g.semaine, 'semaine', 'Rien de prévu cette semaine.') +
@@ -72,11 +93,15 @@ GA.relancesView = (function () {
 
   // La fiche s'ouvre dans un panneau à droite de la liste, sans quitter « À faire ».
   function ouvrirFiche(id) {
-    const ids = [...new Set($$('#rel-body .rel-row').map(r => r.dataset.id))];
+    const ids = [...new Set($$('#rel-body .rel-row[data-id]').map(r => r.dataset.id))];
     GA.panel.open(id, { liste: ids });
   }
   function bind() {
-    $$('#rel-body .rel-row').forEach(r => {
+    $$('#rel-body .rel-row[data-b2b]').forEach(r => {
+      r.addEventListener('click', () => GA.app.openB2b(r.dataset.b2b));
+      r.addEventListener('keydown', e => { if (e.key === 'Enter') GA.app.openB2b(r.dataset.b2b); });
+    });
+    $$('#rel-body .rel-row[data-id]').forEach(r => {
       const p = GA.store.prospects.find(x => x.id === r.dataset.id);
       r.addEventListener('click', e => { if (!e.target.closest('button')) ouvrirFiche(p.id); });
       r.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button')) ouvrirFiche(p.id); });
@@ -126,7 +151,8 @@ GA.relancesView = (function () {
     const el = $('#nav-relances'); const me = GA.auth.current(); if (!el || !me) return;
     const today = GA.svc.today();
     const n = GA.store.prospects.filter(p => ouvert(p) && p.responsable_id === me.id && ((!p.bloque && p.date_relance && p.date_relance <= today) || GA.pipe.aReexaminer(p))).length;
-    el.textContent = n; el.hidden = !n;
+    const total = n + b2bDues(true).length;
+    el.textContent = total; el.hidden = !total;
   }
 
   return {

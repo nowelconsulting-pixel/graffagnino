@@ -27,6 +27,7 @@
       <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="nl">Carte</span></a>
       <a href="#opp" data-route="opp" data-short="Trouver"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span><span class="nl">Trouver</span></a>
       <a href="#crm" data-route="crm" data-short="Pipeline"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span class="nl">Pipeline</span></a>
+      <a href="#b2b" data-route="b2b" data-short="B2B"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18"/><path d="M5 10V6l7-3 7 3v4"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><span class="nl">B2B</span></a>
       <a href="#relances" data-route="relances" data-short="À faire"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="nl">À faire</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
       <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><span class="nl">Administration</span></a>
     </nav>
@@ -59,6 +60,16 @@
     <div id="opp-body" hidden></div>
   </section>
 
+  <section id="view-b2b" class="view page" hidden>
+    <div class="page-h">
+      <div><h1>B2B restaurateurs</h1><span class="muted" id="b2b-count"></span></div>
+      <span class="grow"></span>
+      <div class="seg" id="b2b-mode" role="group" aria-label="Affichage"><button data-mode="table">Tableau</button><button data-mode="kanban">Kanban</button></div>
+      <button class="btn primary" id="b2b-new">+ Nouveau restaurateur</button>
+    </div>
+    <div id="b2b-body"></div>
+  </section>
+
   <section id="view-relances" class="view page" hidden>
     <div class="page-h">
       <div><h1>À faire</h1><span class="muted" id="rel-count"></span></div>
@@ -87,6 +98,7 @@
   </section>
 
   <aside id="panel" class="panel" hidden aria-label="Fiche de prospection"></aside>
+  <aside id="b2b-panel" class="panel" hidden aria-label="Fiche restaurateur B2B"></aside>
 </div>
 
 <div id="modal-root"></div>
@@ -104,6 +116,7 @@
 <script src="js/services/permissions.js"></script>
 <script src="js/services/prospects.js"></script>
 <script src="js/services/pipeline.js"></script>
+<script src="js/services/b2b.js"></script>
 <script src="js/services/sourcing.js"></script>
 <script src="js/services/entreprises.js"></script>
 <script src="js/services/export-xlsx.js"></script>
@@ -120,6 +133,7 @@
 <script src="js/ui/admin-view.js"></script>
 <script src="js/ui/entreprises-view.js"></script>
 <script src="js/ui/relances-view.js"></script>
+<script src="js/ui/b2b-view.js"></script>
 <script src="js/ui/documents-view.js"></script>
 <script src="js/ui/visite-view.js"></script>
 <script src="js/ui/foncier-view.js"></script>

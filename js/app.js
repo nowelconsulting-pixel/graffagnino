@@ -1,11 +1,11 @@
 /* Démarrage, navigation entre espaces et état partagé de l'interface. */
 window.GA = window.GA || {};
 
-GA.store = { prospects: [], users: [], contacts: [], sites: [], secteurs: [], objectifs: [], concurrents: [], seuils: {}, zonesV2: null };
+GA.store = { b2b: [], b2bAbsent: false, prospects: [], users: [], contacts: [], sites: [], secteurs: [], objectifs: [], concurrents: [], seuils: {}, zonesV2: null };
 
 GA.app = (function () {
   const { $, $$, esc, avatar } = GA.ui;
-  const ROUTES = ['carte', 'opp', 'crm', 'relances', 'bord', 'admin'];
+  const ROUTES = ['carte', 'opp', 'crm', 'b2b', 'relances', 'bord', 'admin'];
   let route = null;
 
   // Données de référence V2, chargées en parallèle (une table absente ne bloque pas l'application).
@@ -16,8 +16,13 @@ GA.app = (function () {
       sur(GA.svc.listSecteurs(), []), sur(GA.svc.listObjectifs(), []), sur(GA.svc.listConcurrents(), []),
       sur(GA.repo.getParametre('seuils'), null)]);
     Object.assign(GA.store, { prospects, users, contacts, sites, secteurs, objectifs, concurrents, seuils: seuils || {} });
+    // B2B (011) : une base pas encore migrée n'empêche pas le reste de l'application de fonctionner.
+    try { GA.store.b2b = await GA.b2b.lister(); GA.store.b2bAbsent = false; }
+    catch (e) { GA.store.b2b = []; GA.store.b2bAbsent = e.message === GA.B2B_ABSENT; if (!GA.store.b2bAbsent) GA.ui.toast(e.message, 'err'); }
     if (!GA.store.zonesV2) { try { GA.store.zonesV2 = (await (await fetch('data/zones-v2.json')).json()).zones; } catch (e) { GA.store.zonesV2 = {}; } }
     if (route === 'crm') GA.crmView.render();
+    if (route === 'b2b') GA.b2bView.render();
+    if (GA.b2bView.current() && !GA.store.b2b.some(c => c.id === GA.b2bView.current())) GA.b2bView.fermer();
     if (route === 'admin') GA.adminView.render();
     if (route === 'relances') GA.relancesView.render();
     if (route === 'bord') GA.dashboardView.render();
@@ -42,8 +47,10 @@ GA.app = (function () {
     $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === r));
     document.body.dataset.view = r;
     if (r !== 'crm') GA.panel.close();
+    if (r !== 'b2b') GA.b2bView.fermer();
     if (r === 'carte') { GA.mapView.mount(); GA.mapView.shown(); }
     if (r === 'crm') GA.crmView.render();
+    if (r === 'b2b') GA.b2bView.render();
     if (r === 'admin') GA.adminView.render();
     if (r === 'relances') GA.relancesView.render();
     if (r === 'bord') GA.dashboardView.render();
@@ -58,6 +65,13 @@ GA.app = (function () {
       if (route !== 'crm') show('crm');
       if (GA.store.prospects.some(p => p.id === id)) await GA.panel.open(id);
       else { GA.ui.toast('Fiche introuvable.', 'err'); history.replaceState(null, '', '#crm'); }
+      return;
+    }
+    if (h.startsWith('b2b-')) {
+      const id = h.slice(4);
+      if (route !== 'b2b') show('b2b');
+      if (GA.store.b2b.some(c => c.id === id)) await GA.b2bView.open(id);
+      else { GA.ui.toast('Restaurateur introuvable.', 'err'); history.replaceState(null, '', '#b2b'); }
       return;
     }
     show(ROUTES.includes(h) ? h : 'bord');
@@ -97,7 +111,7 @@ GA.app = (function () {
   }
 
   async function start() {
-    GA.crmView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
+    GA.crmView.init(); GA.b2bView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
     $('#btn-visite').addEventListener('click', () => GA.visiteView.open(GA.panel.current()));
     $('#brand-home').addEventListener('click', e => { e.preventDefault(); go('bord'); });
     $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.route); }));
@@ -113,6 +127,7 @@ GA.app = (function () {
 
   return {
     start, enter, logout, reload, renderUser, go,
+    openB2b(id) { if (location.hash === '#b2b-' + id) onHash(); else location.hash = 'b2b-' + id; },
     openProspect(id) { if (location.hash === '#fiche-' + id) onHash(); else location.hash = 'fiche-' + id; },
   };
 })();
