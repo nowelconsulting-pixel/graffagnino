@@ -45,29 +45,32 @@ GA.prospectionView = (function () {
       ${cats.length ? `<details class="ps-syn"><summary>Synthèse par catégorie</summary><table class="ps-syn-t"><thead><tr><th>Catégorie</th><th>Contacts</th><th>Appels réalisés</th><th>Opportunités</th></tr></thead><tbody>
         ${cats.map(c => { const ls = lignes.filter(l => l.categorie === c); return `<tr><td>${esc(c)}</td><td>${ls.length}</td><td>${ls.filter(l => l.dernier_contact).length}</td><td>${compte(ls, 'opportunite')}</td></tr>`; }).join('')}
         <tr class="tot"><td>Total</td><td>${lignes.length}</td><td>${lignes.filter(l => l.dernier_contact).length}</td><td>${compte(lignes, 'opportunite')}</td></tr></tbody></table></details>` : ''}
-      <div class="toolbar ps-tb"><input type="search" id="ps-q" placeholder="Rechercher un prospect, un secteur, un interlocuteur…" value="${esc(f.q)}">
+      <div class="toolbar ps-tb"><div class="search"><span aria-hidden="true">⌕</span><input type="search" id="ps-q" placeholder="Prospect, secteur, interlocuteur…" value="${esc(f.q)}"></div>
         <select id="ps-cat"><option value="">Toutes les catégories</option>${cats.map(c => `<option ${f.categorie === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
         <select id="ps-st"><option value="">Tous les statuts</option>${STATUTS.map(([k, l]) => `<option value="${k}" ${f.statut === k ? 'selected' : ''}>${l} (${compte(lignes, k)})</option>`).join('')}</select>
-        <span class="muted small">${vis.length} ligne${vis.length > 1 ? 's' : ''} affichée${vis.length > 1 ? 's' : ''}</span></div>
-      ${lignes.length ? '' : '<div class="bandeau">Liste vide : importez votre fichier Excel (bouton « Importer Excel / CSV ») ou ajoutez une ligne.</div>'}
-      <div class="ps-wrap"><table class="ps-t"><thead><tr>${COLS.map(([, l, w]) => `<th style="min-width:${w}px">${l}</th>`).join('')}<th></th></tr></thead>
-        <tbody>${vis.map(ligneHtml).join('')}</tbody></table></div>
-      <datalist id="ps-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+        <span class="muted small">${vis.length} sur ${lignes.length}</span></div>
+      ${lignes.length ? '' : '<div class="bandeau">Liste vide : importez votre fichier Excel (bouton « Importer Excel / CSV ») ou ajoutez un prospect.</div>'}
+      ${vis.length ? `<div class="ps-list" role="table" aria-label="Liste de prospection">
+        <div class="ps-row ps-head" role="row"><span>Prospect</span><span>Secteur / sites</span><span>Contact</span><span>Statut</span><span>Dernier contact</span><span>Prochaine action / notes</span><span></span></div>
+        ${vis.map(ligneHtml).join('')}</div>` : (lignes.length ? '<p class="muted">Aucun prospect ne correspond aux filtres.</p>' : '')}`;
     lier(el);
   }
 
+  const jour = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: d.slice(0, 4) === aujourdhui().slice(0, 4) ? undefined : 'numeric' }) : '';
+  const telHref = t => 'tel:' + String(t || '').replace(/[^\d+]/g, '');
+  const statutSel = l => { const s = ST[l.statut] || ST.a_appeler; return `<select class="ps-pill" data-statut aria-label="Statut" style="--c:${s[2]}">${STATUTS.map(([k, lab]) => `<option value="${k}" ${k === l.statut ? 'selected' : ''}>${lab}</option>`).join('')}</select>`; };
+
+  // Ligne en lecture : textes complets (deux lignes au plus) ; un clic ouvre la fiche de modification.
   function ligneHtml(l) {
-    const s = ST[l.statut] || ST.a_appeler;
-    const inp = (k, extra = '') => `<input class="ps-c" data-k="${k}" value="${esc(l[k] || '')}" ${extra}>`;
-    return `<tr data-id="${l.id}">
-      <td data-l="Catégorie" class="ps-f-cat">${inp('categorie', 'list="ps-cats" placeholder="Catégorie"')}</td><td data-l="Prospect" class="ps-f-nom">${inp('prospect', 'placeholder="Nom du prospect"')}</td>
-      <td data-l="Téléphone" class="ps-f-tel"><div class="ps-tel">${inp('telephone', 'inputmode="tel"')}${l.telephone ? `<a class="ps-call" href="tel:${esc(l.telephone.replace(/[^\d+]/g, ''))}" title="Appeler (note l’appel d’aujourd’hui)">📞</a>` : ''}</div></td>
-      <td data-l="Type d’acteur">${inp('type_acteur')}</td><td data-l="Secteur / sites">${inp('secteur')}</td>
-      <td data-l="Statut" class="ps-f-st"><select class="ps-c ps-st" data-k="statut" style="--c:${s[2]}">${STATUTS.map(([k, lab]) => `<option value="${k}" ${k === l.statut ? 'selected' : ''}>${lab}</option>`).join('')}</select></td>
-      <td data-l="Interlocuteur">${inp('interlocuteur')}</td><td data-l="Dernier contact"><input class="ps-c" type="date" data-k="dernier_contact" value="${esc(l.dernier_contact || '')}"></td>
-      <td data-l="Prochaine action / notes" class="ps-f-notes">${inp('notes')}</td>
-      <td class="ps-act">${l.prospect_id ? `<button class="btn ghost sm" data-fiche title="Ouvrir la fiche CRM">Fiche CRM</button>` : `<button class="btn sm ${l.statut === 'opportunite' ? 'primary' : 'ghost'}" data-crm title="Créer une fiche dans le pipeline">→ Pipeline</button>`}
-        <button class="icon-btn" data-suppr title="Supprimer la ligne" aria-label="Supprimer la ligne">🗑</button></td></tr>`;
+    const sous = [l.categorie, l.type_acteur].filter(Boolean).join(' · ');
+    return `<div class="ps-row" role="row" data-id="${l.id}" tabindex="0">
+      <span class="ps-nom"><b>${esc(l.prospect || 'Sans nom')}</b>${sous ? `<small>${esc(sous)}</small>` : ''}</span>
+      <span class="ps-sect" title="${esc(l.secteur)}">${esc(l.secteur) || '<i class="muted">—</i>'}</span>
+      <span class="ps-cont">${l.interlocuteur ? `<span>${esc(l.interlocuteur)}</span>` : ''}${l.telephone ? `<a class="ps-tel" href="${telHref(l.telephone)}" data-appel title="Appeler : l’appel du jour est noté">📞 ${esc(l.telephone)}</a>` : (l.interlocuteur ? '' : '<i class="muted">—</i>')}</span>
+      <span class="ps-stat">${statutSel(l)}</span>
+      <span class="ps-date">${l.dernier_contact ? esc(jour(l.dernier_contact)) : '<i class="muted">Jamais</i>'}</span>
+      <span class="ps-notes" title="${esc(l.notes)}">${esc(l.notes) || '<i class="muted">—</i>'}</span>
+      <span class="ps-act">${l.prospect_id ? '<button class="btn ghost" data-fiche>Fiche CRM</button>' : `<button class="btn ${l.statut === 'opportunite' ? 'primary' : 'ghost'}" data-crm title="Créer la fiche dans le pipeline">→ Pipeline</button>`}</span></div>`;
   }
 
   async function enregistrer(l, patch) {
@@ -81,23 +84,48 @@ GA.prospectionView = (function () {
     const q = $('#ps-q', el); q.addEventListener('input', () => { f.q = q.value; const pos = q.selectionStart; dessiner(); const n = $('#ps-q'); n.focus(); n.setSelectionRange(pos, pos); });
     $('#ps-cat', el).addEventListener('change', e => { f.categorie = e.target.value; dessiner(); });
     $('#ps-st', el).addEventListener('change', e => { f.statut = e.target.value; dessiner(); });
-    $$('tr[data-id]', el).forEach(tr => {
-      const l = lignes.find(x => x.id === tr.dataset.id); if (!l) return;
-      $$('.ps-c', tr).forEach(c => c.addEventListener('change', async () => {
-        const k = c.dataset.k, v = c.value.trim();
-        if ((l[k] || '') === v) return;
-        await enregistrer(l, { [k]: v });
-        if (k === 'statut' || k === 'categorie' || k === 'dernier_contact' || k === 'telephone') dessiner();   // compteurs, couleur, bouton d'appel
-      }));
-      const call = $('.ps-call', tr); if (call) call.addEventListener('click', () => {
+    $$('.ps-row[data-id]', el).forEach(row => {
+      const l = lignes.find(x => x.id === row.dataset.id); if (!l) return;
+      row.addEventListener('click', e => { if (!e.target.closest('a,button,select')) editer(l); });
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === row) editer(l); });
+      $('[data-statut]', row).addEventListener('change', e => { enregistrer(l, { statut: e.target.value }).then(dessiner); });
+      const call = $('[data-appel]', row); if (call) call.addEventListener('click', () => {
         enregistrer(l, Object.assign({ dernier_contact: aujourdhui() }, l.statut === 'a_appeler' ? { statut: 'appele' } : {})).then(dessiner);
       });
-      const fi = $('[data-fiche]', tr); if (fi) fi.addEventListener('click', () => GA.app.openProspect(l.prospect_id));
-      const crm = $('[data-crm]', tr); if (crm) crm.addEventListener('click', () => versPipeline(l));
-      $('[data-suppr]', tr).addEventListener('click', async () => {
-        if (!await confirmBox('Supprimer la ligne', `Supprimer « ${l.prospect || 'sans nom'} » de la liste de prospection ?`, 'Supprimer', true)) return;
-        if (await run(() => GA.repo.supprimer('prospection', l.id), 'Ligne supprimée') !== undefined) { lignes = lignes.filter(x => x !== l); dessiner(); }
-      });
+      const fi = $('[data-fiche]', row); if (fi) fi.addEventListener('click', () => GA.app.openProspect(l.prospect_id));
+      const crm = $('[data-crm]', row); if (crm) crm.addEventListener('click', () => versPipeline(l));
+    });
+  }
+
+  // Fiche de modification (aussi pour un nouveau prospect) : tous les champs en clair, enregistrés en une fois.
+  function editer(l) {
+    const nouveau = !l, v = l || { categorie: f.categorie || '', statut: 'a_appeler' };
+    const cats = [...new Set(lignes.map(x => x.categorie).filter(Boolean))];
+    const ch = (k, lab, extra = '') => `<label class="fld"><span>${lab}</span><input name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
+    const m = modal(nouveau ? 'Nouveau prospect' : v.prospect || 'Prospect', `<form class="ps-form" novalidate>
+      ${ch('prospect', 'Prospect *', 'required')}
+      <div class="ps-2">${ch('categorie', 'Catégorie', 'list="ps-cats2"')}${ch('type_acteur', 'Type d’acteur')}</div>
+      ${ch('secteur', 'Secteur / sites identifiés')}
+      <div class="ps-2">${ch('interlocuteur', 'Interlocuteur')}${ch('telephone', 'Téléphone', 'inputmode="tel"')}</div>
+      <div class="ps-2">${ch('email', 'Email', 'type="email"')}<label class="fld"><span>Statut</span><select name="statut">${STATUTS.map(([k, lab]) => `<option value="${k}" ${k === v.statut ? 'selected' : ''}>${lab}</option>`).join('')}</select></label></div>
+      <div class="ps-2"><label class="fld"><span>Dernier contact</span><input type="date" name="dernier_contact" value="${esc(v.dernier_contact || '')}"></label><span></span></div>
+      <label class="fld"><span>Prochaine action / notes</span><textarea name="notes" rows="4">${esc(v.notes || '')}</textarea></label>
+      <datalist id="ps-cats2">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <div class="modal-actions">${nouveau ? '' : '<button type="button" class="btn ghost danger" data-suppr>Supprimer</button><span class="grow"></span>'}<button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Enregistrer</button></div></form>`);
+    const form = $('.ps-form', m.el);
+    if (nouveau) setTimeout(() => form.elements.prospect.focus(), 50);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, String(x).trim()]));
+      if (!d.prospect) { toast('Indiquez le nom du prospect.', 'err'); return; }
+      d.dernier_contact = d.dernier_contact || null;
+      if (nouveau) { const r = await run(() => GA.repo.inserer('prospection', d), 'Prospect ajouté'); if (!r) return; lignes.push(r); }
+      else await enregistrer(l, d);
+      m.close(); dessiner();
+    });
+    const sup = $('[data-suppr]', m.el); if (sup) sup.addEventListener('click', async () => {
+      if (!await confirmBox('Supprimer le prospect', `Supprimer « ${l.prospect || 'sans nom'} » de la liste de prospection ?`, 'Supprimer', true)) return;
+      if (await run(() => GA.repo.supprimer('prospection', l.id), 'Prospect supprimé') !== undefined) { lignes = lignes.filter(x => x !== l); m.close(); dessiner(); }
     });
   }
 
@@ -113,12 +141,7 @@ GA.prospectionView = (function () {
     dessiner();
   }
 
-  async function ajouter() {
-    const r = await run(() => GA.repo.inserer('prospection', { categorie: f.categorie || '', prospect: '', statut: 'a_appeler' }));
-    if (!r) return;
-    lignes.push(r); f.q = ''; f.statut = ''; dessiner();
-    const tr = $(`tr[data-id="${r.id}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); $('[data-k="prospect"]', tr).focus(); }
-  }
+  const ajouter = () => editer(null);
 
   /* ---------- Import : .xlsx (lu dans le navigateur), .csv, ou collage depuis Excel ---------- */
   const ENTETES = { categorie: /^categorie|^segment/, prospect: /^prospect|^nom|^entreprise|^societe|^organisme/, telephone: /^tel/, email: /mail/, type_acteur: /^type/,

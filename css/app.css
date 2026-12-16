@@ -1293,17 +1293,6 @@ path.ex-sig-new{animation:sig-in .8s ease}
 .ps-syn{margin:0 0 12px}.ps-syn summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .ps-syn-t{border-collapse:collapse;margin-top:8px;font-size:13px}.ps-syn-t th,.ps-syn-t td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left}
 .ps-syn-t td+td,.ps-syn-t th+th{text-align:right}.ps-syn-t .tot td{font-weight:700}
-.ps-tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.ps-tb input[type=search]{flex:1 1 260px;min-width:0}
-.ps-wrap{overflow:auto;max-height:calc(100vh - 330px);border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.ps-t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
-.ps-t th{position:sticky;top:0;z-index:1;background:var(--soft,#f1f3f5);text-align:left;padding:7px 8px;font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
-.ps-t td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
-.ps-t tr:hover td{background:#f8f9fa}
-.ps-c{width:100%;box-sizing:border-box;border:0;background:transparent;padding:7px 8px;font:inherit;color:inherit;min-height:34px}
-.ps-c:focus{outline:2px solid var(--brand);outline-offset:-2px;background:#fff}
-.ps-st{font-weight:600;color:var(--c)}
-.ps-tel{display:flex;align-items:center}.ps-call{text-decoration:none;padding:0 8px;font-size:15px}
-.ps-act{white-space:nowrap;padding:0 6px!important;border-right:0!important}.ps-act .btn{padding:3px 9px;font-size:12px}
 .ps-imp textarea{width:100%;box-sizing:border-box;font:12px ui-monospace,monospace}
 
 /* ---- Page d'accueil CRM : trois accès ---- */
@@ -1320,21 +1309,44 @@ path.ex-sig-new{animation:sig-in .8s ease}
   .crm-n{margin:0 0 0 auto;white-space:nowrap;font-size:12px}
   .crm-t{flex:1;min-width:0}
 }
-/* Liste de prospection sur téléphone : une carte par prospect (nom, statut et appel en tête), libellés au-dessus des champs. */
+
+/* Liste de prospection : lignes lisibles (textes sur deux lignes au plus), clic = fiche de modification ; cartes sur téléphone. */
+.ps-tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ps-tb .search{max-width:none;flex:1 1 280px;border-radius:12px;background:var(--card)}
+.ps-list{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.ps-row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(140px,1.2fr) minmax(150px,1.1fr) 132px 96px minmax(170px,1.6fr) 118px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35}
+.ps-row:first-child{border-top:0}
+.ps-row[data-id]{cursor:pointer}
+.ps-row[data-id]:hover{background:var(--hover)}
+.ps-row[data-id]:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.ps-head{position:sticky;top:0;z-index:1;background:var(--bg-2,#f4f2ec);font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-top:9px;padding-bottom:9px}
+.ps-row>span{min-width:0}
+.ps-nom b{display:block;font-weight:700}
+.ps-nom small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.ps-sect,.ps-notes,.ps-nom small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ps-notes{color:var(--ink-2,#3d4a3a)}
+.ps-cont{display:flex;flex-direction:column;gap:2px}
+.ps-tel{color:var(--brand);text-decoration:none;font-weight:600;white-space:nowrap}
+.ps-tel:hover{text-decoration:underline}
+.ps-date{color:var(--mute);white-space:nowrap}
+.ps-pill{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:4px 24px 4px 11px;font:600 12.5px system-ui,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;cursor:pointer;max-width:100%}
+.ps-act{text-align:right}.ps-act .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.ps-form .ps-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ps-form textarea{width:100%;box-sizing:border-box}
+@media (max-width:1100px){
+  .ps-row{grid-template-columns:minmax(170px,1.4fr) minmax(150px,1.1fr) 132px 90px minmax(160px,1.5fr) 110px}
+  .ps-row .ps-sect,.ps-head span:nth-child(2){display:none}
+}
 @media (max-width:760px){
-  .ps-wrap{max-height:none;overflow:visible;border:0;background:none}
-  .ps-t,.ps-t tbody{display:block}.ps-t thead{display:none}
-  .ps-t tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-  .ps-t tr:hover td{background:none}
-  .ps-t td{display:block;border:0;min-width:0}
-  .ps-t td::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--mute);padding:0 2px}
-  .ps-t td.ps-f-nom,.ps-t td.ps-f-notes{grid-column:1/-1}
-  .ps-t td.ps-f-nom{order:-3}.ps-t td.ps-f-nom::before,.ps-t td.ps-f-st::before,.ps-t td.ps-f-tel::before{display:none}
-  .ps-t td.ps-f-st{order:-2}.ps-t td.ps-f-tel{order:-2}
-  .ps-t td.ps-f-nom .ps-c{font-size:16px;font-weight:700;padding:4px 2px}
-  .ps-c{padding:5px 2px;min-height:30px;font-size:14px;border-bottom:1px dashed var(--line)}
-  .ps-call{display:inline-grid;place-items:center;width:40px;height:36px;border-radius:10px;background:var(--brand);color:#fff!important;font-size:16px}
-  .ps-act{grid-column:1/-1;display:flex!important;justify-content:space-between;align-items:center;padding:6px 0 0!important}
-  .ps-act::before{display:none!important}
-  .ps-act .btn{padding:8px 14px;font-size:13px}
+  .ps-list{border:0;background:none;overflow:visible}
+  .ps-head{display:none}
+  .ps-row{grid-template-columns:1fr auto;grid-template-areas:"nom stat" "cont cont" "sect sect" "notes notes" "date act";gap:6px 10px;margin-bottom:10px;padding:14px;border:1px solid var(--line)!important;border-radius:16px;background:var(--card)}
+  .ps-row .ps-sect{display:-webkit-box}
+  .ps-nom{grid-area:nom}.ps-stat{grid-area:stat}.ps-cont{grid-area:cont;flex-direction:row;flex-wrap:wrap;gap:4px 12px;align-items:center}
+  .ps-sect{grid-area:sect;color:var(--mute);font-size:13px}.ps-notes{grid-area:notes;font-size:13px}
+  .ps-date{grid-area:date;align-self:center;font-size:12.5px}.ps-act{grid-area:act}
+  .ps-nom b{font-size:16px}
+  .ps-tel{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,var(--card));font-size:14px}
+  .ps-sect:has(i),.ps-notes:has(i){display:none}
+  .ps-form .ps-2{grid-template-columns:1fr}
 }
