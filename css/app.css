@@ -1369,3 +1369,4 @@ path.ex-sig-new{animation:sig-in .8s ease}
 @media (max-width:760px){
   .ps-add{flex-wrap:wrap}.ps-add input{flex-basis:100%}.ps-add .btn{flex:1}
 }
+.ps-chip-new{border-style:dashed;color:var(--brand);background:none}

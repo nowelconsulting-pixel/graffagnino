@@ -1383,6 +1383,7 @@ path.ex-sig-new{animation:sig-in .8s ease}
 @media (max-width:760px){
   .ps-add{flex-wrap:wrap}.ps-add input{flex-basis:100%}.ps-add .btn{flex:1}
 }
+.ps-chip-new{border-style:dashed;color:var(--brand);background:none}
 
 </style>
 </head>
@@ -8737,6 +8738,8 @@ GA.prospectionView = (function () {
     ['notes', 'Prochaine action / notes', 240]];
   const PRINCIPALE = 'Liste principale', NOUVELLE = '\u0001nouvelle';
   let lignes = [], categories = [], charge = false, erreur = '';
+  // shortcut: une liste créée sans ligne n'existe que dans cette page ; elle est enregistrée avec son premier prospect. Table dédiée si l'équipe veut des listes vides partagées.
+  const listesVides = [];
   const f = { q: '', categorie: '', statut: '', liste: '' };
   const aujourdhui = () => new Date().toISOString().slice(0, 10);
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -8754,7 +8757,7 @@ GA.prospectionView = (function () {
   const tri = a => a.sort((x, y) => x.localeCompare(y, 'fr'));
   // Catégories : celles de la table, plus celles déjà écrites dans des lignes (import ancien).
   const nomsCats = () => tri([...new Set([...categories.map(c => c.nom), ...lignes.map(l => l.categorie)].filter(Boolean))]);
-  const nomsListes = () => { const n = tri([...new Set(lignes.map(l => l.liste || PRINCIPALE))]); return n.includes(PRINCIPALE) ? n : [PRINCIPALE, ...n]; };
+  const nomsListes = () => { const n = tri([...new Set([...lignes.map(l => l.liste || PRINCIPALE), ...listesVides])]); return n.includes(PRINCIPALE) ? n : [PRINCIPALE, ...n]; };
   const base = () => f.liste ? lignes.filter(l => (l.liste || PRINCIPALE) === f.liste) : lignes;
   // Étiquette de catégorie colorée (couleur stable tirée du nom, comme les étiquettes Notion).
   const teinte = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -8791,7 +8794,7 @@ GA.prospectionView = (function () {
     const nbListe = n => tous.filter(l => (l.liste || PRINCIPALE) === n).length;
     const puce = (v, lab, n) => `<button class="ps-chip${f.liste === v ? ' on' : ''}" data-liste="${esc(v)}">${esc(lab)} <span>${n}</span></button>`;
     const kpi = (v, l, st) => `<button class="kpi kpi-btn${f.statut === st && st ? ' on' : ''}" data-kst="${st}"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div></button>`;
-    el.innerHTML = `${listes.length > 1 ? `<div class="ps-listes" role="tablist" aria-label="Listes">${puce('', 'Toutes les listes', tous.length)}${listes.map(n => puce(n, n, nbListe(n))).join('')}</div>` : ''}<div class="kpis">${kpi(lignesL.length, 'Contacts', '')}${kpi(lignesL.filter(l => l.dernier_contact).length, 'Appels réalisés', 'appels')}
+    el.innerHTML = `<div class="ps-listes" role="tablist" aria-label="Listes">${listes.length > 1 ? puce('', 'Toutes les listes', tous.length) : ''}${listes.map(n => puce(n, n, nbListe(n))).join('')}<button class="ps-chip ps-chip-new" id="ps-nliste">＋ Nouvelle liste</button></div><div class="kpis">${kpi(lignesL.length, 'Contacts', '')}${kpi(lignesL.filter(l => l.dernier_contact).length, 'Appels réalisés', 'appels')}
         ${kpi(compte(lignesL, 'a_relancer'), 'À relancer', 'a_relancer')}${kpi(compte(lignesL, 'opportunite'), 'Opportunités', 'opportunite')}</div>
       ${catsL.length ? `<details class="ps-syn"><summary>Synthèse par catégorie</summary><table class="ps-syn-t"><thead><tr><th>Catégorie</th><th>Contacts</th><th>Appels réalisés</th><th>Opportunités</th></tr></thead><tbody>
         ${catsL.map(c => { const ls = lignesL.filter(l => l.categorie === c); return `<tr><td>${esc(c)}</td><td>${ls.length}</td><td>${ls.filter(l => l.dernier_contact).length}</td><td>${compte(ls, 'opportunite')}</td></tr>`; }).join('')}
@@ -8800,10 +8803,10 @@ GA.prospectionView = (function () {
         <select id="ps-cat"><option value="">Toutes les catégories</option>${cats.map(c => `<option ${f.categorie === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
         <select id="ps-st"><option value="">Tous les statuts</option><option value="appels" ${f.statut === 'appels' ? 'selected' : ''}>Déjà appelés (${lignesL.filter(l => l.dernier_contact).length})</option>${STATUTS.map(([k, l]) => `<option value="${k}" ${f.statut === k ? 'selected' : ''}>${l} (${compte(lignesL, k)})</option>`).join('')}</select>
         <span class="muted small">${vis.length} sur ${lignesL.length}</span></div>
-      ${lignes.length ? '' : '<div class="bandeau">Liste vide : importez votre fichier Excel (bouton « Importer Excel / CSV ») ou ajoutez un prospect.</div>'}
+      ${lignesL.length ? '' : `<div class="bandeau">${f.liste ? `La liste « ${esc(f.liste)} » est vide` : 'Liste vide'} : ajoutez un prospect ci-dessous ou importez un fichier Excel (bouton « Importer Excel / CSV »).</div>`}
       ${vis.length ? `<div class="ps-list" role="table" aria-label="Liste de prospection">
         <div class="ps-row ps-head" role="row"><span>Prospect</span><span>Secteur / sites</span><span>Contact</span><span>Statut</span><span>Dernier contact</span><span>Prochaine action / notes</span><span></span></div>
-        ${vis.map(ligneHtml).join('')}</div>` : (lignes.length ? '<p class="muted">Aucun prospect ne correspond aux filtres.</p>' : '')}
+        ${vis.map(ligneHtml).join('')}</div>` : (lignesL.length ? '<p class="muted">Aucun prospect ne correspond aux filtres.</p>' : '')}
       <form class="ps-add" autocomplete="off"><span aria-hidden="true">＋</span><input id="ps-add" placeholder="Ajouter un prospect : tapez son nom puis Entrée" aria-label="Nom du nouveau prospect"><button class="btn primary">Ajouter</button><button type="button" class="btn ghost" data-detail title="Saisir tous les champs">Fiche complète</button></form>`;
     lier(el);
   }
@@ -8834,6 +8837,7 @@ GA.prospectionView = (function () {
   function lier(el) {
     $$('[data-kst]', el).forEach(b => b.addEventListener('click', () => { f.statut = f.statut === b.dataset.kst ? '' : b.dataset.kst; dessiner(); }));
     const q = $('#ps-q', el); q.addEventListener('input', () => { f.q = q.value; const pos = q.selectionStart; dessiner(); const n = $('#ps-q'); n.focus(); n.setSelectionRange(pos, pos); });
+    $('#ps-nliste', el).addEventListener('click', nouvelleListe);
     $$('[data-liste]', el).forEach(b => b.addEventListener('click', () => { f.liste = b.dataset.liste; f.categorie = ''; dessiner(); }));
     const add = $('.ps-add', el);
     add.addEventListener('submit', async e => {
@@ -8916,6 +8920,20 @@ GA.prospectionView = (function () {
   }
 
   const ajouter = () => editer(null);
+
+  function nouvelleListe() {
+    const m = modal('Nouvelle liste', `<form class="ps-form"><label class="fld"><span>Nom de la liste</span><input name="nom" required placeholder="Ex. Salon franchise 2027, Mairies du 95…"></label>
+      <p class="muted small">Ajoutez ensuite des prospects un par un ou importez un fichier Excel dans cette liste.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Créer la liste</button></div></form>`);
+    const form = $('form', m.el);
+    form.addEventListener('submit', e => {
+      e.preventDefault(); const nom = form.elements.nom.value.trim(); if (!nom) return;
+      const ex = nomsListes().find(n => norm(n) === norm(nom));
+      if (!ex) listesVides.push(nom);
+      f.liste = ex || nom; f.categorie = ''; f.statut = ''; f.q = ''; m.close(); dessiner();
+      const i = $('#ps-add'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); }
+    });
+  }
 
   /* ---------- Import : .xlsx (lu dans le navigateur), .csv, ou collage depuis Excel ---------- */
   const ENTETES = { categorie: /^categorie|^segment/, prospect: /^prospect|^nom|^entreprise|^societe|^organisme/, telephone: /^tel/, email: /mail/, type_acteur: /^type/,
