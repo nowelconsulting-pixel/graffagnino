@@ -1370,3 +1370,20 @@ path.ex-sig-new{animation:sig-in .8s ease}
   .ps-add{flex-wrap:wrap}.ps-add input{flex-basis:100%}.ps-add .btn{flex:1}
 }
 .ps-chip-new{border-style:dashed;color:var(--brand);background:none}
+
+/* Pages CRM (liste de prospection, pipeline, B2B) : en-tête compact, la liste remonte sous les onglets. */
+:is(#view-prosp,#view-crm,#view-b2b).page{padding-top:10px}
+:is(#view-prosp,#view-crm,#view-b2b) .crm-tabs{margin:0 0 10px}
+:is(#view-prosp,#view-crm,#view-b2b) .page-h{align-items:center;margin-bottom:10px}
+:is(#view-prosp,#view-crm,#view-b2b) .page-h h1{font-size:26px;line-height:1.15;margin:0}
+:is(#view-prosp,#view-crm,#view-b2b) .page-h h1+span{margin-top:2px;font-size:13px}
+:is(#view-prosp,#view-crm,#view-b2b) .kpis{grid-template-columns:repeat(auto-fill,minmax(140px,220px));gap:8px;margin-bottom:10px;align-items:start}
+:is(#view-prosp,#view-crm,#view-b2b) .kpi{padding:8px 12px;border-radius:12px}
+:is(#view-prosp,#view-crm,#view-b2b) .kpi-v{font-size:21px;margin-top:0}
+:is(#view-prosp,#view-crm,#view-b2b) .kpi-s{font-size:11.5px;margin-top:2px}
+#view-prosp .ps-listes{margin-bottom:8px}
+#view-prosp .ps-syn{margin:0 0 8px}
+@media (max-width:760px){
+  :is(#view-prosp,#view-crm,#view-b2b) .page-h h1{font-size:22px}
+  :is(#view-prosp,#view-crm,#view-b2b) .kpis{grid-template-columns:repeat(2,1fr)}
+}
