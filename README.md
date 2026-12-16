@@ -34,6 +34,7 @@ Puis `supabase/009_suppression_fiche_contacts.sql` (une fiche qui a des contacts
 Puis `supabase/010_zones_ecartees.sql` (tout utilisateur actif peut écarter une zone de la carte).
 Puis `supabase/011_b2b.sql` (section B2B restaurateurs : vente de pizzas en marque blanche).
 Puis `supabase/012_liste_prospection.sql` (liste de prospection du CRM).
+Puis `supabase/013_prospection_listes_categories.sql` (listes et catégories de la liste de prospection).
 Tant que 006 n'est pas exécuté, l'application affiche un écran « Mise à jour de la base nécessaire ».
 Nommer ensuite le premier administrateur :
 
