@@ -1,4 +1,4 @@
--- GRAFFAGNINO · Prospection — 011 : liste de prospection (tableau d'appels, comme le fichier Excel « Plan de prospection »).
+-- GRAFFAGNINO · Prospection — 012 : liste de prospection (tableau d'appels, comme le fichier Excel « Plan de prospection »).
 -- Une ligne = un prospect à appeler (réseau de stations, mairie, foncière…) ; une ligne intéressante devient une fiche CRM
 -- (prospect_id). Partagée par toute l'équipe : tout utilisateur actif lit, ajoute, modifie et supprime.
 -- Sans perte. Peut être relancé sans risque. À exécuter dans Supabase : SQL Editor → New query → coller → Run.
@@ -36,7 +36,7 @@ create policy prospection_tout on public.prospection for all to authenticated
 revoke all on public.prospection from anon;
 grant select, insert, update, delete on public.prospection to authenticated;
 
-insert into public.parametres (cle, valeur) values ('schema_version', '11'::jsonb)
+insert into public.parametres (cle, valeur) values ('schema_version', '12'::jsonb)
   on conflict (cle) do update set valeur = excluded.valeur, updated_at = now();
 
 commit;

@@ -41,7 +41,7 @@
   </section>
 
   <section id="view-prosp" class="view page" hidden>
-    <div class="tabs-h crm-tabs" role="tablist" aria-label="CRM"><a class="tab on" href="#prosp">Liste de prospection</a><a class="tab" href="#crm">Pipeline</a></div>
+    <div class="tabs-h crm-tabs" role="tablist" aria-label="CRM"><a class="tab on" href="#prosp">Liste de prospection</a><a class="tab" href="#crm">Pipeline</a><a class="tab" href="#b2b">B2B</a></div>
     <div class="page-h">
       <div><h1>Liste de prospection</h1><span class="muted" id="prosp-count"></span></div>
       <span class="grow"></span>
@@ -53,7 +53,7 @@
   </section>
 
   <section id="view-crm" class="view page" hidden>
-    <div class="tabs-h crm-tabs" role="tablist" aria-label="CRM"><a class="tab" href="#prosp">Liste de prospection</a><a class="tab on" href="#crm">Pipeline</a></div>
+    <div class="tabs-h crm-tabs" role="tablist" aria-label="CRM"><a class="tab" href="#prosp">Liste de prospection</a><a class="tab on" href="#crm">Pipeline</a><a class="tab" href="#b2b">B2B</a></div>
     <div class="page-h">
       <div><h1>Pipeline</h1><span class="muted" id="crm-count"></span></div>
       <span class="grow"></span>
@@ -70,6 +70,17 @@
     <div class="tabs-h opp-tabs" role="tablist"><button class="tab on" data-otab="etudes">Études d’implantation</button><button class="tab" data-otab="zones">Zones et emplacements</button></div>
     <div id="opp-etudes"></div>
     <div id="opp-body" hidden></div>
+  </section>
+
+  <section id="view-b2b" class="view page" hidden>
+    <div class="tabs-h crm-tabs" role="tablist" aria-label="CRM"><a class="tab" href="#prosp">Liste de prospection</a><a class="tab" href="#crm">Pipeline</a><a class="tab on" href="#b2b">B2B</a></div>
+    <div class="page-h">
+      <div><h1>B2B restaurateurs</h1><span class="muted" id="b2b-count"></span></div>
+      <span class="grow"></span>
+      <div class="seg" id="b2b-mode" role="group" aria-label="Affichage"><button data-mode="table">Tableau</button><button data-mode="kanban">Kanban</button></div>
+      <button class="btn primary" id="b2b-new">+ Nouveau restaurateur</button>
+    </div>
+    <div id="b2b-body"></div>
   </section>
 
   <section id="view-relances" class="view page" hidden>
@@ -100,6 +111,7 @@
   </section>
 
   <aside id="panel" class="panel" hidden aria-label="Fiche de prospection"></aside>
+  <aside id="b2b-panel" class="panel" hidden aria-label="Fiche restaurateur B2B"></aside>
 </div>
 
 <div id="modal-root"></div>
@@ -117,6 +129,7 @@
 <script src="js/services/permissions.js"></script>
 <script src="js/services/prospects.js"></script>
 <script src="js/services/pipeline.js"></script>
+<script src="js/services/b2b.js"></script>
 <script src="js/services/sourcing.js"></script>
 <script src="js/services/entreprises.js"></script>
 <script src="js/services/export-xlsx.js"></script>
@@ -133,6 +146,7 @@
 <script src="js/ui/admin-view.js"></script>
 <script src="js/ui/entreprises-view.js"></script>
 <script src="js/ui/relances-view.js"></script>
+<script src="js/ui/b2b-view.js"></script>
 <script src="js/ui/documents-view.js"></script>
 <script src="js/ui/visite-view.js"></script>
 <script src="js/ui/foncier-view.js"></script>

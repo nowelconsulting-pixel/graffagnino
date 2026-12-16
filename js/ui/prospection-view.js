@@ -1,4 +1,4 @@
-/* CRM › Liste de prospection : tableau d'appels façon Excel (table prospection, migration 011).
+/* CRM › Liste de prospection : tableau d'appels façon Excel (table prospection, migration 012).
    Une ligne = un prospect à appeler ; chaque cellule se modifie sur place et s'enregistre seule.
    Import d'un fichier Excel (.xlsx) ou CSV, ou collage depuis Excel ; une ligne « Opportunité » devient une fiche CRM en un clic. */
 GA.prospectionView = (function () {
@@ -34,7 +34,7 @@ GA.prospectionView = (function () {
 
   function dessiner() {
     const el = $('#prosp-body');
-    if (erreur === 'migration') { el.innerHTML = '<div class="bandeau warn">La liste de prospection a besoin de la mise à jour de la base : exécutez <b>supabase/011_liste_prospection.sql</b> dans Supabase (SQL Editor → New query → coller → Run), puis rechargez la page.</div>'; return; }
+    if (erreur === 'migration') { el.innerHTML = '<div class="bandeau warn">La liste de prospection a besoin de la mise à jour de la base : exécutez <b>supabase/012_liste_prospection.sql</b> dans Supabase (SQL Editor → New query → coller → Run), puis rechargez la page.</div>'; return; }
     if (erreur) { el.innerHTML = `<div class="bandeau warn">${esc(erreur)}</div>`; return; }
     const cats = [...new Set(lignes.map(l => l.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
     const vis = visibles();
