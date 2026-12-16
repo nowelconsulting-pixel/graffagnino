@@ -60,12 +60,12 @@ GA.prospectionView = (function () {
     const s = ST[l.statut] || ST.a_appeler;
     const inp = (k, extra = '') => `<input class="ps-c" data-k="${k}" value="${esc(l[k] || '')}" ${extra}>`;
     return `<tr data-id="${l.id}">
-      <td>${inp('categorie', 'list="ps-cats"')}</td><td>${inp('prospect')}</td>
-      <td><div class="ps-tel">${inp('telephone', 'inputmode="tel"')}${l.telephone ? `<a class="ps-call" href="tel:${esc(l.telephone.replace(/[^\d+]/g, ''))}" title="Appeler (note l’appel d’aujourd’hui)">📞</a>` : ''}</div></td>
-      <td>${inp('type_acteur')}</td><td>${inp('secteur')}</td>
-      <td><select class="ps-c ps-st" data-k="statut" style="--c:${s[2]}">${STATUTS.map(([k, lab]) => `<option value="${k}" ${k === l.statut ? 'selected' : ''}>${lab}</option>`).join('')}</select></td>
-      <td>${inp('interlocuteur')}</td><td><input class="ps-c" type="date" data-k="dernier_contact" value="${esc(l.dernier_contact || '')}"></td>
-      <td>${inp('notes')}</td>
+      <td data-l="Catégorie" class="ps-f-cat">${inp('categorie', 'list="ps-cats" placeholder="Catégorie"')}</td><td data-l="Prospect" class="ps-f-nom">${inp('prospect', 'placeholder="Nom du prospect"')}</td>
+      <td data-l="Téléphone" class="ps-f-tel"><div class="ps-tel">${inp('telephone', 'inputmode="tel"')}${l.telephone ? `<a class="ps-call" href="tel:${esc(l.telephone.replace(/[^\d+]/g, ''))}" title="Appeler (note l’appel d’aujourd’hui)">📞</a>` : ''}</div></td>
+      <td data-l="Type d’acteur">${inp('type_acteur')}</td><td data-l="Secteur / sites">${inp('secteur')}</td>
+      <td data-l="Statut" class="ps-f-st"><select class="ps-c ps-st" data-k="statut" style="--c:${s[2]}">${STATUTS.map(([k, lab]) => `<option value="${k}" ${k === l.statut ? 'selected' : ''}>${lab}</option>`).join('')}</select></td>
+      <td data-l="Interlocuteur">${inp('interlocuteur')}</td><td data-l="Dernier contact"><input class="ps-c" type="date" data-k="dernier_contact" value="${esc(l.dernier_contact || '')}"></td>
+      <td data-l="Prochaine action / notes" class="ps-f-notes">${inp('notes')}</td>
       <td class="ps-act">${l.prospect_id ? `<button class="btn ghost sm" data-fiche title="Ouvrir la fiche CRM">Fiche CRM</button>` : `<button class="btn sm ${l.statut === 'opportunite' ? 'primary' : 'ghost'}" data-crm title="Créer une fiche dans le pipeline">→ Pipeline</button>`}
         <button class="icon-btn" data-suppr title="Supprimer la ligne" aria-label="Supprimer la ligne">🗑</button></td></tr>`;
   }

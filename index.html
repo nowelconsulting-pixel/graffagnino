@@ -26,7 +26,7 @@
       <a href="#bord" data-route="bord" data-short="Cockpit"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="nl">Cockpit</span></a>
       <a href="#carte" data-route="carte" data-short="Carte"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="nl">Carte</span></a>
       <a href="#opp" data-route="opp" data-short="Trouver"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span><span class="nl">Trouver</span></a>
-      <a href="#prosp" data-route="crm" data-short="CRM"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span class="nl">CRM</span></a>
+      <div class="nav-grp"><a href="#crmhub" aria-haspopup="true" data-route="crm" data-short="CRM"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span class="nl">CRM</span></a><div class="nav-sub" role="menu" aria-label="CRM"><a href="#prosp" role="menuitem"><b>Liste de prospection</b><small>Le tableau d’appels</small></a><a href="#crm" role="menuitem"><b>Pipeline</b><small>Les emplacements, étape par étape</small></a><a href="#b2b" role="menuitem"><b>B2B</b><small>Les restaurateurs</small></a></div></div>
       <a href="#relances" data-route="relances" data-short="À faire"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="nl">À faire</span> <span class="nav-badge" id="nav-relances" hidden></span></a>
       <a href="#admin" data-route="admin" data-short="Admin" hidden><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><span class="nl">Administration</span></a>
     </nav>
@@ -38,6 +38,15 @@
 
   <section id="view-carte" class="view" hidden>
     <iframe id="mapframe" title="Carte de prospection" data-src="carte/carte.html"></iframe>
+  </section>
+
+  <section id="view-crmhub" class="view page" hidden>
+    <div class="page-h"><div><h1>CRM</h1><span class="muted">Choisissez votre espace de travail</span></div></div>
+    <div class="crm-hub">
+      <a class="crm-card" href="#prosp"><span class="crm-ic" aria-hidden="true">📋</span><span class="crm-t"><b>Liste de prospection</b><small>Le tableau d’appels : réseaux, mairies, foncières… Importez votre Excel, appelez, qualifiez.</small></span><span class="crm-n" id="hub-prosp"></span></a>
+      <a class="crm-card" href="#crm"><span class="crm-ic" aria-hidden="true">📈</span><span class="crm-t"><b>Pipeline</b><small>Les emplacements en cours, de « Repéré » à « Installé ».</small></span><span class="crm-n" id="hub-crm"></span></a>
+      <a class="crm-card" href="#b2b"><span class="crm-ic" aria-hidden="true">🍕</span><span class="crm-t"><b>B2B</b><small>Les restaurateurs : vente de pizzas en marque blanche.</small></span><span class="crm-n" id="hub-b2b"></span></a>
+    </div>
   </section>
 
   <section id="view-prosp" class="view page" hidden>

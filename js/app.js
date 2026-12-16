@@ -5,7 +5,7 @@ GA.store = { b2b: [], b2bAbsent: false, prospects: [], users: [], contacts: [], 
 
 GA.app = (function () {
   const { $, $$, esc, avatar } = GA.ui;
-  const ROUTES = ['carte', 'opp', 'prosp', 'crm', 'b2b', 'relances', 'bord', 'admin'];
+  const ROUTES = ['carte', 'opp', 'crmhub', 'prosp', 'crm', 'b2b', 'relances', 'bord', 'admin'];
   let route = null;
 
   // Données de référence V2, chargées en parallèle (une table absente ne bloque pas l'application).
@@ -40,12 +40,20 @@ GA.app = (function () {
     $$('.nav a[data-route="admin"]').forEach(a => { a.hidden = !GA.perm.canAccessAdmin(u); });
   }
 
+  // Page CRM : trois accès, avec le nombre d'éléments de chacun.
+  function accueilCrm() {
+    const n = (v, s) => v + ' ' + s + (v > 1 ? 's' : '');
+    $('#hub-crm').textContent = n(GA.store.prospects.length, 'dossier');
+    $('#hub-b2b').textContent = GA.store.b2bAbsent ? '' : n((GA.store.b2b || []).length, 'restaurateur');
+    GA.repo.compter('prospection').then(v => { $('#hub-prosp').textContent = n(v || 0, 'contact'); }).catch(() => { $('#hub-prosp').textContent = ''; });
+  }
+
   function show(r) {
     const u = GA.auth.current();
     if (r === 'admin' && !GA.perm.canAccessAdmin(u)) { GA.ui.toast('Espace réservé aux administrateurs.', 'err'); r = 'carte'; history.replaceState(null, '', '#carte'); }
     route = r;
     $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + r; });
-    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === r || (a.dataset.route === 'crm' && (r === 'prosp' || r === 'b2b'))));   // CRM : liste de prospection, pipeline et B2B
+    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === r || (a.dataset.route === 'crm' && ['crmhub', 'prosp', 'b2b'].includes(r))));   // CRM : liste de prospection, pipeline et B2B
     document.body.dataset.view = r;
     if (r !== 'crm') GA.panel.close();
     if (r !== 'b2b') GA.b2bView.fermer();
@@ -57,6 +65,7 @@ GA.app = (function () {
     if (r === 'bord') GA.dashboardView.render();
     if (r === 'opp') GA.opportunitesView.render();
     if (r === 'prosp') GA.prospectionView.render();
+    if (r === 'crmhub') accueilCrm();
   }
 
   async function onHash() {
@@ -116,7 +125,7 @@ GA.app = (function () {
     GA.crmView.init(); GA.prospectionView.init(); GA.b2bView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
     $('#btn-visite').addEventListener('click', () => GA.visiteView.open(GA.panel.current()));
     $('#brand-home').addEventListener('click', e => { e.preventDefault(); go('bord'); });
-    $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.route); }));
+    $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.getAttribute('href').slice(1)); }));   // CRM : #crmhub ; sous-menu : #prosp, #crm, #b2b
     window.addEventListener('hashchange', onHash);
     if (!GA.repo.isPersistent()) $('#persist-warn').hidden = false;
     // Session terminée ailleurs (expiration, déconnexion dans un autre onglet) : retour à la connexion.
