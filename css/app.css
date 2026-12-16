@@ -1306,21 +1306,13 @@ path.ex-sig-new{animation:sig-in .8s ease}
 .ps-act{white-space:nowrap;padding:0 6px!important;border-right:0!important}.ps-act .btn{padding:3px 9px;font-size:12px}
 .ps-imp textarea{width:100%;box-sizing:border-box;font:12px ui-monospace,monospace}
 
-/* ---- Menu CRM : fenêtre des sous-menus au survol (ordinateur) et page d'accueil CRM ---- */
-.nav-grp{position:relative;display:flex;align-items:center;height:100%}
-.nav-sub{display:none;position:absolute;top:100%;left:0;z-index:50;min-width:250px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px -8px #1d2a1c40}
-.nav-sub::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
-.nav-grp:hover .nav-sub,.nav-grp:focus-within .nav-sub{display:block}
-.nav .nav-sub a{display:flex;flex-direction:column;align-items:flex-start;height:auto;padding:9px 12px;gap:1px;border-radius:10px;color:var(--ink)}
-.nav .nav-sub a small{font-weight:500;color:var(--mute);font-size:12px}
-.nav .nav-sub a:hover{background:var(--hover)}
+/* ---- Page d'accueil CRM : trois accès ---- */
 .crm-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .crm-card{display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh-1);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .crm-card:hover{border-color:var(--brand);transform:translateY(-2px)}
 .crm-ic{font-size:30px;line-height:1}
 .crm-t{display:flex;flex-direction:column;gap:4px}.crm-t b{font-size:18px}.crm-t small{color:var(--mute);font-size:13.5px;line-height:1.4}
 .crm-n{margin-top:auto;font-weight:700;color:var(--brand);font-size:13px}
-@media (max-width:600px){.nav-grp{display:contents}.nav-sub{display:none!important}}
 @media (max-width:760px){
   .crm-hub{grid-template-columns:1fr;gap:10px}
   .crm-card{flex-direction:row;align-items:center;gap:14px;padding:16px;min-height:72px}

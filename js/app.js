@@ -125,7 +125,7 @@ GA.app = (function () {
     GA.crmView.init(); GA.prospectionView.init(); GA.b2bView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
     $('#btn-visite').addEventListener('click', () => GA.visiteView.open(GA.panel.current()));
     $('#brand-home').addEventListener('click', e => { e.preventDefault(); go('bord'); });
-    $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.getAttribute('href').slice(1)); }));   // CRM : #crmhub ; sous-menu : #prosp, #crm, #b2b
+    $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.getAttribute('href').slice(1)); }));   // CRM : #crmhub (page à trois accès)
     window.addEventListener('hashchange', onHash);
     if (!GA.repo.isPersistent()) $('#persist-warn').hidden = false;
     // Session terminée ailleurs (expiration, déconnexion dans un autre onglet) : retour à la connexion.
