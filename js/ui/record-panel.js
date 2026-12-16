@@ -172,7 +172,7 @@ GA.panel = (function () {
     const mb = $('[data-map]', root); if (mb) mb.addEventListener('click', () => GA.mapView.focusZone(p.zone_id));
     const db = $('[data-del]', root); if (db) db.addEventListener('click', async () => {
       if (!await confirmBox('Supprimer la fiche', `Supprimer « ${p.nom} » et son historique ? Cette action est définitive.`, 'Supprimer', true)) return;
-      await run(() => GA.svc.deleteProspect(p.id), 'Fiche supprimée'); close(); await GA.app.reload();
+      if (!await run(() => GA.svc.deleteProspect(p.id).then(() => true), 'Fiche supprimée')) return; close(); await GA.app.reload();
     });
     // Enregistrement automatique champ par champ
     $$('[data-f]', root).forEach(inp => {

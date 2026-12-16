@@ -173,7 +173,7 @@ GA.prospectionView = (function () {
     });
     const sup = $('[data-suppr]', m.el); if (sup) sup.addEventListener('click', async () => {
       if (!await confirmBox('Supprimer le prospect', `Supprimer « ${l.prospect || 'sans nom'} » de la liste de prospection ?`, 'Supprimer', true)) return;
-      if (await run(() => GA.repo.supprimer('prospection', l.id), 'Prospect supprimé') !== undefined) { lignes = lignes.filter(x => x !== l); m.close(); dessiner(); }
+      if (await run(() => GA.repo.supprimer('prospection', l.id).then(() => true), 'Prospect supprimé')) { lignes = lignes.filter(x => x !== l); m.close(); dessiner(); }
     });
   }
 
