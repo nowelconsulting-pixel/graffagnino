@@ -23,7 +23,7 @@ grant select, insert, update, delete on public.prospection_categories to authent
 
 -- Catégories de départ, puis celles déjà utilisées dans la liste.
 insert into public.prospection_categories (nom) values
-  ('Mairies'), ('Développement économique'), ('Réseaux multisites'), ('Foncières'), ('Grande distribution'), ('Gares / transports')
+  ('Mairie'), ('Développement économique'), ('Réseau multisite'), ('Foncière'), ('Grande distribution'), ('Gare / transport')
   on conflict (nom) do nothing;
 insert into public.prospection_categories (nom)
   select distinct btrim(categorie) from public.prospection where btrim(categorie) <> ''

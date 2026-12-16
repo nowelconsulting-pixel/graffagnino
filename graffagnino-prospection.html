@@ -8772,7 +8772,7 @@ GA.prospectionView = (function () {
 
   function visibles() {
     const q = norm(f.q);
-    return base().filter(l => (!f.categorie || l.categorie === f.categorie) && (!f.statut || l.statut === f.statut)
+    return base().filter(l => (!f.categorie || l.categorie === f.categorie) && (!f.statut || (f.statut === 'appels' ? !!l.dernier_contact : l.statut === f.statut))
       && (!q || norm([l.categorie, l.prospect, l.telephone, l.type_acteur, l.secteur, l.interlocuteur, l.notes].join(' ')).includes(q)));
   }
   const compte = (ls, st) => ls.filter(l => l.statut === st).length;
@@ -8791,14 +8791,14 @@ GA.prospectionView = (function () {
     const nbListe = n => tous.filter(l => (l.liste || PRINCIPALE) === n).length;
     const puce = (v, lab, n) => `<button class="ps-chip${f.liste === v ? ' on' : ''}" data-liste="${esc(v)}">${esc(lab)} <span>${n}</span></button>`;
     const kpi = (v, l, st) => `<button class="kpi kpi-btn${f.statut === st && st ? ' on' : ''}" data-kst="${st}"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div></button>`;
-    el.innerHTML = `${listes.length > 1 ? `<div class="ps-listes" role="tablist" aria-label="Listes">${puce('', 'Toutes les listes', tous.length)}${listes.map(n => puce(n, n, nbListe(n))).join('')}</div>` : ''}<div class="kpis">${kpi(lignesL.length, 'Contacts', '')}${kpi(lignesL.filter(l => l.dernier_contact).length, 'Appels réalisés', 'appele')}
+    el.innerHTML = `${listes.length > 1 ? `<div class="ps-listes" role="tablist" aria-label="Listes">${puce('', 'Toutes les listes', tous.length)}${listes.map(n => puce(n, n, nbListe(n))).join('')}</div>` : ''}<div class="kpis">${kpi(lignesL.length, 'Contacts', '')}${kpi(lignesL.filter(l => l.dernier_contact).length, 'Appels réalisés', 'appels')}
         ${kpi(compte(lignesL, 'a_relancer'), 'À relancer', 'a_relancer')}${kpi(compte(lignesL, 'opportunite'), 'Opportunités', 'opportunite')}</div>
       ${catsL.length ? `<details class="ps-syn"><summary>Synthèse par catégorie</summary><table class="ps-syn-t"><thead><tr><th>Catégorie</th><th>Contacts</th><th>Appels réalisés</th><th>Opportunités</th></tr></thead><tbody>
         ${catsL.map(c => { const ls = lignesL.filter(l => l.categorie === c); return `<tr><td>${esc(c)}</td><td>${ls.length}</td><td>${ls.filter(l => l.dernier_contact).length}</td><td>${compte(ls, 'opportunite')}</td></tr>`; }).join('')}
         <tr class="tot"><td>Total</td><td>${lignesL.length}</td><td>${lignesL.filter(l => l.dernier_contact).length}</td><td>${compte(lignesL, 'opportunite')}</td></tr></tbody></table></details>` : ''}
       <div class="toolbar ps-tb"><div class="search"><span aria-hidden="true">⌕</span><input type="search" id="ps-q" placeholder="Prospect, secteur, interlocuteur…" value="${esc(f.q)}"></div>
         <select id="ps-cat"><option value="">Toutes les catégories</option>${cats.map(c => `<option ${f.categorie === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-        <select id="ps-st"><option value="">Tous les statuts</option>${STATUTS.map(([k, l]) => `<option value="${k}" ${f.statut === k ? 'selected' : ''}>${l} (${compte(lignes, k)})</option>`).join('')}</select>
+        <select id="ps-st"><option value="">Tous les statuts</option><option value="appels" ${f.statut === 'appels' ? 'selected' : ''}>Déjà appelés (${lignesL.filter(l => l.dernier_contact).length})</option>${STATUTS.map(([k, l]) => `<option value="${k}" ${f.statut === k ? 'selected' : ''}>${l} (${compte(lignesL, k)})</option>`).join('')}</select>
         <span class="muted small">${vis.length} sur ${lignesL.length}</span></div>
       ${lignes.length ? '' : '<div class="bandeau">Liste vide : importez votre fichier Excel (bouton « Importer Excel / CSV ») ou ajoutez un prospect.</div>'}
       ${vis.length ? `<div class="ps-list" role="table" aria-label="Liste de prospection">
