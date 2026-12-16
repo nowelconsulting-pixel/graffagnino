@@ -11,7 +11,7 @@ GA.createSupabaseRepository = function (client) {
     'montant_unite', 'electricite', 'emplacement_precis', 'conditions_particulieres', 'typologie'];
   // Colonnes date, identifiant ou nombre : une valeur vide est enregistrée comme null.
   const NULLABLES = ['date_relance', 'zone_id', 'responsable_id', 'reexamen_le', 'date_accord', 'date_signature', 'date_installation',
-    'secteur_id', 'objectif_id', 'lieu_id', 'motif_abandon', 'statut_avant_abandon', 'montant', 'duree_mois'];
+    'secteur_id', 'objectif_id', 'lieu_id', 'dernier_contact', 'prospect_id', 'motif_abandon', 'statut_avant_abandon', 'montant', 'duree_mois'];
   const PROFIL = ['nom', 'fonction', 'telephone', 'role', 'actif'];
   const BUCKET = 'documents';
   const MOTEUR_ABSENT = 'Moteur de score pas encore activé : exécutez supabase/004_moteur.sql dans Supabase.';

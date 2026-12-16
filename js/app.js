@@ -5,7 +5,7 @@ GA.store = { prospects: [], users: [], contacts: [], sites: [], secteurs: [], ob
 
 GA.app = (function () {
   const { $, $$, esc, avatar } = GA.ui;
-  const ROUTES = ['carte', 'opp', 'crm', 'relances', 'bord', 'admin'];
+  const ROUTES = ['carte', 'opp', 'prosp', 'crm', 'relances', 'bord', 'admin'];
   let route = null;
 
   // Données de référence V2, chargées en parallèle (une table absente ne bloque pas l'application).
@@ -22,6 +22,7 @@ GA.app = (function () {
     if (route === 'relances') GA.relancesView.render();
     if (route === 'bord') GA.dashboardView.render();
     if (route === 'opp') GA.opportunitesView.render();
+    if (route === 'prosp') GA.prospectionView.render();
     GA.relancesView.badge();
     GA.mapView.sendCounts();
     if (!(opts && opts.keepPanel) && GA.panel.current() && !GA.store.prospects.some(p => p.id === GA.panel.current())) GA.panel.close();
@@ -39,7 +40,7 @@ GA.app = (function () {
     if (r === 'admin' && !GA.perm.canAccessAdmin(u)) { GA.ui.toast('Espace réservé aux administrateurs.', 'err'); r = 'carte'; history.replaceState(null, '', '#carte'); }
     route = r;
     $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + r; });
-    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === r));
+    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === r || (a.dataset.route === 'crm' && r === 'prosp')));   // CRM : liste de prospection et pipeline
     document.body.dataset.view = r;
     if (r !== 'crm') GA.panel.close();
     if (r === 'carte') { GA.mapView.mount(); GA.mapView.shown(); }
@@ -48,6 +49,7 @@ GA.app = (function () {
     if (r === 'relances') GA.relancesView.render();
     if (r === 'bord') GA.dashboardView.render();
     if (r === 'opp') GA.opportunitesView.render();
+    if (r === 'prosp') GA.prospectionView.render();
   }
 
   async function onHash() {
@@ -97,7 +99,7 @@ GA.app = (function () {
   }
 
   async function start() {
-    GA.crmView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
+    GA.crmView.init(); GA.prospectionView.init(); GA.adminView.init(); GA.relancesView.init(); GA.dashboardView.init();
     $('#btn-visite').addEventListener('click', () => GA.visiteView.open(GA.panel.current()));
     $('#brand-home').addEventListener('click', e => { e.preventDefault(); go('bord'); });
     $$('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.route); }));

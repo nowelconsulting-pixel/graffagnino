@@ -32,6 +32,7 @@ Puis `supabase/007_etudes_serveur.sql` (exécution des études d'implantation su
 puis `supabase/008_echange_sms.sql` (le SMS devient un type d'échange : « C'est fait » propose alors « SMS », avant l'appel).
 Puis `supabase/009_suppression_fiche_contacts.sql` (une fiche qui a des contacts peut de nouveau être supprimée).
 Puis `supabase/010_zones_ecartees.sql` (tout utilisateur actif peut écarter une zone de la carte).
+Puis `supabase/011_liste_prospection.sql` (liste de prospection du CRM).
 Tant que 006 n'est pas exécuté, l'application affiche un écran « Mise à jour de la base nécessaire ».
 Nommer ensuite le premier administrateur :
 
